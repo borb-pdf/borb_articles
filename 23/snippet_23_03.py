@@ -1,29 +1,28 @@
-# Load the editable gallery folder, not the sample list in our program.
-items = json.loads(manifest.read_text(encoding="utf-8"))
-if not items:
-    raise ValueError("The portfolio needs at least one entry.")
-
-PAPER = HexColor("F7F2E9")
 INK = HexColor("16323A")
 MUTED = HexColor("63736F")
 ACCENT = HexColor("A86C44")
+PALE = HexColor("F7F2E9")
 
+portfolio = Document()
+for number, item in enumerate(items, 1):
+    page = Page()
+    portfolio.append_page(page)
+    layout = SingleColumnLayout(page, margin_top=40, margin_bottom=40,
+                                margin_left=48, margin_right=48)
+    layout.append_layout_element(Paragraph("SOLSTICE  /  VISUAL STUDIES",
+        font_size=10, font="Helvetica-Bold", font_color=ACCENT, margin_bottom=6))
+    layout.append_layout_element(Paragraph("Light & landscape", font_size=34,
+        font="Times-Roman", font_color=INK, margin_top=6, margin_bottom=6))
+    layout.append_layout_element(Paragraph("Portfolio demonstration  |  Unsplash sample photographs",
+        font_size=10, font_color=MUTED, margin_bottom=16))
 
-def rect(page, x, top, width, height, color):
-    Shape([(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-          fill_color=color, stroke_color=None).paint((x, 842-top-height, width, height), page)
-
-
-def text(page, value, top, size=11, color=INK, font="Helvetica", x=48, width=499):
-    Chunk(value, font=font, font_size=size, font_color=color).paint((x, 842-top-size, width, size), page)
-
-
-def photo(page, item, x, top, width, height):
-    # Resize within the display area while keeping the original proportions.
-    with PILImage.open(ASSETS / item["file"]) as original:
-        ratio = min(width / original.width, height / original.height)
-        actual_width = max(1, round(original.width * ratio))
-        actual_height = max(1, round(original.height * ratio))
-        picture = Image(original.convert("RGB"), size=(actual_width, actual_height))
-        picture.paint((x + (width-actual_width)//2, 842-top-height + (height-actual_height)//2,
-                       actual_width, actual_height), page)
+    layout.append_layout_element(photo(item, 499, 345))
+    layout.append_layout_element(Paragraph(f"STUDY {number:02d}", font_size=10,
+        font="Helvetica-Bold", font_color=ACCENT, margin_top=16, margin_bottom=4))
+    layout.append_layout_element(Paragraph(item["title"], font_size=26,
+        font="Times-Roman", font_color=INK, margin_top=4, margin_bottom=5))
+    layout.append_layout_element(Paragraph(item["caption"], font_size=13,
+        font_color=INK, margin_bottom=6))
+    layout.append_layout_element(Paragraph(
+        f"Photograph by {item['photographer']} / Unsplash", font_size=10,
+        font_color=MUTED, margin_bottom=14))

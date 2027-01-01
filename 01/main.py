@@ -5,7 +5,10 @@ from collections import defaultdict
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from borb.pdf import Document, Page, PDF, Chunk, Paragraph, Shape, HexColor, Sparkline, Chart, UsageStatistics
+from borb.pdf import (
+    Document, Page, PDF, Paragraph, HexColor, Sparkline, Chart,
+    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+)
 
 UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent
@@ -35,56 +38,62 @@ change = (revenue[-1] / revenue[-2] - 1) * 100
 target = 125_000
 assert sum(region_totals.values()) == revenue[-1]
 
-INK, MUTED, ACCENT, LIGHT, PAPER = "172D3B", "536A78", "137F78", "DDF2ED", "F5F7F9"
-W, H = 595, 842
-
-def box(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-        fill_color=HexColor(color), stroke_color=None,
-    ).paint((x, H - top - height, width, height), page)
-
-
-def label(page, value, x, top, width, size=11, color=INK, bold=False):
-    text = Chunk(str(value), font="Helvetica-Bold" if bold else "Helvetica",
-                 font_color=HexColor(color), font_size=size)
-    text_width, text_height = text.get_size((width, 100))
-    assert text_width <= width, f"Text too wide: {value}"
-    text.paint((x, H - top - text_height, width, text_height), page)
-
-
-def paragraph(page, value, x, top, width, size=11, color=INK):
-    text = Paragraph(value, font_size=size, font_color=HexColor(color))
-    _, height = text.get_size((width, 200))
-    text.paint((x, H - top - height, width, height), page)
-    return height
+INK = HexColor("172D3B")
+MUTED = HexColor("536A78")
+ACCENT = HexColor("137F78")
+LIGHT = HexColor("EAF4F1")
 
 document = Document()
-page = Page(width_in_points=W, height_in_points=H)
+page = Page()
 document.append_page(page)
-box(page, 0, 0, W, H, PAPER)
-box(page, 0, 0, W, 136, INK)
-label(page, "FIELDNOTE RETAIL  /  MANAGEMENT REPORT", 34, 24, 527, 10, "95DCD1", True)
-label(page, "Monthly business review", 34, 52, 527, 28, "FFFFFF", True)
-label(page, f"Reporting month: {latest}   |   Fictional data", 34, 98, 527, 11, "FFFFFF")
+layout = SingleColumnLayout(page, margin_top=38, margin_bottom=34,
+                           margin_left=34, margin_right=34)
+layout.append_layout_element(Paragraph(
+    "FIELDNOTE RETAIL  /  MANAGEMENT REPORT", font="Helvetica-Bold",
+    font_size=10, font_color=ACCENT, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    "Monthly business review", font="Helvetica-Bold",
+    font_size=30, font_color=INK, margin_top=5, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    f"Reporting month: {latest}   |   Fictional data", font_size=11,
+    font_color=MUTED, margin_top=5, margin_bottom=16,
+))
 
 cards = [
     ("REVENUE", f"${revenue[-1]:,}", revenue, f"{change:+.1f}% vs. last month"),
     ("ORDERS", f"{orders[-1]:,}", orders, "Orders in latest month"),
     ("GROSS MARGIN", f"{margin[-1]:.1f}%", margin, "Revenue after listed costs"),
 ]
-for index, (title, value, trend, note) in enumerate(cards):
-    x = 34 + index * 179
-    box(page, x, 153, 169, 137, "FFFFFF")
-    label(page, title, x + 12, 168, 145, 10, MUTED, True)
-    label(page, value, x + 12, 189, 145, 23, INK, True)
-    Sparkline(trend, size=(142, 31), stroke_color=HexColor(ACCENT),
-              fill_color=HexColor(LIGHT), line_width=2).paint(
-                  (x + 12, H - 246, 145, 31), page)
-    label(page, note, x + 12, 258, 145, 9, MUTED)
 
-box(page, 34, 306, 527, 248, "FFFFFF")
-label(page, "Six months of sales", 48, 320, 495, 15, INK, True)
+dashboard = FixedColumnWidthTable(number_of_rows=1, number_of_columns=3)
+for title, value, trend, note in cards:
+    card = FixedColumnWidthTable(
+        number_of_rows=4, number_of_columns=1, background_color=LIGHT,
+        padding_left=10, padding_right=10, padding_top=10, padding_bottom=10,
+    )
+    card.append_layout_element(Paragraph(
+        title, font="Helvetica-Bold", font_size=10, font_color=MUTED,
+    ))
+    card.append_layout_element(Paragraph(
+        value, font="Helvetica-Bold", font_size=23, font_color=INK,
+    ))
+    card.append_layout_element(Sparkline(
+        trend, size=(128, 31), stroke_color=ACCENT, line_width=2,
+    ))
+    card.append_layout_element(Paragraph(note, font_size=9, font_color=MUTED))
+    card.no_borders().set_padding_on_all_cells(2, 0, 0, 2)
+    dashboard.append_layout_element(card)
+
+dashboard.no_borders().set_padding_on_all_cells(0, 3, 3, 0)
+layout.append_layout_element(dashboard)
+
+layout.append_layout_element(Paragraph(
+    "Six months of sales", font="Helvetica-Bold", font_size=16,
+    font_color=INK, margin_bottom=3,
+))
+
 fig, axis = plt.subplots(figsize=(7, 2.45), dpi=128)
 axis.bar([m[-2:] for m in months], [v / 1000 for v in revenue],
          color=["#7CAEA9"] * (len(months) - 1) + ["#137F78"])
@@ -96,30 +105,48 @@ axis.grid(axis="y", alpha=0.15)
 axis.set_axisbelow(True)
 axis.legend(loc="upper left", frameon=False)
 fig.tight_layout()
-Chart(plt, size=(495, 174)).paint((48, H - 530, 495, 174), page)
+layout.append_layout_element(Chart(plt, size=(510, 179), margin_top=3))
 plt.close(fig)
 
-box(page, 34, 570, 527, 192, "FFFFFF")
-label(page, "Latest month by region", 48, 585, 495, 15, INK, True)
-label(page, "REGION", 48, 614, 170, 9, MUTED, True)
-label(page, "REVENUE", 294, 614, 130, 9, MUTED, True)
-label(page, "SHARE", 441, 614, 95, 9, MUTED, True)
-for i, (region, amount) in enumerate(sorted(region_totals.items(), key=lambda p: -p[1])):
-    top = 635 + i * 25
-    box(page, 48, top - 4, 499, 23, LIGHT if i % 2 == 0 else "F5F7F9")
-    label(page, region, 57, top, 225, 11)
-    label(page, f"${amount:,}", 294, top, 130, 11)
-    label(page, f"{100 * amount / revenue[-1]:.1f}%", 441, top, 95, 11)
-status = "above" if revenue[-1] >= target else "below"
-label(page, f"Result: sales are ${abs(revenue[-1] - target):,} {status} target.",
-      48, 723, 495, 11, ACCENT, True)
+layout.append_layout_element(Paragraph(
+    "Latest month by region", font="Helvetica-Bold", font_size=16,
+    font_color=INK, margin_bottom=5,
+))
+table = FixedColumnWidthTable(
+    number_of_rows=len(regions) + 1, number_of_columns=3,
+    column_widths=[5, 3, 2], margin_top=5, margin_bottom=6,
+)
+for title in ("REGION", "REVENUE", "SHARE"):
+    table.append_layout_element(Table.TableCell(
+        Paragraph(title, font_size=10, font="Helvetica-Bold",
+                  font_color=HexColor("FFFFFF")),
+        background_color=INK,
+    ))
+for index, (region, amount) in enumerate(sorted(region_totals.items(), key=lambda p: -p[1])):
+    for value in (region, f"${amount:,}", f"{100 * amount / revenue[-1]:.1f}%"):
+        table.append_layout_element(Table.TableCell(
+            Paragraph(value, font_size=11, font_color=INK),
+            background_color=LIGHT if index % 2 == 0 else HexColor("F5F7F9"),
+        ))
+table.no_borders().set_padding_on_all_cells(6, 10, 10, 6)
+layout.append_layout_element(table)
 
-box(page, 0, 788, W, 54, INK)
-label(page, "Source data: sales.csv is included as a file attachment.", 34, 807, 527, 11, "FFFFFF")
+status = "above" if revenue[-1] >= target else "below"
+layout.append_layout_element(Paragraph(
+    f"Result: sales are ${abs(revenue[-1] - target):,} {status} target.",
+    font="Helvetica-Bold", font_color=ACCENT, font_size=11, margin_top=6,
+))
+
+layout.append_layout_element(Paragraph(
+    "Source data: sales.csv is included as a file attachment.",
+    font_size=10, font_color=MUTED, border_color=ACCENT,
+    border_width_top=1, padding_top=8,
+))
 document.append_file(sales_file.name, sales_file.read_bytes())
 output = HERE / "output.pdf"
 PDF.write(what=document, where_to=output)
 reopened = PDF.read(output)
 assert reopened is not None
+assert reopened.get_number_of_pages() == 1
 assert reopened.get_files()[sales_file.name] == sales_file.read_bytes()
 print(f"Wrote {output.name}; verified attached source data.")

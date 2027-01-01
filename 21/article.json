@@ -3,14 +3,36 @@
   "difficulty": "Intermediate",
   "time": "25–35 minutes",
   "dependencies": [],
-  "keywords": ["sales data", "regional maps", "colour bands", "bar comparisons", "quarterly growth", "business reporting"],
+  "keywords": [
+    "sales data",
+    "regional maps",
+    "colour bands",
+    "bar comparisons",
+    "quarterly growth",
+    "business reporting"
+  ],
   "summary": "A regional manager needs to know where sales are concentrated and which markets are growing. A spreadsheet can answer those questions, but it takes time to turn it into a useful picture for the quarterly review.\n\nWe will use a fictional US sales dataset to produce a single-page report. It combines key figures, a colour-coded geographic map, and a ranked comparison of every state. A fixed scale lets us use the same design next quarter without changing what the colours mean.",
   "steps": [
-    {"title": "Prepare the quarterly data", "explanation": "Give each market its previous and current quarter sales. Calculate the overall totals, the percentage increase and the order in which the markets should appear."},
-    {"title": "Choose the visual style", "explanation": "Choose a navy and teal colour palette. Two small functions place text and coloured blocks on the page. We measure from the top of our page so the coordinates match how we read a report."},
-    {"title": "Colour a map using sales", "explanation": "Give each amount a colour from a fixed four-band scale. Start with the map of the contiguous United States supplied by borb and colour only the states for which we have data. Countries without data remain grey."},
-    {"title": "Build the report header and map", "explanation": "Add three short headline figures and give the map a generous portion of the page. Draw a legend using the exact same colours and labels we used for the map."},
-    {"title": "Rank the markets and save", "explanation": "A map shows geography but not precise comparisons. Draw a bar for each current sales figure, add its exact amount and calculate the individual percentage change. Save the finished report."}
+    {
+      "title": "Prepare the quarterly data",
+      "explanation": "Give each market its previous and current quarter sales. Calculate the overall totals, the percentage increase and the order in which the markets should appear."
+    },
+    {
+      "title": "Choose the visual style",
+      "explanation": "Choose a navy and teal colour palette. We can reuse these colours throughout the report without calculating positions on the page."
+    },
+    {
+      "title": "Colour a map using sales",
+      "explanation": "Give each amount a colour from a fixed four-band scale. Start with the map of the contiguous United States supplied by borb and colour only the states for which we have data. States without data remain grey."
+    },
+    {
+      "title": "Build the report header and map",
+      "explanation": "A SingleColumnLayout places elements in reading order. A table groups the three headline figures, while a second table provides the map legend. The colours and labels match the bands we used to colour the map."
+    },
+    {
+      "title": "Rank the markets and save",
+      "explanation": "A map shows geography but not precise comparisons. Use a table with a ProgressBar for each sales figure, add its exact amount and calculate the individual percentage change. Save the finished report."
+    }
   ],
   "result": "Open `output.pdf`: you should see the eight states, their sales amounts, and quarter-on-quarter growth. The script prints the total sales and overall increase, too. Change the dataset and rerun to regenerate the same report.",
   "next": "Import sales from a CSV file instead of the dictionary; generate one report per quarter and keep the colour thresholds unchanged."

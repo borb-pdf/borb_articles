@@ -24,7 +24,7 @@
     },
     {
       "title": "Build a reusable interactive application",
-      "explanation": "Use TextBox for names and teams, and DropDownList for choosing a workshop and recording availability. The same field names connect the blank template to the response reports."
+      "explanation": "Use TextBox for names and teams, and DropDownList for choosing a workshop and recording availability. Append each label and its field to a single-column layout. Borb automatically gives each field the width of the available space and positions the next element below it. The same field names connect the blank template to the response reports."
     },
     {
       "title": "Generate a blank form and example submissions",
@@ -36,7 +36,7 @@
     },
     {
       "title": "Create the organizer's dashboard",
-      "explanation": "Show how many responses were received, which participants confirmed their availability and how much demand there is for each workshop. The report includes a reusable blank form on the next page, and the results are attached as a CSV for further work."
+      "explanation": "Show how many responses were received using a small table of summary numbers, followed by a three-column table of applications. A built-in ProgressBar represents the demand for each workshop. The report includes a reusable blank form on the next page, and the results are attached as a CSV for further work."
     }
   ]
 }

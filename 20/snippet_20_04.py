@@ -1,33 +1,53 @@
 report = Document()
 page = Page()
 report.append_page(page)
+layout = SingleColumnLayout(
+    page, margin_top=36, margin_bottom=36, margin_left=42, margin_right=42,
+)
 green = HexColor("18765D")
 orange = HexColor("AD4B33")
 
-rectangle(page, 0, 0, 595, 842, paper)
-rectangle(page, 0, 705, 595, 137, navy)
-text(page, "DOCUMENT QA    /    REGRESSION CHECK", 42, 792, 511, 11, white, True)
-text(page, "Did the documents change?", 42, 743, 511, 30, white, True)
-text(page, "Examples generated from a fixed, synthetic test collection", 42, 714, 511, 11, white)
+header = FixedColumnWidthTable(3, 1, background_color=navy,
+                               padding_left=16, padding_right=16,
+                               padding_top=10, padding_bottom=10)
+header.append_layout_element(Chunk("DOCUMENT QA  /  REGRESSION CHECK",
+                                    font_size=11, font="Helvetica-Bold", font_color=white))
+header.append_layout_element(Chunk("Did the documents change?",
+                                    font_size=29, font="Helvetica-Bold", font_color=white))
+header.append_layout_element(Chunk("Examples generated from a fixed, synthetic test collection",
+                                    font_size=11, font_color=white))
+layout.append_layout_element(header.no_borders().set_padding_on_all_cells(4, 0, 0, 4))
 
-for x, number, label in [
-    (42, len(results), "TEST CASES"),
-    (217, sum(r["text_ok"] for r in results), "TEXT PASSES"),
-    (392, sum(r["visual_ok"] for r in results), "VISUAL PASSES"),
-]:
-    rectangle(page, x, 591, 161, 91, white)
-    text(page, str(number), x + 12, 629, 135, 32, teal, True)
-    text(page, label, x + 12, 602, 145, 10, muted, True)
+summary = FixedColumnWidthTable(2, 3, background_color=paper)
+for number in (len(results), sum(r["text_ok"] for r in results),
+               sum(r["visual_ok"] for r in results)):
+    summary.append_layout_element(Chunk(str(number), font="Helvetica-Bold",
+                                         font_size=32, font_color=teal))
+for label in ("TEST CASES", "TEXT PASSES", "VISUAL PASSES"):
+    summary.append_layout_element(Chunk(label, font="Helvetica-Bold",
+                                         font_size=10, font_color=muted))
+layout.append_layout_element(summary.no_borders().set_padding_on_all_cells(6, 14, 14, 6))
 
-rectangle(page, 42, 439, 511, 136, white)
-text(page, "CASE", 54, 550, 170, 10, muted, True)
-text(page, "TEXT", 247, 550, 90, 10, muted, True)
-text(page, "LOOK", 343, 550, 90, 10, muted, True)
-text(page, "PIXELS", 442, 550, 110, 10, muted, True)
-
-for i, result in enumerate(results):
-    y = 520 - i * 31
-    text(page, result["case"].capitalize(), 54, y, 170, 12, navy, True)
-    for x, ok in [(247, result["text_ok"]), (343, result["visual_ok"])]:
-        text(page, "PASS" if ok else "FAIL", x, y, 80, 11, green if ok else orange, True)
-    text(page, f'{result["pixel_change"]:.2f}%', 442, y, 100, 12, navy)
+checks = FixedColumnWidthTable(1 + len(results), 4, column_widths=[39, 20, 20, 21])
+for label in ("CASE", "TEXT", "LOOK", "PIXELS"):
+    checks.append_layout_element(Table.TableCell(
+        Chunk(label, font="Helvetica-Bold", font_size=10, font_color=white),
+        background_color=navy,
+    ))
+for index, result in enumerate(results):
+    background = paper if index % 2 == 0 else white
+    checks.append_layout_element(Table.TableCell(
+        Chunk(result["case"].capitalize(), font="Helvetica-Bold",
+              font_size=12, font_color=navy), background_color=background,
+    ))
+    for ok in (result["text_ok"], result["visual_ok"]):
+        checks.append_layout_element(Table.TableCell(
+            Chunk("PASS" if ok else "FAIL", font="Helvetica-Bold",
+                  font_size=11, font_color=green if ok else orange),
+            background_color=background,
+        ))
+    checks.append_layout_element(Table.TableCell(
+        Chunk(f'{result["pixel_change"]:.2f}%', font_size=12, font_color=navy),
+        background_color=background,
+    ))
+layout.append_layout_element(checks.no_borders().set_padding_on_all_cells(9, 10, 10, 9))

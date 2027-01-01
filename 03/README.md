@@ -35,7 +35,10 @@ Keep the client request and service catalog separate. Each requested service is 
 import json
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
-from borb.pdf import Document, Page, PDF, Chunk, Paragraph, Shape, HexColor, UsageStatistics
+from borb.pdf import (
+    Document, Page, PDF, Paragraph, HexColor, LayoutElement,
+    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+)
 
 UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent
@@ -72,92 +75,128 @@ total = subtotal - discount
 
 ### Step 3: Design a branded quotation page
 
-Prepare one page with a large, clear title and a restrained color palette. The placement helpers let us reuse the same design for different customers and dates while keeping the report easy to scan.
+Prepare a page layout and append the title, reference and date. A two-column table keeps the client and project details together. Borb places each item automatically; the margins and padding give the quotation a consistent look.
 
 [`snippet_03_03.py`](snippet_03_03.py)
 
 ```python
-INK, MUTED, ACCENT, LIGHT, PAPER = "153D35", "586C62", "3B7A58", "EAF4EA", "FBFBF5"
-W, H = 595, 842
-
-def box(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-        fill_color=HexColor(color), stroke_color=None,
-    ).paint((x, H - top - height, width, height), page)
-
-
-def label(page, value, x, top, width, size=11, color=INK, bold=False):
-    text = Chunk(str(value), font="Helvetica-Bold" if bold else "Helvetica",
-                 font_color=HexColor(color), font_size=size)
-    text_width, text_height = text.get_size((width, 100))
-    assert text_width <= width, f"Text too wide: {value}"
-    text.paint((x, H - top - text_height, width, text_height), page)
-
-
-def paragraph(page, value, x, top, width, size=11, color=INK):
-    text = Paragraph(value, font_size=size, font_color=HexColor(color))
-    _, height = text.get_size((width, 200))
-    text.paint((x, H - top - height, width, height), page)
-    return height
+INK = HexColor("153D35")
+MUTED = HexColor("586C62")
+ACCENT = HexColor("3B7A58")
+LIGHT = HexColor("EAF4EA")
+WHITE = HexColor("FFFFFF")
 
 document = Document()
-page = Page(width_in_points=W, height_in_points=H)
+page = Page()
 document.append_page(page)
-box(page, 0, 0, W, H, PAPER)
-box(page, 0, 0, W, 150, INK)
-label(page, "STUDIO   /   FIELD & FORM", 34, 23, 527, 11, "B8DCB7", True)
-label(page, "Project quotation", 34, 55, 527, 32, "FFFFFF", True)
-label(page, f"{brief['reference']}   |   Prepared {brief['date']}", 34, 109, 527, 12, "FFFFFF")
-label(page, "PREPARED FOR", 34, 173, 235, 10, ACCENT, True)
-label(page, brief["client"], 34, 194, 245, 19, INK, True)
-label(page, brief["contact"], 34, 221, 245, 11, MUTED)
-label(page, "PROJECT", 310, 173, 250, 10, ACCENT, True)
-paragraph(page, brief["project"], 310, 194, 250, 17, INK)
+layout = SingleColumnLayout(page, margin_top=40, margin_bottom=38,
+                            margin_left=34, margin_right=34)
+layout.append_layout_element(Paragraph(
+    "STUDIO   /   FIELD & FORM", font="Helvetica-Bold", font_size=11,
+    font_color=ACCENT, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    "Project quotation", font="Helvetica-Bold", font_size=32,
+    font_color=INK, margin_top=5, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    f"{brief['reference']}   |   Prepared {brief['date']}",
+    font_color=MUTED, margin_top=5, margin_bottom=18,
+))
+
+details = FixedColumnWidthTable(number_of_rows=3, number_of_columns=2,
+                                background_color=LIGHT)
+for label in ("PREPARED FOR", "PROJECT"):
+    details.append_layout_element(Paragraph(
+        label, font="Helvetica-Bold", font_size=10, font_color=ACCENT,
+    ))
+for value in (brief["client"], brief["project"]):
+    details.append_layout_element(Paragraph(
+        value, font="Helvetica-Bold", font_size=17, font_color=INK,
+    ))
+details.append_layout_element(Paragraph(brief["contact"], font_size=11, font_color=MUTED))
+details.append_layout_element(Paragraph(f"Delivery: {brief['delivery']}", font_size=11, font_color=MUTED))
+details.no_borders().set_padding_on_all_cells(5, 12, 12, 5)
+layout.append_layout_element(details)
 ```
 
 ### Step 4: Add the itemized scope and prices
 
-Introduce the project in plain language before giving the detailed prices. Each service row shows its quantity, individual price and line total. Alternating row backgrounds make it easier for the reader to follow a line across the page.
+Introduce the project in plain language before giving the detailed prices. Use a table with one column for each of the description, quantity, unit price and line total. The column proportions and alternating row backgrounds help the reader follow each item across the page.
 
 [`snippet_03_04.py`](snippet_03_04.py)
 
 ```python
-paragraph(page, brief["summary"], 34, 264, 527, 12, INK)
-label(page, "Scope and investment", 34, 321, 527, 18, INK, True)
-box(page, 34, 357, 527, 29, INK)
-columns = [34 + 11, 328, 385, 484]
-for x, heading, width in zip(columns, ["SERVICE", "QTY", "UNIT", "TOTAL"], [270, 50, 90, 70]):
-    label(page, heading, x, 367, width, 9, "FFFFFF", True)
-for i, (name, quantity, unit, amount) in enumerate(lines):
-    top = 386 + i * 42
-    if top + 42 > 565:
-        raise ValueError("This single-page example allows at most four services")
-    box(page, 34, top, 527, 41, LIGHT if i % 2 == 0 else "FFFFFF")
-    for x, value, width in zip(columns, [name, str(quantity), money(unit), money(amount)], [270, 50, 90, 70]):
-        label(page, value, x, top + 14, width, 11)
+layout.append_layout_element(Paragraph(brief["summary"], font_color=INK))
+layout.append_layout_element(Paragraph(
+    "Scope and investment", font_size=18, font="Helvetica-Bold",
+    font_color=INK, margin_bottom=5,
+))
+
+table = FixedColumnWidthTable(
+    number_of_rows=len(lines) + 1, number_of_columns=4,
+    column_widths=[6, 1, 2, 2], margin_top=5, margin_bottom=10,
+)
+for column, title in enumerate(("SERVICE", "QTY", "UNIT", "TOTAL")):
+    table.append_layout_element(Table.TableCell(
+        Paragraph(
+            title, font_size=10, font="Helvetica-Bold", font_color=WHITE,
+            horizontal_alignment=(LayoutElement.HorizontalAlignment.LEFT if column == 0
+                                  else LayoutElement.HorizontalAlignment.RIGHT),
+        ),
+        background_color=INK,
+    ))
+for index, (name, quantity, unit, amount) in enumerate(lines):
+    for column, value in enumerate((name, str(quantity), money(unit), money(amount))):
+        table.append_layout_element(Table.TableCell(
+            Paragraph(
+                value, font_size=11, font_color=INK,
+                horizontal_alignment=(LayoutElement.HorizontalAlignment.LEFT if column == 0
+                                      else LayoutElement.HorizontalAlignment.RIGHT),
+            ),
+            background_color=LIGHT if index % 2 == 0 else HexColor("F8FAF7"),
+        ))
+table.no_borders().set_padding_on_all_cells(10, 8, 8, 10)
+layout.append_layout_element(table)
 ```
 
 ### Step 5: Present the total and close the proposal
 
-Make the final amount easy to spot, while still showing the subtotal and discount. Add the expected delivery window and the next step from the original client brief. Saving the quotation is the only file-writing step; changing the input and rerunning generates an updated proposal.
+Use a two-column table for the subtotal, discount and final quotation amount. The dark background draws attention to the total. Add the next step from the original client brief and save the quotation. Changing the input and rerunning generates an updated proposal.
 
 [`snippet_03_05.py`](snippet_03_05.py)
 
 ```python
-box(page, 34, 582, 527, 121, "FFFFFF")
-label(page, "Subtotal", 309, 599, 165, 12, MUTED)
-label(page, money(subtotal), 471, 599, 80, 12, INK)
-label(page, f"Discount ({brief['discount_percent']}%)", 309, 623, 165, 12, MUTED)
-label(page, "-" + money(discount), 471, 623, 80, 12, INK)
-label(page, "QUOTATION TOTAL", 48, 651, 250, 11, ACCENT, True)
-label(page, money(total), 309, 649, 240, 26, INK, True)
-label(page, "No tax included in this demonstration.", 48, 682, 250, 9, MUTED)
-label(page, f"Delivery window: {brief['delivery']}", 34, 735, 527, 12, INK, True)
-paragraph(page, brief["next_step"], 34, 759, 527, 11, MUTED)
-box(page, 34, 812, 527, 2, ACCENT)
+totals = FixedColumnWidthTable(number_of_rows=3, number_of_columns=2,
+                               column_widths=[3, 2], margin_top=10)
+for label, amount in (("Subtotal", money(subtotal)),
+                      (f"Discount ({brief['discount_percent']}%)", "-" + money(discount))):
+    totals.append_layout_element(Paragraph(label, font_color=MUTED))
+    totals.append_layout_element(Paragraph(
+        amount, font_color=INK, horizontal_alignment=LayoutElement.HorizontalAlignment.RIGHT,
+    ))
+totals.append_layout_element(Table.TableCell(
+    Paragraph("QUOTATION TOTAL", font="Helvetica-Bold", font_size=13,
+              font_color=WHITE, vertical_alignment=LayoutElement.VerticalAlignment.MIDDLE),
+    background_color=INK,
+))
+totals.append_layout_element(Table.TableCell(
+    Paragraph(money(total), font="Helvetica-Bold", font_size=26, font_color=WHITE,
+              horizontal_alignment=LayoutElement.HorizontalAlignment.RIGHT),
+    background_color=INK,
+))
+totals.no_borders().set_padding_on_all_cells(8, 12, 12, 8)
+layout.append_layout_element(totals)
+layout.append_layout_element(Paragraph(
+    "No tax included in this demonstration.", font_size=10, font_color=MUTED,
+))
+layout.append_layout_element(Paragraph(
+    brief["next_step"], font_color=INK, border_color=ACCENT, border_width_top=1,
+    padding_top=10,
+))
 output = HERE / "output.pdf"
 PDF.write(what=document, where_to=output)
+assert document.get_number_of_pages() == 1
 print(f"Saved {brief['reference']}: {money(total)}")
 ```
 
@@ -173,7 +212,7 @@ Open `output.pdf` and compare the service amounts against the catalog and reques
 
 ## Take it further
 
-Extend the data files with a quotation expiration date, a currency field or delivery milestones. To accommodate long proposals, use a separate page for detailed service descriptions or design a flow layout.
+Extend the data files with a quotation expiration date, a currency field or delivery milestones. To accommodate long proposals, split the service list into several smaller tables so the layout can continue on another page.
 
 ## Want to learn more?
 

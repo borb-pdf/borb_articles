@@ -1,22 +1,34 @@
 def certificate(row):
-    page = template()
-    text(page, "This example recognizes", 60, 190, 722, 13, MUTED)
-    text(page, row["name"], 60, 218, 722, 43, NAVY, "Times-Bold")
-    rect(page, 188, 280, 466, 1, GOLD)
-    text(page, "for completing the course", 60, 301, 722, 13, MUTED)
-    text(page, row["course"], 60, 325, 722, 23, NAVY, "Helvetica-Bold")
-    text(page, f'{row["hours"]} learning hours  |  Completed {row["date"]}',
-         60, 368, 722, 13)
-    text(page, "ACADEMY RECORD", 66, 438, 215, 10, MUTED, "Helvetica-Bold", False)
-    text(page, row["certificate_id"], 66, 460, 250, 16, NAVY, "Helvetica-Bold", False)
-    text(page, "Demo reference only", 66, 487, 250, 10, MUTED, center=False)
-    rect(page, 668, 418, 106, 106, WHITE)
+    layout, frame = template()
+    for element in (text("This example recognizes", 13, MUTED),
+                    text(row["name"], 43, NAVY, "Times-Bold"),
+                    text("for completing the course", 13, MUTED),
+                    text(row["course"], 23, NAVY, "Helvetica-Bold"),
+                    text(f'{row["hours"]} learning hours  |  Completed {row["date"]}', 13)):
+        frame.append_layout_element(centered_row(element))
+
     qr_image = BytesIO()
     segno.make_qr(row["verification_url"]).save(qr_image, kind="png", scale=8, border=4)
-    Image(qr_image.getvalue(), size=(106, 106)).paint(box(418, 668, 106, 106), page)
-    text(page, "DEMO QR LINK", 655, 529, 132, 9, MUTED, "Helvetica-Bold")
-    text(page, "FICTIONAL SAMPLE  /  NOT AN OFFICIAL CREDENTIAL",
-         140, 542, 500, 10, MUTED, "Helvetica-Bold")
+    record = FixedColumnWidthTable(number_of_rows=3, number_of_columns=1)
+    left = LayoutElement.HorizontalAlignment.LEFT
+    for label, size, color, font in (("ACADEMY RECORD", 10, MUTED, "Helvetica-Bold"),
+                                     (row["certificate_id"], 16, NAVY, "Helvetica-Bold"),
+                                     ("Demo reference only", 10, MUTED, "Helvetica")):
+        record.append_layout_element(centered_row(text(label, size, color, font, left), 4))
+
+    code = FixedColumnWidthTable(number_of_rows=2, number_of_columns=1)
+    code.append_layout_element(centered_row(Image(qr_image.getvalue(), size=(100, 100),
+                                                  horizontal_alignment=CENTER), 2))
+    code.append_layout_element(centered_row(text("DEMO QR LINK", 9, MUTED, "Helvetica-Bold"), 2))
+    details = FixedColumnWidthTable(number_of_rows=1, number_of_columns=2,
+                                    column_widths=[75, 25])
+    details.append_layout_element(centered_row(record.no_borders(), 4))
+    details.append_layout_element(centered_row(code.no_borders(), 4))
+    frame.append_layout_element(centered_row(details.no_borders(), 10))
+    frame.append_layout_element(centered_row(text(
+        "FICTIONAL SAMPLE / NOT AN OFFICIAL CREDENTIAL", 10, MUTED, "Helvetica-Bold")))
+    layout.append_layout_element(frame.no_borders())
+
 
 for row in roster:
     certificate(row)

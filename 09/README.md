@@ -21,7 +21,7 @@ Let's generate the complete program from one list of sessions. Our fictional eve
 
 Install borb using the [repository setup instructions](../README.md#get-started).
 
-All names, dates, locations and links describe an invented conference. The resource URLs use example.org as placeholders; they do not represent real conference pages. The sample overview has space for two days and three sessions per day; add more pages for a larger event.
+All names, dates, locations and links describe an invented conference. The resource URLs use example.org as placeholders; they do not represent real conference pages. This example uses a compact overview for two days and three sessions per day. For larger events, split the overview into several tables or pages.
 
 ## Build the example step by step
 
@@ -37,8 +37,9 @@ Represent each talk once, keeping the date, time, title, speaker, room and short
 from pathlib import Path
 
 from borb.pdf import (
-    Chunk, ChunkWithURL, Document, Heading, HexColor, Page, Paragraph,
-    PDF, Shape, Standard14Fonts, TableOfContents,
+    ChunkWithURL, Document, Heading, HexColor, Page, Paragraph,
+    PDF, FixedColumnWidthTable, SingleColumnLayout, Table, TableOfContents,
+    Standard14Fonts,
 )
 
 OUTPUT = Path(__file__).resolve().parent
@@ -67,12 +68,11 @@ days = list(dict.fromkeys(session["day"] for session in sessions))
 
 ### Step 2: Set a consistent visual style
 
-Make a small set of helpers so each page has the same colors, spacing and type. Positions are measured from the top left of an A4 page, making the layout resemble a simple drawing.
+Choose a consistent palette. A padded table cell lets borb arrange its contents and background automatically, so we can use the same style for the schedule and the session cards without working out their positions.
 
 [`snippet_09_02.py`](snippet_09_02.py)
 
 ```python
-WIDTH, HEIGHT = 595, 842
 INK = HexColor("15283F")
 BLUE = HexColor("0A7A86")
 PALE = HexColor("EAF4F4")
@@ -80,68 +80,77 @@ SOFT = HexColor("F1F4F7")
 WHITE = HexColor("FFFFFF")
 MUTED = HexColor("526273")
 
-def label(page, text, x, top, size=12, color=INK, bold=False, width=510):
-    Chunk(text, font="Helvetica-Bold" if bold else "Helvetica",
-          font_size=size, font_color=color).paint(
-        (x, HEIGHT - top - size - 4, width, size + 4), page
+
+def cell(element, background=None, span=1, padding=12):
+    return Table.TableCell(
+        element, background_color=background, column_span=span,
+        padding_top=padding, padding_bottom=padding,
+        padding_left=12, padding_right=12,
     )
 
-def block(page, x, top, width, height, color):
-    Shape([(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-          fill_color=color, stroke_color=None).paint(
-        (x, HEIGHT - top - height, width, height), page
-    )
-
-def body(page, text, x, top, width, height, size=13):
-    Paragraph(text, font_size=size, font_color=INK).paint(
-        (x, HEIGHT - top - height, width, height), page
-    )
-
-def footer(page, number):
-    block(page, 40, 790, 515, 2, BLUE)
-    label(page, "SIGNAL / 2026     TECH CONFERENCE", 40, 805, 10, MUTED)
-    label(page, f"{number:02}", 530, 805, 10, MUTED, True, 25)
 
 document = Document()
 ```
 
 ### Step 3: Build the at-a-glance schedule
 
-Give attendees a quick way to find the next talk. We start with the event identity, then group sessions by day. Each row has a time, title and room so there is no need to read a long description just to get to the right place.
+Give attendees a quick way to find the next talk. Start with a title banner, then build one three-column table for each day, spanning all three columns for the date. A single-column page layout arranges the tables in order. Each row has a time, title and room so there is no need to read a long description just to get to the right place.
 
 [`snippet_09_03.py`](snippet_09_03.py)
 
 ```python
-overview = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
+overview = Page()
 document.append_page(overview)
-block(overview, 0, 0, WIDTH, 195, INK)
-block(overview, 40, 30, 66, 4, BLUE)
-label(overview, "SIGNAL", 40, 52, 48, WHITE, True)
-label(overview, "The human side of software.", 42, 116, 22, WHITE)
-label(overview, "18-19 JUNE 2026  /  FICTIONAL EVENT", 42, 160, 12, WHITE, True)
-label(overview, "At a glance", 40, 222, 28, INK, True)
-label(overview, "Two days / Six sessions / Three rooms", 40, 262, 12, MUTED)
+layout = SingleColumnLayout(overview, margin_top=40, margin_bottom=40)
+banner = FixedColumnWidthTable(3, 1, background_color=INK)
+banner.append_layout_element(cell(Paragraph(
+    "18-19 JUNE 2026  /  FICTIONAL EVENT",
+    font_size=11, font="Helvetica-Bold", font_color=WHITE,
+)))
+banner.append_layout_element(cell(Paragraph(
+    "SIGNAL", font_size=44, font="Helvetica-Bold", font_color=WHITE,
+)))
+banner.append_layout_element(cell(Paragraph(
+    "The human side of software.", font_size=20, font_color=WHITE,
+)))
+layout.append_layout_element(banner.no_borders())
+layout.append_layout_element(Paragraph(
+    "At a glance", font_size=25, font="Helvetica-Bold", font_color=INK,
+    margin_top=20, margin_bottom=6,
+))
+layout.append_layout_element(Paragraph(
+    "Two days / Six sessions / Three rooms", font_size=12, font_color=MUTED,
+))
+for day in days:
+    agenda = [session for session in sessions if session["day"] == day]
+    table = FixedColumnWidthTable(
+        len(agenda) + 1, 3, column_widths=[15, 52, 33],
+    )
+    table.append_layout_element(cell(Paragraph(
+        day, font_size=12, font="Helvetica-Bold", font_color=WHITE,
+    ), BLUE, span=3))
+    for session in agenda:
+        table.append_layout_element(cell(Paragraph(
+            session["time"], font_size=13, font="Helvetica-Bold", font_color=BLUE,
+        ), SOFT, padding=16))
+        table.append_layout_element(cell(Paragraph(
+            session["title"], font_size=12, font="Helvetica-Bold", font_color=INK,
+        ), SOFT, padding=16))
+        table.append_layout_element(cell(Paragraph(
+            f'{session["speaker"]} / {session["room"]}',
+            font_size=10, font_color=MUTED,
+        ), SOFT, padding=16))
+    layout.append_layout_element(table.no_borders())
 
-for index, day in enumerate(days):
-    top = 295 + index * 205
-    block(overview, 40, top, 515, 32, BLUE)
-    label(overview, day, 52, top + 8, 12, WHITE, True)
-    for row, session in enumerate(s for s in sessions if s["day"] == day):
-        y = top + 38 + row * 47
-        block(overview, 40, y, 515, 43, SOFT)
-        label(overview, session["time"], 52, y + 13, 14, BLUE, True, 60)
-        label(overview, session["title"], 126, y + 7, 13, INK, True, 348)
-        label(overview, f'{session["speaker"]}  /  {session["room"]}',
-              126, y + 24, 10, MUTED, width=420)
-
-body(overview, "Open the session index on the next page to jump directly to a day's program.",
-     40, 726, 515, 50, 12)
-footer(overview, 1)
+layout.append_layout_element(Paragraph(
+    "Open the session index on the next page to jump directly to a day's program.",
+    font_size=12, font_color=MUTED,
+))
 ```
 
 ### Step 4: Add navigation and detailed session pages
 
-Put an index after the overview. Each day's heading feeds the index and the reader's navigation panel automatically. Add a smaller heading for each session, followed by its description, speaker and track. The resource link is a visible example of where attendees could find more material.
+Put an index after the overview. Each day's heading feeds the index and the reader's navigation panel automatically. Add a smaller heading for each session in a padded card, followed by its description, speaker and track. The resource link is a visible example of where attendees could find more material.
 
 [`snippet_09_04.py`](snippet_09_04.py)
 
@@ -153,40 +162,41 @@ contents = TableOfContents(
 )
 document.append_page(contents)
 
-for i, day in enumerate(days):
-    page = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
+for day in days:
+    page = Page()
     document.append_page(page)
-    block(page, 0, 0, WIDTH, 16, BLUE)
-    label(page, "SIGNAL / SESSION PROGRAM", 40, 35, 11, MUTED, True)
-    Heading(day, outline_level=0, font_size=26, font_color=INK).paint(
-        (40, HEIGHT - 110, 515, 48), page
-    )
-    for row, session in enumerate(s for s in sessions if s["day"] == day):
-        top = 140 + row * 194
-        block(page, 40, top, 515, 175, PALE)
-        block(page, 40, top, 7, 175, BLUE)
-        label(page, f'{session["time"]}  /  {session["track"].upper()}',
-              60, top + 15, 11, BLUE, True)
-        Heading(session["title"], outline_level=1, font_size=20,
-                font=Standard14Fonts.get("Helvetica-Bold"),
-                font_color=INK, padding_top=1, padding_bottom=1).paint(
-            (60, HEIGHT - top - 69, 485, 32), page
-        )
-        label(page, f'{session["speaker"]}  |  {session["room"]}',
-              60, top + 72, 12, MUTED, True)
-        body(page, session["details"], 60, top + 97, 470, 43)
-        ChunkWithURL("Example session resource", "https://example.org/",
-                     font_color=BLUE, font_size=11).paint(
-            (60, HEIGHT - top - 160, 400, 18), page
-        )
-    footer(page, i + 3)
+    layout = SingleColumnLayout(page, margin_top=40, margin_bottom=40)
+    layout.append_layout_element(Paragraph(
+        "SIGNAL  /  SESSION PROGRAM", font_size=11,
+        font="Helvetica-Bold", font_color=BLUE, margin_bottom=8,
+    ))
+    layout.append_layout_element(Heading(
+        day, outline_level=0, font_size=26, font_color=INK,
+        margin_top=8, margin_bottom=16,
+    ))
 
-# Decorate the index after all headings have been collected.
-block(contents, 0, 0, WIDTH, 16, BLUE)
-label(contents, "SIGNAL / FIND YOUR SESSION", 40, 35, 11, MUTED, True)
-body(contents, "Select a title to open its day\'s program, or browse using the navigation panel.",
-     60, 390, 475, 76, 15)
-footer(contents, 2)
+    for session in (s for s in sessions if s["day"] == day):
+        card = FixedColumnWidthTable(5, 1, background_color=PALE, margin_bottom=16)
+        card.append_layout_element(cell(Paragraph(
+            f'{session["time"]}  /  {session["track"].upper()}',
+            font_color=BLUE, font="Helvetica-Bold", font_size=11,
+        ), padding=10))
+        card.append_layout_element(cell(Heading(
+            session["title"], outline_level=1, font_size=20,
+            font=Standard14Fonts.get("Helvetica-Bold"), font_color=INK,
+        ), padding=8))
+        card.append_layout_element(cell(Paragraph(
+            f'{session["speaker"]}  |  {session["room"]}',
+            font_size=12, font_color=MUTED,
+        ), padding=8))
+        card.append_layout_element(cell(Paragraph(
+            session["details"], font_size=13, font_color=INK,
+        ), padding=8))
+        card.append_layout_element(cell(ChunkWithURL(
+            "Example session resource", "https://example.org/",
+            font_color=BLUE, font_size=11,
+        ), padding=8))
+        layout.append_layout_element(card.no_borders())
 ```
 
 ### Step 5: Save and check the program

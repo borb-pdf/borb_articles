@@ -1,37 +1,50 @@
-agenda_page = new_page(pack)
-branded_header(agenda_page, "MEETING AGENDA", "03")
-section_heading(agenda_page, "Meeting agenda")
-show_rows(
-    agenda_page, ("Time", "Topic", "Owner", "Duration"),
-    agenda,
-    (50, 116, 365, 470), (60, 240, 95, 78), 160,
-)
-text(agenda_page, "Open action register", 40, 365, 515, 18, INK, True)
-for i, (action, owner, due) in enumerate([
+layout = new_layout(pack)
+branded_header(layout, "MEETING AGENDA")
+section_heading(layout, "Meeting agenda")
+layout.append_layout_element(table(
+    ("Time", "Topic", "Owner", "Duration"), agenda, [1, 4, 2, 1],
+))
+layout.append_layout_element(paragraph(
+    "Open action register", 18, INK, True, margin_top=22,
+))
+for action, owner, due in [
     ("Confirm inventory count", "Operations", "19 Feb"),
     ("Prepare training schedule", "People team", "26 Feb"),
-]):
-    y = 407 + i * 70
-    block(agenda_page, 40, y, 515, 56, PALE)
-    text(agenda_page, action, 54, y + 9, 487, 14, INK, True)
-    text(agenda_page, f"Owner: {owner}  |  Due: {due}", 54, y + 32, 487, 11, MUTED)
+]:
+    layout.append_layout_element(panel([
+        paragraph(action, 14, INK, True),
+        paragraph(f"Owner: {owner}  |  Due: {due}", 11, MUTED),
+    ]))
+footer(layout, "03")
 
-performance = new_page(pack)
-branded_header(performance, "PERFORMANCE SUMMARY", "04")
-section_heading(performance, "Operating performance")
-for i, (label, actual, target, unit) in enumerate(measures):
-    y = 155 + i * 136
-    block(performance, 40, y, 515, 115, "F0F3F4")
-    text(performance, label, 54, y + 12, 487, 14, INK, True)
-    text(performance, f"{actual} {unit}", 54, y + 37, 220, 24, INK, True)
-    text(performance, f"Target: {target} {unit}", 54, y + 83, 220, 11, MUTED)
-    track_width = 184
-    block(performance, 348, y + 48, track_width, 13, "DFE5E7")
-    proportion = min(actual / target, 1.0)
+layout = new_layout(pack)
+branded_header(layout, "PERFORMANCE SUMMARY")
+section_heading(layout, "Operating performance")
+for label, actual, target, unit in measures:
     status_color = "36786E" if actual >= target else ACCENT
-    block(performance, 348, y + 48,
-          max(1, round(track_width * proportion)), 13, status_color)
-    text(performance, "Target met" if actual >= target else "Below target",
-         348, y + 69, 184, 10, status_color, True)
-text(performance, "The raw numbers are attached as performance.csv, so they can be checked.",
-     40, 620, 515, 11, MUTED)
+    # The progress bar fills to the target, even when actual results exceed it.
+    card = FixedColumnWidthTable(
+        number_of_rows=3, number_of_columns=2, column_widths=[3, 2],
+        margin_bottom=18,
+    )
+    for element, span in [
+        (paragraph(label, 14, INK, True), 2),
+        (paragraph(f"{actual} {unit}", 24, INK, True), 1),
+        (ProgressBar(
+            value=min(actual, target), max_value=target, size=(178, 13),
+            stroke_color=HexColor(status_color), fill_color=HexColor("DFE5E7"),
+        ), 1),
+        (paragraph(f"Target: {target} {unit}", 11, MUTED), 1),
+        (paragraph("Target met" if actual >= target else "Below target",
+                   10, status_color, True), 1),
+    ]:
+        card.append_layout_element(Table.TableCell(
+            element, column_span=span, background_color=HexColor("F0F3F4"),
+            padding_top=8, padding_bottom=8, padding_left=14, padding_right=14,
+        ))
+    layout.append_layout_element(card.no_borders())
+layout.append_layout_element(paragraph(
+    "The raw numbers are attached as performance.csv, so they can be checked.",
+    11, MUTED,
+))
+footer(layout, "04")

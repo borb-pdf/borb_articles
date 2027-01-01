@@ -42,8 +42,8 @@ A short exhibit record keeps the story separate from the page design. We use a m
 ```python
 from pathlib import Path
 from borb.pdf import (
-    Chunk, ChunkWithURL, Document, HexColor, Image, Page,
-    Paragraph, PDF, Shape, ThreeDAnnotation,
+    Chunk, ChunkWithURL, Document, FixedColumnWidthTable, HexColor, Image,
+    LayoutElement, Page, Paragraph, PDF, SingleColumnLayout, Table, ThreeDAnnotation,
 )
 
 folder = Path(__file__).resolve().parent
@@ -66,15 +66,17 @@ exhibit = {
 
 ### Step 2: Create a gallery-style label
 
-We choose a cream, navy and gold palette inspired by museum labels, add a page, and place the title and collection information with generous margins. The two small drawing helpers each place a coloured rectangle or a line of text in a chosen spot.
+We choose a cream, navy and gold palette inspired by museum labels, add a page, and use a single-column layout to arrange the title and collection information with generous margins. The text is placed automatically in order.
 
 [`snippet_17_02.py`](snippet_17_02.py)
 
 ```python
-width, height = 595, 842
 document = Document()
-page = Page(width_in_points=width, height_in_points=height)
+page = Page()
 document.append_page(page)
+layout = SingleColumnLayout(
+    page, margin_left=42, margin_right=42, margin_top=40, margin_bottom=40,
+)
 
 ink = HexColor("202C35")
 muted = HexColor("53666B")
@@ -82,54 +84,52 @@ cream = HexColor("FFF9ED")
 yellow = HexColor("E6B625")
 navy = HexColor("223744")
 
-
-def rectangle(x, y, w, h, color):
-    Shape(
-        coordinates=[(0, 0), (w, 0), (w, h), (0, h), (0, 0)],
-        fill_color=color,
-    ).paint((x, y, w, h), page)
-
-
-def text(value, x, y, w, size=12, color=ink, font="Helvetica"):
-    Chunk(value, font=font, font_size=size, font_color=color).paint(
-        (x, y, w, size + 8), page
-    )
-
-
-rectangle(0, 0, width, height, cream)
-rectangle(0, 824, width, 18, navy)
-text("THE DESIGN CABINET", 40, 780, 400, 12, muted, "Helvetica-Bold")
-text("EXHIBIT  " + exhibit["number"], 427, 780, 130, 9, muted)
-text(exhibit["name"], 40, 727, 515, 38, ink, "Times-Bold")
-text(exhibit["collection"].upper(), 40, 701, 515, 11, muted)
+layout.append_layout_element(
+    Chunk("THE DESIGN CABINET  /  EXHIBIT " + exhibit["number"],
+          font="Helvetica-Bold", font_size=11, font_color=muted)
+)
+layout.append_layout_element(
+    Chunk(exhibit["name"], font="Times-Bold", font_size=38, font_color=ink,
+          margin_top=10, margin_bottom=8)
+)
+layout.append_layout_element(
+    Chunk(exhibit["collection"].upper(), font_size=11, font_color=muted)
+)
 ```
 
 ### Step 3: Place the artwork and make it interactive
 
-First a normal picture makes sure the artwork can be seen in a browser or on paper. Then the interactive model is placed exactly over the same area. Keeping their width and height nearly square avoids distorting the mascot.
+A two-row table holds the centered picture and the gallery caption, with padding and background colours. First a normal picture makes sure the artwork can be seen in a browser or on paper. Then the interactive model is placed exactly over the same image, using the position borb has already calculated. This is the only explicit placement operation: two elements need to occupy the same space rather than appear one after another.
 
 [`snippet_17_03.py`](snippet_17_03.py)
 
 ```python
-# Draw a display panel and a short label underneath the artwork.
-rectangle(40, 323, 515, 362, navy)
-rectangle(40, 323, 515, 36, yellow)
-
-model_box = (144, 366, 307, 306)
-
 # The ordinary image keeps the exhibit visible in readers that ignore 3D.
-Image(poster, size=(307, 306)).paint(model_box, page)
+size = (320, 319)
+picture = Image(poster, size=size,
+                horizontal_alignment=LayoutElement.HorizontalAlignment.MIDDLE)
 
-# On top of that image, add an interactive version at the same size.
+display = FixedColumnWidthTable(2, 1)
+display.append_layout_element(Table.TableCell(
+    picture, background_color=navy, padding_top=16, padding_bottom=16,
+))
+display.append_layout_element(Table.TableCell(
+    Paragraph("01 / DIGITAL SCULPTURE     |     Click the artwork to explore it in 3D",
+              font="Helvetica-Bold", font_size=11, font_color=navy),
+    background_color=yellow, padding_left=14, padding_right=14,
+    padding_top=9, padding_bottom=9,
+))
+layout.append_layout_element(display.no_borders())
+
+# Put the interactive model directly over the already positioned still image.
+model_box = picture.get_previous_paint_box()
+assert model_box is not None
 ThreeDAnnotation(
     model=model,
     poster=poster,
     contents="Three-dimensional model of the yellow borb mascot.",
-    size=(307, 306),
+    size=size,
 ).paint(model_box, page)
-
-text("01   /   DIGITAL SCULPTURE", 54, 333, 240, 10, navy, "Helvetica-Bold")
-text("Click the artwork to explore it in 3D", 300, 333, 249, 10, navy)
 ```
 
 ### Step 4: Give the visitor context and viewing instructions
@@ -139,30 +139,32 @@ A visitor needs to understand why the object is interesting and how to explore i
 [`snippet_17_04.py`](snippet_17_04.py)
 
 ```python
-text("A familiar face, a new angle", 40, 275, 515, 23, ink, "Times-Bold")
-Paragraph(
-    exhibit["description"],
-    font_size=13,
-    font_color=ink,
-    multiplied_leading=1.25,
-).paint((40, 176, 515, 85), page)
+layout.append_layout_element(
+    Chunk("A familiar face, a new angle", font="Times-Bold",
+          font_size=23, font_color=ink)
+)
+layout.append_layout_element(Paragraph(
+    exhibit["description"], font_size=13, font_color=ink,
+    multiplied_leading=1.25, margin_top=8,
+))
 
-text("HOW TO EXPLORE", 40, 147, 515, 10, muted, "Helvetica-Bold")
-Paragraph(
+layout.append_layout_element(Paragraph(
+    "HOW TO EXPLORE", font="Helvetica-Bold", font_size=10, font_color=navy,
+    background_color=cream, padding_left=12, padding_right=12,
+    padding_top=8, padding_bottom=8, margin_top=16, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
     "Open in a compatible desktop PDF reader such as Adobe Acrobat Reader. "
     "If you trust the document, enable 3D content when prompted and click "
     "the model to rotate it. Otherwise, the still image tells the story.",
-    font_color=muted,
-    font_size=11,
-    multiplied_leading=1.25,
-).paint((40, 59, 515, 80), page)
+    font_color=muted, font_size=11, multiplied_leading=1.25, margin_top=8,
+))
 
-ChunkWithURL(
+layout.append_layout_element(ChunkWithURL(
     "Model from the borb project  /  source and licensing",
     "https://github.com/borb-pdf/borb",
-    font_size=10,
-    font_color=navy,
-).paint((40, 27, 515, 20), page)
+    font_size=10, font_color=navy,
+))
 ```
 
 ### Step 5: Save the exhibition sheet and check the original file

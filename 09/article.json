@@ -12,7 +12,7 @@
     "Reusable formatting"
   ],
   "summary": "An organizer has a spreadsheet full of sessions, speakers and rooms. Every time a talk changes, somebody needs to update the schedule, the detailed session descriptions and the page numbers in the program.\n\nLet's generate the complete program from one list of sessions. Our fictional event, Signal Conference, has two days of talks. The result is a polished pocket guide with a schedule at the front, a linked contents page and detailed descriptions organized by day. Change a session and rerun the program rather than manually updating several documents.",
-  "setup_note": "All names, dates, locations and links describe an invented conference. The resource URLs use example.org as placeholders; they do not represent real conference pages. The sample overview has space for two days and three sessions per day; add more pages for a larger event.",
+  "setup_note": "All names, dates, locations and links describe an invented conference. The resource URLs use example.org as placeholders; they do not represent real conference pages. This example uses a compact overview for two days and three sessions per day. For larger events, split the overview into several tables or pages.",
   "result": "Open `output.pdf`. The first page contains the compact schedule. On page two, click a day or its session title to jump to that day's detailed program (your PDF reader needs to support links). The headings also appear in the reader's navigation panel. Change a session in the first snippet, then run the program again.",
   "next": "Replace the session list with a CSV export from your actual schedule, add room maps, or create one program for each conference track.",
   "steps": [
@@ -22,15 +22,15 @@
     },
     {
       "title": "Set a consistent visual style",
-      "explanation": "Make a small set of helpers so each page has the same colors, spacing and type. Positions are measured from the top left of an A4 page, making the layout resemble a simple drawing."
+      "explanation": "Choose a consistent palette. A padded table cell lets borb arrange its contents and background automatically, so we can use the same style for the schedule and the session cards without working out their positions."
     },
     {
       "title": "Build the at-a-glance schedule",
-      "explanation": "Give attendees a quick way to find the next talk. We start with the event identity, then group sessions by day. Each row has a time, title and room so there is no need to read a long description just to get to the right place."
+      "explanation": "Give attendees a quick way to find the next talk. Start with a title banner, then build one three-column table for each day, spanning all three columns for the date. A single-column page layout arranges the tables in order. Each row has a time, title and room so there is no need to read a long description just to get to the right place."
     },
     {
       "title": "Add navigation and detailed session pages",
-      "explanation": "Put an index after the overview. Each day's heading feeds the index and the reader's navigation panel automatically. Add a smaller heading for each session, followed by its description, speaker and track. The resource link is a visible example of where attendees could find more material."
+      "explanation": "Put an index after the overview. Each day's heading feeds the index and the reader's navigation panel automatically. Add a smaller heading for each session in a padded card, followed by its description, speaker and track. The resource link is a visible example of where attendees could find more material."
     },
     {
       "title": "Save and check the program",

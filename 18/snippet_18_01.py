@@ -1,6 +1,9 @@
 from pathlib import Path
 import csv
-from borb.pdf import Chunk, Document, HexColor, Page, Paragraph, PDF, Shape
+from borb.pdf import (
+    Chunk, Document, FixedColumnWidthTable, HexColor, Page, Paragraph, PDF,
+    SingleColumnLayout, Table,
+)
 from borb.pdf import Pipeline, Sink, Source
 from borb.pdf.toolkit.source.event.text_event import TextEvent
 

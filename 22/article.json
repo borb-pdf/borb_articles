@@ -1,7 +1,7 @@
 {
   "title": "Building printable Python workbooks",
   "difficulty": "Intermediate",
-  "time": "25\u201335 minutes",
+  "time": "25–35 minutes",
   "dependencies": [
     "Pygments"
   ],
@@ -21,15 +21,15 @@
     },
     {
       "title": "Define the workbook's visual style",
-      "explanation": "Choose a small palette and useful functions for text, coloured blocks and code. borb's CodeSnippet prints readable, highlighted source code so we don't need to colour each word ourselves."
+      "explanation": "Choose a small palette and reuse the heading and code styles on every page. SingleColumnLayout places content in order, and borb's CodeSnippet prints readable, highlighted source code so we don't need to colour each word or position it ourselves."
     },
     {
       "title": "Lay out the lesson",
-      "explanation": "Use one reusable header on every page. The first page explains the problem, shows a three-step process diagram, presents the actual Python program and displays the expected result."
+      "explanation": "Use one reusable header on every page. The first page explains the problem, uses a table for the three-step process, presents the actual Python program and displays the expected result in a shaded table."
     },
     {
       "title": "Add exercises and the solutions",
-      "explanation": "Build the second page from three exercise descriptions. Give readers space to write and keep the answers on the third page. Finally, save the completed document."
+      "explanation": "Build the second page from three exercise descriptions. A tiny one-cell table with a background colour serves as a writing line, without drawing anything by hand. Keep the answers on the third page. Finally, save the completed document."
     }
   ],
   "result": "Open `output.pdf` to see the lesson, exercise page, and separate solution page. Run `python expense_lab.py` to see the exact example used in the document. Both files are regenerated whenever you run `main.py`.",

@@ -3,15 +3,37 @@
   "difficulty": "Intermediate",
   "time": "25–35 minutes",
   "dependencies": [],
-  "keywords": ["text extraction", "regular expressions", "decision rules", "comparison reports", "CSV", "file attachments"],
+  "keywords": [
+    "text extraction",
+    "regular expressions",
+    "decision rules",
+    "comparison reports",
+    "CSV",
+    "file attachments"
+  ],
   "summary": "A purchasing team has received three offers for 24 docking stations. The price is not the only consideration: the order must arrive on time and meet a minimum warranty requirement. Comparing the files manually makes it easy to miss shipping fees or delivery conditions. This example creates three fictional supplier quotations, reads the actual PDF files and extracts the figures, then produces a compact, decision-ready purchasing report with the supporting documents attached. The costs exclude tax and are purely illustrative.",
   "setup_note": "The example creates its own quotations, so no external documents are required. The quotations use consistent field labels. Real supplier documents often differ in layout, and scanned documents require additional text recognition, which this example does not attempt.",
   "steps": [
-    {"title": "Set the buying requirements", "explanation": "Start with the exact criteria that every offer must meet. We also create three sample offers so everyone can run the example without private company data."},
-    {"title": "Produce sample supplier documents", "explanation": "A supplier normally provides a separate file. To recreate that situation, build three simple quotations and save each one. The small drawing and text functions give the files a consistent professional look. They place content using distances from the left and top of the page."},
-    {"title": "Extract and compare the offers", "explanation": "Read the saved quotations and use their field labels to locate the values. Calculate the complete cost including shipping, and reject any offer that misses a requirement. Sort the remaining offers by price. The checks at the end confirm the example chooses the expected supplier."},
-    {"title": "Design a decision-ready report", "explanation": "Put the recommended supplier at the top, repeat the buying limits, and add a table showing all offers. Highlight the selected offer so a busy reader can immediately see the result and the trade-offs."},
-    {"title": "Explain the decision and preserve the evidence", "explanation": "Explain why the cheapest offer was not selected. Save a CSV copy of the comparison and attach it, together with the original supplier quotations, to the report. That lets the next person inspect the same evidence without looking for files in other folders."}
+    {
+      "title": "Set the buying requirements",
+      "explanation": "Start with the exact criteria that every offer must meet. We also create three sample offers so everyone can run the example without private company data."
+    },
+    {
+      "title": "Produce sample supplier documents",
+      "explanation": "A supplier normally provides a separate file. To recreate that situation, build three simple quotations and save each one. SingleColumnLayout arranges paragraphs in order; a borderless table creates the banner. Reuse those two ideas in the final report."
+    },
+    {
+      "title": "Extract and compare the offers",
+      "explanation": "Read the saved quotations and use their field labels to locate the values. Calculate the complete cost including shipping, and reject any offer that misses a requirement. Sort the remaining offers by price. The checks at the end confirm the example chooses the expected supplier."
+    },
+    {
+      "title": "Design a decision-ready report",
+      "explanation": "Put the recommended supplier at the top, repeat the buying limits, and add a table showing all offers. borb works out the row heights and spacing. Highlight the selected offer so a busy reader can immediately see the result and the trade-offs."
+    },
+    {
+      "title": "Explain the decision and preserve the evidence",
+      "explanation": "Explain why the cheapest offer was not selected. Save a CSV copy of the comparison and attach it, together with the original supplier quotations, to the report. That lets the next person inspect the same evidence without looking for files in other folders."
+    }
   ],
   "result": "Open output.pdf to see the recommendation and comparison, or open comparison.csv to reuse the extracted figures. The three fictional source documents are in quotes/ and are also attached to the report. Running the program again regenerates these files.",
   "next": "Try a different budget, change delivery dates, or introduce other criteria such as payment terms. For production use, adapt the extraction rules to the different document formats used by your real suppliers and flag missing information for human review."

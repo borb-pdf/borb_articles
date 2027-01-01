@@ -35,7 +35,10 @@ For this demonstration, three fictional records represent a purchase register, a
 import csv
 import hashlib
 from pathlib import Path
-from borb.pdf import Document, Page, PDF, Chunk, Paragraph, Shape, HexColor, Heading, TableOfContents, UsageStatistics
+from borb.pdf import (
+    Document, Page, PDF, Paragraph, HexColor, Heading, TableOfContents,
+    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+)
 
 UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent
@@ -58,127 +61,167 @@ assert ledger_total == bank_total
 
 ### Step 2: Create the pack and its visual design
 
-Use three pages: a special contents page, a record of the checks and an evidence register. A common header and footer make the pack easy to recognize even if someone prints individual pages. We use a calm navy and gold color scheme and the same placement helpers throughout.
+Use three pages: a special contents page, a record of the checks and an evidence register. A common header and SingleColumnLayout keep the two sections consistent. Heading makes each section appear in the contents list automatically.
 
 [`snippet_02_02.py`](snippet_02_02.py)
 
 ```python
-INK, MUTED, ACCENT, LIGHT, PAPER = "1A314B", "687B91", "9C7538", "E9EFEF", "FFFFFF"
-W, H = 595, 842
-
-def box(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-        fill_color=HexColor(color), stroke_color=None,
-    ).paint((x, H - top - height, width, height), page)
-
-
-def label(page, value, x, top, width, size=11, color=INK, bold=False):
-    text = Chunk(str(value), font="Helvetica-Bold" if bold else "Helvetica",
-                 font_color=HexColor(color), font_size=size)
-    text_width, text_height = text.get_size((width, 100))
-    assert text_width <= width, f"Text too wide: {value}"
-    text.paint((x, H - top - text_height, width, text_height), page)
-
-
-def paragraph(page, value, x, top, width, size=11, color=INK):
-    text = Paragraph(value, font_size=size, font_color=HexColor(color))
-    _, height = text.get_size((width, 200))
-    text.paint((x, H - top - height, width, height), page)
-    return height
+INK = HexColor("1A314B")
+MUTED = HexColor("687B91")
+ACCENT = HexColor("9C7538")
+LIGHT = HexColor("EAF1F7")
 
 document = Document()
-cover = TableOfContents(width_in_points=W, height_in_points=H,
-                        table_of_contents_title="Evidence pack | Contents",
-                        table_of_contents_font_color=HexColor(INK),
-                        table_of_contents_font_size=24)
-checks = Page(width_in_points=W, height_in_points=H)
-register = Page(width_in_points=W, height_in_points=H)
-pages = [cover, checks, register]
-for page in pages:
+cover = TableOfContents(
+    table_of_contents_title="Northstar | Evidence pack",
+    table_of_contents_font_color=INK,
+    table_of_contents_font_size=25,
+)
+checks = Page()
+register = Page()
+for page in (cover, checks, register):
     document.append_page(page)
 
 
-def decorate_frame(page, index):
-    box(page, 0, 0, W, 73, INK)
-    label(page, "NORTHSTAR OPERATIONS   /   INTERNAL REVIEW", 34, 28, 527, 11, "FFFFFF", True)
-    box(page, 34, 790, 527, 2, "DFE6EC")
-    label(page, "DEMONSTRATION ONLY  |  Fictional company and records", 34, 808, 460, 9, MUTED)
-    label(page, f"{index:02} / 03", 515, 808, 46, 9, MUTED)
-
-
-def section_heading(page, title):
-    heading = Heading(title, font_size=27, font_color=HexColor(INK), outline_level=0,
-                      padding_top=1, padding_bottom=1)
-    _, height = heading.get_size((527, 100))
-    heading.paint((34, H - 111 - height, 527, height), page)
+def review_section(page, title):
+    layout = SingleColumnLayout(page, margin_top=44, margin_bottom=40)
+    layout.append_layout_element(Paragraph(
+        "NORTHSTAR OPERATIONS   /   INTERNAL REVIEW",
+        font="Helvetica-Bold", font_size=10, font_color=ACCENT,
+        margin_bottom=8,
+    ))
+    layout.append_layout_element(Heading(
+        title, font_size=27, font_color=INK, outline_level=0, margin_top=8,
+    ))
+    return layout
 ```
 
-### Step 3: Build a clickable overview
+### Step 3: Report the checks
 
-Prepare the cover’s extra design: a short summary of the scope and a list of the records. The library will fill in the clickable contents as we paint the headings on the following pages. We will apply these cover decorations once those headings are complete, so they remain in the final cover.
+Put the ledger total and bank total side by side using a small table. A second table lists each purchase alongside its amount and match status. The result is a simple demonstration of a review checklist, not a financial or legal audit certification.
 
 [`snippet_02_03.py`](snippet_02_03.py)
 
 ```python
-def decorate_cover():
-    label(cover, "Supplier payment sample | December 2026", 34, 242, 527, 14, MUTED)
-    box(cover, 34, 280, 527, 118, "EAF1F7")
-    label(cover, "REVIEW SCOPE", 49, 297, 497, 10, ACCENT, True)
-    label(cover, f"{len(purchases)} purchases  /  ${ledger_total / 100:,.2f}", 49, 322, 497, 26, INK, True)
-    paragraph(cover, "The demonstration reconciles purchase records against the bank list and preserves the records reviewed.",
-              49, 358, 497, 11, MUTED)
-    label(cover, "Supporting records", 34, 433, 527, 20, INK, True)
-    for i, (identifier, filename, description, owner) in enumerate(evidence):
-        top = 471 + i * 34
-        box(cover, 34, top, 527, 30, "F1F4F7")
-        box(cover, 34, top, 4, 30, ACCENT)
-        label(cover, identifier + "  |  " + description, 48, top + 8, 499, 12, INK, True)
-    box(cover, 34, 607, 527, 109, INK)
-    label(cover, "ALL 3 RECORDS ARE ATTACHED", 50, 628, 495, 12, "F5CA79", True)
-    paragraph(cover, "Open the attachments panel in your PDF viewer to save the purchase register, approval note and reconciliation. Their fingerprints are listed in the evidence register.",
-              50, 656, 495, 12, "FFFFFF")
+layout = review_section(checks, "Checks and observations")
+totals = FixedColumnWidthTable(number_of_rows=2, number_of_columns=2,
+                              background_color=LIGHT)
+for label in ("LEDGER TOTAL", "BANK LIST TOTAL"):
+    totals.append_layout_element(Paragraph(
+        label, font="Helvetica-Bold", font_size=10, font_color=MUTED,
+    ))
+for total in (ledger_total, bank_total):
+    totals.append_layout_element(Paragraph(
+        f"${total / 100:,.2f}", font="Helvetica-Bold", font_size=25, font_color=INK,
+    ))
+totals.no_borders().set_padding_on_all_cells(8, 12, 12, 8)
+layout.append_layout_element(totals)
+
+bank_by_id = {row["purchase_id"]: int(row["amount_cents"]) for row in reconciliation}
+table = FixedColumnWidthTable(
+    number_of_rows=len(purchases) + 1, number_of_columns=4,
+    column_widths=[2, 4, 3, 3],
+)
+for title in ("ID", "SUPPLIER", "AMOUNT", "RESULT"):
+    table.append_layout_element(Table.TableCell(
+        Paragraph(title, font_size=10, font="Helvetica-Bold",
+                  font_color=HexColor("FFFFFF")),
+        background_color=INK,
+    ))
+for index, purchase in enumerate(purchases):
+    amount = int(purchase["amount_cents"])
+    matched = amount == bank_by_id[purchase["purchase_id"]]
+    values = (purchase["purchase_id"], purchase["supplier"],
+              f"${amount / 100:,.2f}", "Matched" if matched else "Investigate")
+    for value in values:
+        table.append_layout_element(Table.TableCell(
+            Paragraph(value, font_size=11, font_color=INK),
+            background_color=LIGHT if index % 2 == 0 else HexColor("F5F6F8"),
+        ))
+table.no_borders().set_padding_on_all_cells(9, 8, 8, 9)
+layout.append_layout_element(table)
+layout.append_layout_element(Paragraph(
+    "The approval note records the sample selection and reviewer. "
+    "A real review would also check dates, source completeness and company-specific rules.",
+    font_color=MUTED,
+))
 ```
 
-### Step 4: Explain the checks and list every attachment
+### Step 4: List every attachment and complete the contents page
 
-Show which purchase records match the list from the bank, report the total from each, and identify every attachment by its file name and fingerprint. Use Heading for the two page titles, then refresh the cover so every section appears in the clickable contents. Finish by decorating the pages. This is a simple demonstration of a review checklist, not a financial or legal audit certification.
+Identify every supporting file by its name, owner and fingerprint. Use one small table per record to keep its information together. Once the headings are in place, refresh the clickable contents list and add the scope summary below it using a page layout. For this two-entry demonstration, leave extra top margin for the list.
 
 [`snippet_02_04.py`](snippet_02_04.py)
 
 ```python
-section_heading(checks, "Checks and observations")
-label(checks, "Ledger total", 34, 158, 250, 12, MUTED, True)
-label(checks, f"${ledger_total / 100:,.2f}", 34, 181, 250, 25, INK, True)
-label(checks, "Bank list total", 310, 158, 250, 12, MUTED, True)
-label(checks, f"${bank_total / 100:,.2f}", 310, 181, 250, 25, INK, True)
-bank_by_id = {row["purchase_id"]: int(row["amount_cents"]) for row in reconciliation}
-for i, purchase in enumerate(purchases):
-    top = 244 + i * 56
-    matched = int(purchase["amount_cents"]) == bank_by_id[purchase["purchase_id"]]
-    box(checks, 34, top, 527, 48, "EAF1F7" if i % 2 == 0 else "F5F6F8")
-    label(checks, purchase["purchase_id"], 48, top + 7, 90, 13, INK, True)
-    label(checks, purchase["supplier"], 150, top + 7, 210, 13, INK)
-    label(checks, f"${int(purchase['amount_cents']) / 100:,.2f}", 380, top + 7, 160, 13)
-    label(checks, "Matched amount" if matched else "Investigate amount", 150, top + 27, 375, 10, ACCENT)
-paragraph(checks, "The approval note records the sample selection and reviewer. A real review would also check dates, source completeness and company-specific rules.",
-          34, 478, 527, 12)
+layout = review_section(register, "Evidence register")
+for identifier, filename, description, owner in evidence:
+    card = FixedColumnWidthTable(
+        number_of_rows=4, number_of_columns=1, background_color=LIGHT,
+        border_color=ACCENT, border_width_left=3,
+        padding_top=10, padding_bottom=10, padding_left=12, padding_right=12,
+    )
+    card.append_layout_element(Paragraph(
+        f"{identifier}  |  {description}", font="Helvetica-Bold",
+        font_size=15, font_color=INK,
+    ))
+    card.append_layout_element(Paragraph(
+        filename, font_size=12, font_color=INK,
+    ))
+    card.append_layout_element(Paragraph(
+        f"Owner: {owner}  |  {len(files[filename])} bytes",
+        font_size=11, font_color=MUTED,
+    ))
+    card.append_layout_element(Paragraph(
+        f"SHA-256 fingerprint: {checksums[filename]}",
+        font="Courier", font_size=9, font_color=MUTED,
+    ))
+    card.no_borders().set_padding_on_all_cells(3, 0, 0, 3)
+    layout.append_layout_element(card)
 
-section_heading(register, "Evidence register")
-for i, (identifier, filename, description, owner) in enumerate(evidence):
-    top = 175 + i * 166
-    box(register, 34, top, 527, 151, "F1F4F7")
-    label(register, f"{identifier}  |  {description}", 48, top + 13, 499, 15, INK, True)
-    label(register, filename, 48, top + 43, 499, 12, INK)
-    label(register, f"Owner: {owner}  |  {len(files[filename])} bytes", 48, top + 63, 499, 11, MUTED)
-    label(register, "SHA-256 fingerprint", 48, top + 89, 499, 10, ACCENT, True)
-    label(register, checksums[filename][:32], 48, top + 107, 499, 10, MUTED)
-    label(register, checksums[filename][32:], 48, top + 124, 499, 10, MUTED)
-# The two headings add clickable entries to the contents page.
+# The headings on pages 2 and 3 fill the clickable contents page.
 cover.refresh(document)
-decorate_cover()
-for index, page in enumerate(pages, 1):
-    decorate_frame(page, index)
+
+# Leave room at the top for this example's two-entry contents list.
+layout = SingleColumnLayout(cover, margin_top=225, margin_bottom=40)
+layout.append_layout_element(Paragraph(
+    "Supplier payment sample | December 2026", font_size=13, font_color=MUTED,
+))
+layout.append_layout_element(Paragraph(
+    "REVIEW SCOPE", font="Helvetica-Bold", font_size=10,
+    font_color=ACCENT, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    f"{len(purchases)} purchases  /  ${ledger_total / 100:,.2f}",
+    font="Helvetica-Bold", font_size=26, font_color=INK,
+    margin_top=5, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    "The demonstration reconciles purchase records against the bank list "
+    "and preserves the records reviewed.", font_color=MUTED, margin_top=5,
+))
+layout.append_layout_element(Paragraph(
+    "Supporting records", font="Helvetica-Bold", font_size=18, font_color=INK,
+))
+table = FixedColumnWidthTable(number_of_rows=len(evidence), number_of_columns=2,
+                              column_widths=[1, 5], background_color=LIGHT)
+for identifier, filename, description, owner in evidence:
+    table.append_layout_element(Paragraph(identifier, font="Helvetica-Bold",
+                                          font_color=ACCENT))
+    table.append_layout_element(Paragraph(description, font_color=INK))
+table.no_borders().set_padding_on_all_cells(8, 10, 10, 8)
+layout.append_layout_element(table)
+layout.append_layout_element(Paragraph(
+    "All three records are attached. Open the attachments panel in your PDF "
+    "viewer to save the purchase register, approval note and reconciliation. "
+    "Their fingerprints are listed in the evidence register.",
+    font_color=HexColor("FFFFFF"), background_color=INK, padding_top=12,
+    padding_bottom=12, padding_left=12, padding_right=12,
+))
+layout.append_layout_element(Paragraph(
+    "DEMONSTRATION ONLY  |  Fictional company and records",
+    font_size=9, font_color=MUTED,
+))
 ```
 
 ### Step 5: Save the package and verify its evidence

@@ -1,7 +1,10 @@
 import csv
 import hashlib
 from pathlib import Path
-from borb.pdf import Document, Page, PDF, Chunk, Paragraph, Shape, HexColor, Heading, TableOfContents, UsageStatistics
+from borb.pdf import (
+    Document, Page, PDF, Paragraph, HexColor, Heading, TableOfContents,
+    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+)
 
 UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent

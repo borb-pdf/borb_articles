@@ -49,9 +49,10 @@ def check_article(folder: Path, rerun: bool = False) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', action='store_true', help='Run each example in a temporary directory, including preview generation')
-    parser.add_argument('articles', nargs='*', help='Article numbers to check (default 01–25)')
+    parser.add_argument('articles', nargs='*', help='Article numbers to check (default all existing articles)')
     args = parser.parse_args()
-    numbers = args.articles or [f'{n:02}' for n in range(1, 26)]
+    numbers = args.articles or sorted(p.name for p in ROOT.iterdir()
+                                     if p.is_dir() and len(p.name) == 2 and p.name.isdigit())
     for n in numbers:
         n = f'{int(n):02}'
         print(f'{n}: {check_article(ROOT / n, args.run)}', flush=True)

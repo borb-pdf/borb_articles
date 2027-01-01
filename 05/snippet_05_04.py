@@ -1,17 +1,20 @@
-page = new_page(2, "Picking route", "Walk the shelves in order; record shortages before dispatch")
-rect(page, 40, 140, 515, 50, PALE)
-text(page, f"READY TO PICK  /  {pickable} units across {sum(i['pick'] > 0 for i in rows)} shelves",
-     54, 154, 480, 14, TEAL, True)
+layout = new_page("Picking route", "Walk the shelves in order; record shortages before dispatch")
+layout.append_layout_element(text(
+    f"READY TO PICK / {pickable} units across {sum(i['pick'] > 0 for i in rows)} shelves",
+    13, TEAL, True, background_color=PALE, padding_left=12,
+    padding_right=12, padding_top=12, padding_bottom=12))
 
+picking = FixedColumnWidthTable(number_of_rows=len(route) + 1, number_of_columns=5,
+                                column_widths=[10, 15, 43, 16, 16])
+for label in ("DONE", "SHELF", "PRODUCT / SKU", "TO PICK", "SHORT"):
+    picking.append_layout_element(cell(text(label, 9, WHITE, True), INK, 5))
 for i, item in enumerate(route):
-    y = 213 + i * 65
-    rect(page, 40, y, 515, 57, LIGHT)
-    rect(page, 54, y + 15, 20, 20, INK)
-    rect(page, 56, y + 17, 16, 16, WHITE)
-    text(page, item["location"], 90, y + 9, 80, 14, INK, True)
-    text(page, f'{item["sku"]}  /  {item["product"]}', 90, y + 30, 275, 10)
-    text(page, str(item["pick"]), 392, y + 7, 62, 23, TEAL, True)
-    text(page, "TO PICK", 391, y + 33, 75, 8, TEAL)
-    if item["shortage"]:
-        text(page, f'SHORT {item["shortage"]}', 475, y + 19, 75, 9, AMBER, True)
-text(page, "Checked by: _______________________  Time: __________", 40, 754, 515)
+    shade = LIGHT if i % 2 == 0 else WHITE
+    picking.append_layout_element(cell(Chunk("[  ]", font_size=16), shade, 11))
+    picking.append_layout_element(cell(text(item["location"], 13, INK, True), shade, 11))
+    picking.append_layout_element(cell(text(f'{item["product"]} / {item["sku"]}', 11), shade, 11))
+    picking.append_layout_element(cell(text(item["pick"], 18, TEAL, True), shade, 11))
+    picking.append_layout_element(cell(text(item["shortage"] or "-", 11, AMBER, True), shade, 11))
+layout.append_layout_element(picking.no_borders())
+layout.append_layout_element(text("Checked by: _______________________  Time: __________"))
+footer(layout, 2)

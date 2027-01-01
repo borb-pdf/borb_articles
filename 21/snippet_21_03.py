@@ -9,4 +9,4 @@ region_map = MapOfTheContiguousUnitedStatesOfAmerica(fill_color=HexColor("E7EAEC
 for state, (_, current) in sales.items():
     current_band = max((band for band in bands if current >= band[0]), key=lambda band: band[0])
     region_map.set_fill_color(current_band[1], state)
-region_map = region_map.scale_to_fit((495, 267))
+region_map = region_map.scale_to_fit((460, 227))

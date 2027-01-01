@@ -1,0 +1,5 @@
+certificate_id,name,course,hours,date,verification_url
+NSA-2027-001,Avery Morgan,Practical Python Automation,12,January 8 2027,https://verify.example.invalid/certificate/NSA-2027-001
+NSA-2027-002,Jordan Ellis,Practical Python Automation,12,January 8 2027,https://verify.example.invalid/certificate/NSA-2027-002
+NSA-2027-003,Robin Hayes,Practical Python Automation,12,January 8 2027,https://verify.example.invalid/certificate/NSA-2027-003
+NSA-2027-004,Casey Bennett,Practical Python Automation,12,January 8 2027,https://verify.example.invalid/certificate/NSA-2027-004

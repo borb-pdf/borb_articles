@@ -42,7 +42,10 @@ import csv
 from io import BytesIO
 from pathlib import Path
 import segno
-from borb.pdf import Document, Page, PDF, Chunk, Paragraph, Shape, HexColor, Image, UsageStatistics
+from borb.pdf import (
+    Document, Page, PDF, Paragraph, HexColor, Image, LayoutElement,
+    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+)
 
 UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent
@@ -55,129 +58,174 @@ assert attendees
 
 ### Step 2: Design the printable ticket and badge
 
-A consistent set of colors and headings gives the event a recognizable visual identity. A ticket needs the attendee name, event details and registration identifier; a badge focuses on a large readable name. Define both reusable designs as functions so each attendee can be handled in the same way. Segno creates each scannable registration QR code, leaving four blank squares of white space around the edge so a scanner can easily distinguish the code. Borb places it in the ticket as an image.
+A consistent set of colors and headings gives the event a recognizable visual identity. Use a two-column table to put details next to a ticket QR code, and a single-column table to group the badge fields. The padding keeps the text away from cut edges. Segno creates each code with four white squares around the edge so a scanner can easily distinguish it; borb inserts the resulting image.
 
 [`snippet_04_02.py`](snippet_04_02.py)
 
 ```python
-INK, MUTED, ACCENT, LIGHT, PAPER = "211E3B", "6A638A", "6357C3", "EFECFD", "F8F7FD"
-W, H = 595, 842
+INK = HexColor("211E3B")
+MUTED = HexColor("6A638A")
+ACCENT = HexColor("6357C3")
+LIGHT = HexColor("EFECFD")
+WHITE = HexColor("FFFFFF")
 
-def box(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-        fill_color=HexColor(color), stroke_color=None,
-    ).paint((x, H - top - height, width, height), page)
-
-
-def label(page, value, x, top, width, size=11, color=INK, bold=False):
-    text = Chunk(str(value), font="Helvetica-Bold" if bold else "Helvetica",
-                 font_color=HexColor(color), font_size=size)
-    text_width, text_height = text.get_size((width, 100))
-    assert text_width <= width, f"Text too wide: {value}"
-    text.paint((x, H - top - text_height, width, text_height), page)
-
-
-def paragraph(page, value, x, top, width, size=11, color=INK):
-    text = Paragraph(value, font_size=size, font_color=HexColor(color))
-    _, height = text.get_size((width, 200))
-    text.paint((x, H - top - height, width, height), page)
-    return height
 
 def registration_qr(registration_id):
     png = BytesIO()
-    segno.make_qr(registration_id).save(png, kind="png", scale=8, border=4,
-                                        dark="black", light="white")
-    return Image(png.getvalue(), size=(97, 97))
+    segno.make_qr(registration_id).save(
+        png, kind="png", scale=8, border=4, dark="black", light="white",
+    )
+    return Image(png.getvalue(), size=(97, 97),
+                 horizontal_alignment=LayoutElement.HorizontalAlignment.MIDDLE,
+                 vertical_alignment=LayoutElement.VerticalAlignment.MIDDLE)
 
 
-def ticket(page, attendee, top):
-    box(page, 34, top, 527, 150, "FFFFFF")
-    box(page, 34, top, 10, 150, ACCENT)
-    label(page, "PYTHON COMMUNITY DAY   /   ADMISSION", 52, top + 16, 375, 10, ACCENT, True)
-    label(page, attendee["name"], 52, top + 37, 365, 23, INK, True)
-    label(page, attendee["organization"], 52, top + 67, 365, 11, MUTED)
-    label(page, "16 January 2027  |  09:00  |  Main hall", 52, top + 94, 365, 11, INK)
-    label(page, "Registration: " + attendee["registration_id"], 52, top + 119, 365, 10, ACCENT, True)
-    registration_qr(attendee["registration_id"]).paint(
-        (445, H - top - 119, 97, 97), page)
+def ticket(attendee):
+    details = FixedColumnWidthTable(number_of_rows=5, number_of_columns=1)
+    details.append_layout_element(Paragraph(
+        "PYTHON COMMUNITY DAY  /  ADMISSION", font_size=10,
+        font="Helvetica-Bold", font_color=ACCENT,
+    ))
+    details.append_layout_element(Paragraph(
+        attendee["name"], font_size=22, font="Helvetica-Bold", font_color=INK,
+    ))
+    details.append_layout_element(Paragraph(
+        attendee["organization"], font_size=11, font_color=MUTED,
+    ))
+    details.append_layout_element(Paragraph(
+        "16 January 2027  |  09:00  |  Main hall", font_size=11, font_color=INK,
+    ))
+    details.append_layout_element(Paragraph(
+        "Registration: " + attendee["registration_id"], font_size=10,
+        font="Helvetica-Bold", font_color=ACCENT,
+    ))
+    details.no_borders().set_padding_on_all_cells(2, 0, 0, 2)
+
+    card = FixedColumnWidthTable(
+        number_of_rows=1, number_of_columns=2, column_widths=[3, 1],
+        border_color=ACCENT, border_width_left=4, background_color=LIGHT,
+        margin_top=10, margin_bottom=10,
+    )
+    card.append_layout_element(details)
+    card.append_layout_element(registration_qr(attendee["registration_id"]))
+    return card.no_borders().set_padding_on_all_cells(10, 10, 10, 10)
 
 
-def badge(page, attendee, x, top):
-    box(page, x, top, 250, 132, "FFFFFF")
-    box(page, x, top, 250, 30, ACCENT)
-    label(page, "PYTHON COMMUNITY DAY", x + 12, top + 10, 226, 10, "FFFFFF", True)
-    label(page, attendee["name"], x + 12, top + 47, 226, 22, INK, True)
-    label(page, attendee["organization"], x + 12, top + 79, 226, 11, MUTED)
-    label(page, "ATTENDEE  |  " + attendee["registration_id"], x + 12, top + 107, 226, 9, ACCENT, True)
+def badge(attendee):
+    card = FixedColumnWidthTable(
+        number_of_rows=4, number_of_columns=1, background_color=LIGHT,
+        padding_top=10, padding_bottom=10, padding_left=10, padding_right=10,
+    )
+    card.append_layout_element(Paragraph(
+        "PYTHON COMMUNITY DAY", font_size=10, font="Helvetica-Bold", font_color=ACCENT,
+    ))
+    card.append_layout_element(Paragraph(
+        attendee["name"], font_size=22, font="Helvetica-Bold", font_color=INK,
+    ))
+    card.append_layout_element(Paragraph(
+        attendee["organization"], font_size=11, font_color=MUTED,
+    ))
+    card.append_layout_element(Paragraph(
+        "ATTENDEE  |  " + attendee["registration_id"], font_size=9,
+        font="Helvetica-Bold", font_color=ACCENT,
+    ))
+    return card.no_borders().set_padding_on_all_cells(5, 0, 0, 5)
 ```
 
 ### Step 3: Generate the personalized tickets
 
-Place four tickets on each sheet. Loop through the registration list in batches, adding a new page when a sheet is full. Because the design is a function, every ticket has the same layout but a different name and QR code.
+Place up to four tickets on each sheet by appending them to a SingleColumnLayout. Create a new page for each batch. The ticket design stays the same while names and QR codes change.
 
 [`snippet_04_03.py`](snippet_04_03.py)
 
 ```python
 document = Document()
-for start in range(0, len(attendees), 4):
-    page = Page(width_in_points=W, height_in_points=H)
+
+
+def event_sheet(title, subtitle):
+    page = Page()
     document.append_page(page)
-    box(page, 0, 0, W, H, PAPER)
-    box(page, 0, 0, W, 106, INK)
-    label(page, "Community Day", 34, 22, 527, 29, "FFFFFF", True)
-    label(page, "DEMO EVENT  |  PRINT AND CUT THE TICKETS", 34, 66, 527, 11, "DAD4FF", True)
-    for i, attendee in enumerate(attendees[start:start + 4]):
-        ticket(page, attendee, 125 + 166 * i)
-    label(page, "Scan the ID at check-in and look it up in the attendee register.", 34, 805, 527, 10, MUTED)
+    layout = SingleColumnLayout(page, margin_top=32, margin_bottom=30,
+                               margin_left=34, margin_right=34)
+    layout.append_layout_element(Paragraph(
+        title, font="Helvetica-Bold", font_size=30, font_color=INK,
+        margin_bottom=5,
+    ))
+    layout.append_layout_element(Paragraph(
+        subtitle, font="Helvetica-Bold", font_size=10, font_color=ACCENT,
+        margin_top=5, margin_bottom=10,
+    ))
+    return layout
+
+
+for start in range(0, len(attendees), 4):
+    layout = event_sheet("Community Day", "DEMO EVENT  |  PRINT AND CUT THE TICKETS")
+    for attendee in attendees[start:start + 4]:
+        layout.append_layout_element(ticket(attendee))
+    layout.append_layout_element(Paragraph(
+        "Scan the ID at check-in and look it up in the attendee register.",
+        font_size=10, font_color=MUTED, margin_top=8,
+    ))
 ```
 
 ### Step 4: Create matching name badges
 
-Reuse the same registration records to build a grid of name badges. Keeping tickets and badges tied to a single list ensures the identifiers and spelling agree. These dimensions make the sample suitable for cutting from a printed sheet.
+Reuse the same registration records to build a two-column grid of name badges. The table keeps badges side by side and the padding leaves space to cut them out. Keeping tickets and badges tied to a single list ensures the identifiers and spelling agree.
 
 [`snippet_04_04.py`](snippet_04_04.py)
 
 ```python
 for start in range(0, len(attendees), 8):
-    page = Page(width_in_points=W, height_in_points=H)
-    document.append_page(page)
-    box(page, 0, 0, W, H, PAPER)
-    box(page, 0, 0, W, 106, INK)
-    label(page, "Name badges", 34, 22, 527, 28, "FFFFFF", True)
-    label(page, "DEMO EVENT  |  PRINT, CUT AND INSERT INTO BADGE HOLDERS", 34, 66, 527, 10, "DAD4FF", True)
-    for i, attendee in enumerate(attendees[start:start + 8]):
-        badge(page, attendee, 34 + (i % 2) * 277, 125 + (i // 2) * 153)
+    layout = event_sheet(
+        "Name badges", "DEMO EVENT  |  PRINT, CUT AND INSERT INTO BADGE HOLDERS",
+    )
+    batch = attendees[start:start + 8]
+    grid = FixedColumnWidthTable(number_of_rows=(len(batch) + 1) // 2,
+                                 number_of_columns=2, margin_top=10)
+    for attendee in batch:
+        grid.append_layout_element(badge(attendee))
+    if len(batch) % 2:
+        grid.append_layout_element(Paragraph(" "))
+
+    grid.no_borders().set_padding_on_all_cells(8, 8, 8, 8)
+    layout.append_layout_element(grid)
 ```
 
 ### Step 5: Build a check-in register and save the event pack
 
-Create a register sorted by attendee name, with the registration ID and an empty check-in box. A volunteer can scan an ID and locate the matching person or check them in manually. This simple workflow does not claim that a QR code alone prevents ticket reuse: volunteers must update the register when someone enters.
+Create a register table sorted by attendee name, with the registration ID and an empty check-in field. A volunteer can scan an ID and locate the matching person or check them in manually. This simple workflow does not claim that a QR code alone prevents ticket reuse: volunteers must update the register when someone enters.
 
 [`snippet_04_05.py`](snippet_04_05.py)
 
 ```python
-for start in range(0, len(attendees), 21):
-    page = Page(width_in_points=W, height_in_points=H)
-    document.append_page(page)
-    box(page, 0, 0, W, H, PAPER)
-    box(page, 0, 0, W, 106, INK)
-    label(page, "Check-in register", 34, 22, 527, 28, "FFFFFF", True)
-    label(page, "16 JANUARY 2027  |  ORGANIZER COPY", 34, 66, 527, 11, "DAD4FF", True)
-    box(page, 34, 125, 527, 30, ACCENT)
-    for x, heading in [(44, "ATTENDEE"), (246, "ORGANIZATION"), (416, "ID"), (501, "IN")]:
-        label(page, heading, x, 135, 95 if x > 400 else 190, 9, "FFFFFF", True)
-    for i, attendee in enumerate(sorted(attendees, key=lambda a: a["name"])[start:start + 21]):
-        top = 158 + i * 29
-        box(page, 34, top, 527, 28, "FFFFFF" if i % 2 == 0 else LIGHT)
-        label(page, attendee["name"], 44, top + 8, 193, 10, INK)
-        label(page, attendee["organization"], 246, top + 8, 162, 10, MUTED)
-        label(page, attendee["registration_id"], 416, top + 8, 80, 10, INK)
-        Shape([(0, 0), (13, 0), (13, 13), (0, 13), (0, 0)],
-              stroke_color=HexColor(ACCENT), fill_color=None).paint(
-                  (501, H - top - 21, 13, 13), page)
-    label(page, "Check each attendee in once. This is not a real ticketing or access-control system.",
-          34, 805, 527, 10, MUTED)
+ordered = sorted(attendees, key=lambda a: a["name"])
+for start in range(0, len(ordered), 21):
+    layout = event_sheet("Check-in register", "16 JANUARY 2027  |  ORGANIZER COPY")
+    batch = ordered[start:start + 21]
+    register = FixedColumnWidthTable(
+        number_of_rows=len(batch) + 1, number_of_columns=4,
+        column_widths=[4, 4, 2, 1],
+    )
+    for title in ("ATTENDEE", "ORGANIZATION", "ID", "IN"):
+        register.append_layout_element(Table.TableCell(
+            Paragraph(title, font_size=9, font="Helvetica-Bold", font_color=WHITE),
+            background_color=ACCENT,
+        ))
+    for index, attendee in enumerate(batch):
+        values = (attendee["name"], attendee["organization"],
+                  attendee["registration_id"], "[  ]")
+        for value in values:
+            register.append_layout_element(Table.TableCell(
+                Paragraph(value, font_size=10, font_color=INK),
+                background_color=LIGHT if index % 2 == 0 else HexColor("F8F7FD"),
+            ))
+    register.no_borders().set_padding_on_all_cells(6, 8, 8, 6)
+    layout.append_layout_element(register)
+    layout.append_layout_element(Paragraph(
+        "Check each attendee in once. This is not a real ticketing or access-control system.",
+        font_size=10, font_color=MUTED,
+    ))
+
 output = HERE / "output.pdf"
 PDF.write(what=document, where_to=output)
 expected_pages = (len(attendees) + 3) // 4 + (len(attendees) + 7) // 8 + (len(attendees) + 20) // 21

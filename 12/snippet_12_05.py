@@ -1,43 +1,63 @@
 report = Document()
-page = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
+page = Page()
 report.append_page(page)
-block(page, 0, 0, WIDTH, 144, INK)
-text(page, "NORTHSTAR / LEARNING WEEK", 40, 27, 13, WHITE, True)
-text(page, "Application dashboard", 40, 53, 32, WHITE, True)
-text(page, "JUNE 2026  /  DEMO RESPONSES", 40, 108, 11, WHITE)
+layout = SingleColumnLayout(page, margin_top=40, margin_bottom=40)
+layout.append_layout_element(title_banner(
+    "Application dashboard", "JUNE 2026  /  DEMO RESPONSES",
+))
 
-for i, (title, value) in enumerate([
-    ("APPLICATIONS", len(rows)), ("AVAILABLE", ready), ("FOLLOW UP", len(rows) - ready)
-]):
-    x = 40 + 174 * i
-    block(page, x, 172, 164, 95, PALE)
-    text(page, title, x + 12, 185, 11, VIOLET, True)
-    text(page, str(value), x + 12, 214, 30, INK, True)
+metrics = FixedColumnWidthTable(2, 3)
+for title in ("APPLICATIONS", "AVAILABLE", "FOLLOW UP"):
+    metrics.append_layout_element(Table.TableCell(
+        Paragraph(title, font_size=11, font="Helvetica-Bold", font_color=VIOLET),
+        background_color=PALE, padding_left=12, padding_top=9, padding_bottom=9,
+    ))
+for value in (len(rows), ready, len(rows) - ready):
+    metrics.append_layout_element(Table.TableCell(
+        Paragraph(str(value), font_size=32, font="Helvetica-Bold", font_color=INK),
+        background_color=PALE, padding_left=12, padding_top=9, padding_bottom=9,
+    ))
+layout.append_layout_element(metrics.no_borders())
 
-text(page, "Who can attend?", 40, 302, 22, INK, True)
-block(page, 40, 344, 515, 34, VIOLET)
-for label, x in [("Name / team", 52), ("Requested workshop", 253), ("Availability", 450)]:
-    text(page, label, x, 354, 10, WHITE, True)
-for i, row in enumerate(rows):
-    top = 384 + i * 55
-    block(page, 40, top, 515, 49, GRAY)
-    text(page, row["name"], 52, top + 6, 14, INK, True)
-    text(page, row["team"], 52, top + 27, 10, MUTED)
-    text(page, row["workshop"], 253, top + 15, 13)
-    text(page, "Yes" if row["available"] else "Follow up", 450, top + 15,
-         11, VIOLET, True, 95)
+layout.append_layout_element(Paragraph(
+    "Who can attend?", font_size=22, font="Helvetica-Bold", font_color=INK,
+    margin_bottom=8,
+))
+table = FixedColumnWidthTable(len(rows) + 1, 3, column_widths=[37, 39, 24])
+for title in ("Name / team", "Requested workshop", "Availability"):
+    table.append_layout_element(Table.TableCell(
+        Paragraph(title, font_size=11, font="Helvetica-Bold", font_color=WHITE),
+        background_color=VIOLET,
+    ))
+for row in rows:
+    for value in (f'{row["name"]} / {row["team"]}', row["workshop"],
+                  "Yes" if row["available"] else "Follow up"):
+        table.append_layout_element(Table.TableCell(
+            Paragraph(value, font_size=11, font_color=INK), background_color=GRAY,
+        ))
+layout.append_layout_element(table.no_borders().set_padding_on_all_cells(10, 10, 10, 10))
 
-text(page, "Confirmed availability by workshop", 40, 628, 20, INK, True)
-for i, workshop in enumerate(choices[1:]):
-    top = 672 + i * 30
-    text(page, workshop, 40, top, 12, INK, False, 180)
-    block(page, 225, top + 3, 250, 13, GRAY)
-    if demand[workshop]:
-        block(page, 225, top + 3, int(250 * demand[workshop] / max(ready, 1)), 13, VIOLET)
-    text(page, str(demand[workshop]), 493, top, 12, VIOLET, True, 45)
-
-text(page, "The blank form is on the next page. / CSV attached.", 40, 790, 10, MUTED)
-add_application(report, {})
+layout.append_layout_element(Paragraph(
+    "Confirmed availability by workshop", font_size=20,
+    font="Helvetica-Bold", font_color=INK, margin_bottom=6,
+))
+demand_table = FixedColumnWidthTable(3, 3, column_widths=[38, 50, 12])
+for workshop in choices[1:]:
+    demand_table.append_layout_element(Paragraph(workshop, font_color=INK, font_size=12))
+    demand_table.append_layout_element(ProgressBar(
+        value=demand[workshop], max_value=max(ready, 1), size=(195, 13),
+        stroke_color=VIOLET, fill_color=GRAY,
+    ))
+    demand_table.append_layout_element(Paragraph(
+        str(demand[workshop]), font_color=VIOLET, font_size=12, font="Helvetica-Bold",
+    ))
+layout.append_layout_element(demand_table.no_borders().set_padding_on_all_cells(6, 6, 6, 6))
+layout.append_layout_element(Paragraph(
+    "The blank form is on the next page. / CSV attached.",
+    font_color=MUTED, font_size=10,
+))
+add_application(report)
 report.append_file("applications.csv", (OUTPUT / "applications.csv").read_bytes())
 PDF.write(what=report, where_to=OUTPUT / "output.pdf")
+assert report.get_number_of_pages() == 2
 print(f"{len(rows)} responses collected; {ready} available.")

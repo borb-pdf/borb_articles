@@ -7,36 +7,36 @@
   ],
   "keywords": [
     "CSV inventory",
-    "original illustrations",
+    "product photography",
     "grouping and sorting",
-    "repeatable product cards",
+    "nested tables",
     "pagination",
     "price and availability"
   ],
-  "summary": "Small teams need to share attractive product ranges with buyers. Stock changes frequently, though, and maintaining a manually designed PDF means having to update the same prices and availability in several places.\n\nThis example builds the fictional Alder & Coast lifestyle catalog from one inventory file. A simple drawing function produces original stylized product illustrations without external artwork. The script groups items into categories, assembles clear product cards, and starts a fresh page every four products. The next price or stock update needs only a new CSV.",
-  "setup_note": "The brand, products, prices and inventory are invented. Illustrations are drawn by the program, not downloaded photos. All prices are shown in euros; no tax or shipping calculation is implied.",
+  "summary": "Small teams need to share attractive product ranges with buyers. Stock changes frequently, though, and maintaining a manually designed PDF means having to update the same prices and availability in several places.\n\nThis example builds the fictional Alder & Coast lifestyle catalog from one inventory file and real sample photos from Unsplash. Borb arranges each product card inside a two-column table and starts a fresh page every four products. The next price or stock update needs only a new CSV.",
+  "setup_note": "The brand, products, prices and inventory are fictional. The bundled photos are illustrative only; they are not photographs of Alder & Coast products and do not imply any endorsement. See [photo credits and sources](photos/CREDITS.md). The photos were resized and cropped for this layout and are included so the example can run offline. All prices are shown in euros; no tax or shipping calculation is implied.",
   "result": "Run the script to create `output.pdf`. The first page contains the Desk collection and the second contains Travel; further categories or items produce more pages automatically. The availability labels and prices match `products.csv`. Change a stock value to zero and rerun to see the availability label change.",
-  "next": "Swap the illustrated placeholders for photographs you own. Add extra CSV fields for dimensions, color variations or product detail URLs. A larger inventory can use a separate price-list edition with a denser layout.",
+  "next": "Replace the bundled sample photos with photographs of your own inventory. Add extra CSV fields for dimensions, color variations or product detail URLs. A larger inventory can use a separate price-list edition with a denser layout.",
   "steps": [
     {
       "title": "Load a product range",
       "explanation": "We keep the information needed for a card in one place. Prices are stored as whole cents, which avoids rounding surprises. Sorting the input makes the order of the generated catalog stable and predictable."
     },
     {
-      "title": "Draw original product illustrations",
-      "explanation": "For an offline demonstration, we draw recognizable shapes rather than fetching photographs. The function picks a silhouette based on the product type and uses the color palette provided by the data. A consistent background and shadow give the whole catalog a coherent look."
+      "title": "Use real product photographs",
+      "explanation": "Each CSV row points to an included photograph. We make an Image of the same size for every product so the cards look consistent. The image files come from Unsplash and the script does not need to draw any artwork or fetch images while it runs."
     },
     {
       "title": "Build the layout for a collection page",
-      "explanation": "The catalog uses a calm dark-green heading, generous white space and a compact footer. We write two small helpers to place text and rectangles, then use the same header on every page. This is how the design stays consistent even as the inventory grows."
+      "explanation": "The catalog uses a dark green heading, generous white space and a compact footer. A page layout arranges the heading and later the product grid one after another. Margins define the amount of white space around the page."
     },
     {
       "title": "Create a reusable product card",
-      "explanation": "A card should let a buyer recognize a product, read its key information and check its price without hunting across the page. We use a large illustration, the name and description, a stock badge and the price. The badge is derived from the stock number rather than manually typed."
+      "explanation": "Each product card is a small table with a photograph, name, description, stock and price. The picture and description span both columns; the price and availability share the bottom row. Their positions and row heights are calculated by borb."
     },
     {
       "title": "Paginate automatically and write the catalog",
-      "explanation": "We make room for four products per page. The loop groups them in batches of four and positions them in a two-by-two grid. When a product is added to the CSV, the program creates another page instead of squeezing the new entry into an existing page."
+      "explanation": "We make room for four products per page and add the cards to a table with two equal-width columns. Cell padding leaves a gap between cards. When a product is added to the CSV, the program creates another page instead of squeezing the new entry into an existing page."
     }
   ]
 }

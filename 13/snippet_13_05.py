@@ -1,4 +1,4 @@
-text(page, "Why this supplier?", 36, 648, 523, 17, NAVY, True)
+layout.append_layout_element(paragraph("Why this supplier?", 17, NAVY, True))
 cheapest = quotes[0]
 explanation = (
     f"{cheapest['name']} is {money(winner['total'] - cheapest['total'])} cheaper, "
@@ -6,12 +6,14 @@ explanation = (
     f"{winner['name']} meets every requirement and has the lowest cost among "
     "qualifying quotations."
 )
-text(page, explanation, 36, 675, 523, 12)
-text(page, "Source files: original quotations and comparison.csv are attached.",
-     36, 742, 523, 10, GRAY)
-block(page, 36, 777, 523, 2, TEAL)
-text(page, "FICTIONAL DEMONSTRATION  /  Costs before tax  /  01",
-     36, 788, 523, 9, GRAY)
+layout.append_layout_element(paragraph(explanation, 12))
+layout.append_layout_element(paragraph(
+    "Source files: original quotations and comparison.csv are attached.", 10, GRAY,
+))
+layout.append_layout_element(paragraph(
+    "FICTIONAL DEMONSTRATION  /  Costs before tax",
+    9, GRAY, border_color=HexColor(TEAL), border_width_top=1, padding_top=8,
+))
 
 columns = ["name", "reference", "quantity", "unit", "shipping",
            "total", "lead", "warranty", "status", "filename"]
@@ -25,3 +27,4 @@ for quote in quotes:
     report.append_file(path.name, path.read_bytes())
 report.append_file("comparison.csv", (HERE / "comparison.csv").read_bytes())
 PDF.write(report, HERE / "output.pdf")
+assert report.get_number_of_pages() == 1

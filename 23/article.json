@@ -2,15 +2,37 @@
   "title": "From a photo folder to a photographer's portfolio",
   "difficulty": "Intermediate",
   "time": "30–40 minutes",
-  "dependencies": ["Pillow", "numpy"],
-  "keywords": ["image galleries", "JSON metadata", "aspect ratios", "portfolio layout", "reusable templates", "batch generation"],
-  "summary": "A photographer often sends the same work to several clients. Rebuilding the portfolio whenever a photograph is added or a caption changes wastes time and risks inconsistencies. A small script can turn a folder of images and descriptive information into a cohesive, client-ready publication.\n\nOur demonstration generates original synthetic landscape illustrations, so it works without external image services. We then read the gallery folder, preserve the proportions of every image, and give each selected image a carefully designed page with captions and a contact strip.",
-  "steps": [
-    {"title": "Create a gallery folder and metadata file", "explanation": "Write a small JSON file listing the filename, title, location and caption for each image. This is the information the portfolio will use later. The sample entries describe fictional scenes; the optional seed and colour fields help generate the demo artwork."},
-    {"title": "Make offline sample artwork", "explanation": "Create original landscape images using a gradual sky, layers of mountain silhouettes and a lake reflection. A random seed makes the same sample every time. We only create missing files, so your own images are not overwritten. If you already have photographs, you can skip this demonstration step."},
-    {"title": "Load the gallery and fit each image", "explanation": "Read the list from the editable file and define the portfolio's colours and typography. Each photo is resized to fit a given display area while retaining its proportions. This keeps both portrait and landscape images looking natural."},
-    {"title": "Publish one page per selected image", "explanation": "Give each image a large display area and a clearly separated title and description. A smaller strip of images connects the pages visually. Because the layout is repeated in a loop, adding a new entry creates a new page without changing the layout code."}
+  "dependencies": [
+    "Pillow"
   ],
-  "result": "Open `output.pdf` to see the three-page Solstice portfolio. The `gallery` folder contains the original sample images and `collection.json`. Replace entries with your own filenames and captions, then rerun the script. Existing gallery files are preserved.",
-  "next": "Create different collection files for different clients, and use your own licensed or original photos. Try changing the page dimensions for a square portfolio or include a front cover and contact details."
+  "keywords": [
+    "image galleries",
+    "JSON metadata",
+    "aspect ratios",
+    "portfolio layout",
+    "reusable templates",
+    "batch generation"
+  ],
+  "summary": "A photographer often sends the same work to several clients. Rebuilding the portfolio whenever a photograph is added or a caption changes wastes time and risks inconsistencies. A small script can turn a folder of images and descriptive information into a cohesive, client-ready publication.\n\nOur demonstration uses three credited Unsplash photographs, bundled with the tutorial so you can run it offline. We read the gallery folder, preserve the proportions of every image, and give each selected image a carefully designed page with captions and a contact strip. Replace these sample photos with your own photography before sending a real client portfolio.",
+  "steps": [
+    {
+      "title": "Load the gallery metadata",
+      "explanation": "The provided JSON file lists each photo's filename, descriptive title, caption, photographer and source link. Read this editable file so the program will adapt when you change the collection."
+    },
+    {
+      "title": "Keep image proportions",
+      "explanation": "Read the original width and height with Pillow and calculate the largest size that fits the allotted space without stretching or cropping. borb centers each photograph automatically."
+    },
+    {
+      "title": "Build each portfolio page",
+      "explanation": "Use a SingleColumnLayout to place the collection header, one photograph, its title and caption in reading order. Give the photographer credit beneath the main image."
+    },
+    {
+      "title": "Add a contact strip and save",
+      "explanation": "A borderless table puts smaller versions of three photos next to each other. Save the finished document and check that every entry generated one page."
+    }
+  ],
+  "result": "Open `output.pdf` to see the three-page Solstice demonstration portfolio. The `gallery` folder contains the credited sample photographs and `collection.json`. Replace entries with your own filenames, captions and credits, then rerun the script. Existing gallery files are preserved.",
+  "next": "Create different collection files for different clients, and use your own licensed or original photos. Try changing the page dimensions for a square portfolio or include a front cover and contact details.",
+  "setup_note": "The sample images in `gallery` are credited to their actual photographers. They are demonstration photos, not work by a fictitious photographer.\n\n- Lake: [Rich Martello on Unsplash](https://unsplash.com/photos/a-mountain-lake-surrounded-by-trees-and-rocks-AvJ3mJ9NvPQ).\n- Misty ridges: [Mostafa Meraji on Unsplash](https://unsplash.com/photos/mountains-under-white-clouds-during-daytime-9z1ARi1ZYxo).\n- Dunes: [Fabian Struwe on Unsplash](https://unsplash.com/de/fotos/sanddunen-bei-sonnenuntergang-4cloovdyuvw) ([CC0 source and attribution](https://commons.wikimedia.org/wiki/File:Sandscape_(Unsplash).jpg)).\n\nThe other two photos are available under the [Unsplash License](https://unsplash.com/license). All three files have been resized for this example."
 }

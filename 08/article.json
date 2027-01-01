@@ -1,0 +1,43 @@
+{
+  "title": "Make the first week easier with an interactive handbook",
+  "difficulty": "Intermediate",
+  "time": "30–45 minutes",
+  "dependencies": [
+    "Pillow",
+    "mermaidx>=0.11.4,<0.12"
+  ],
+  "keywords": [
+    "employee onboarding",
+    "document navigation",
+    "headings",
+    "Mermaid flowcharts",
+    "fillable form fields",
+    "checklists"
+  ],
+  "summary": "A new colleague starts on Monday. They need a schedule, a clear way to request help, and somewhere to record their first-week progress. Sending a collection of separate documents makes it easy to lose track of the next task.\n\nThis example creates a fictional Northline Studio onboarding handbook. It opens with a friendly first-week roadmap, includes a clickable contents page and a simple account-access flowchart, and finishes with a checklist and text field that the reader can fill in using a compatible PDF viewer. The handbook is self-contained and can also be printed.",
+  "setup_note": "The company and policies are invented. Mermaid needs the free local rendering package listed above; no online conversion service is used. A viewer with PDF form support (such as desktop Acrobat Reader) is needed to edit and save the checklist; browser preview support varies. This example does not collect or transmit the answers.",
+  "result": "Open `output.pdf`. Page 1 is the welcome roadmap, page 2 lists the chapter titles and their navigation links, pages 3 and 4 explain the plan and access workflow, and page 5 is the first-week check-in. Try clicking the contents entries and, in a compatible PDF viewer, choosing a milestone status and filling the name and next-priority fields. Print the last page if you prefer a paper checklist.",
+  "next": "Read the first-week milestones from a real onboarding schedule. Add role-specific chapters and use the same style for each department. Keep confidential HR data out of a distributed handbook; provide a separate secure channel for feedback.",
+  "steps": [
+    {
+      "title": "Prepare a shared design and a five-page document",
+      "explanation": "We make five pages in their intended order, one of which is a special contents page. Each regular page gets a SingleColumnLayout with the same margins. The color palette, text styles and cell padding keep the handbook consistent without having to measure the position of each item."
+    },
+    {
+      "title": "Create the welcome roadmap",
+      "explanation": "The first page shows the overall journey before diving into details. Two tables organize the large welcome banner and the numbered milestones. A number cell spans two rows so the title and description can sit next to it."
+    },
+    {
+      "title": "Write the first-week plan",
+      "explanation": "The first chapter explains a practical schedule for the week. We use borb’s Heading for the chapter title; the contents page collects these headings and builds links to the right pages. A table with alternating row colors keeps the weekdays and tasks aligned."
+    },
+    {
+      "title": "Illustrate the access-request process",
+      "explanation": "A flowchart often explains a branching process more quickly than a long written policy. Mermaid lets us express the steps as a few lines of text. Borb renders it locally as part of the page; readers can also follow the plain-language steps below the picture."
+    },
+    {
+      "title": "Add the first-week check-in and save the handbook",
+      "explanation": "The form fields and text are ordinary layout elements, so we add them to the checklist table and page layout just like paragraphs. Each status menu and text field receives its own name. Choose Open, Done or Need help for each milestone. After adding the chapters, we refresh the contents to ensure it has all the headings and save the complete handbook."
+    }
+  ]
+}

@@ -5,20 +5,31 @@ SLATE = HexColor("657580")
 WHITE = HexColor("FFFFFF")
 
 
-def box(page, x, top, width, height, color):
-    Shape([(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-          fill_color=color, stroke_color=None).paint((x, 842-top-height, width, height), page)
+def heading(value):
+    return Paragraph(value, font="Helvetica-Bold", font_size=18,
+                     font_color=TEAL, margin_top=16, margin_bottom=8)
 
 
-def label(page, value, top, size=12, color=INK, bold=False, x=48, width=499):
-    return Chunk(value, font="Helvetica-Bold" if bold else "Helvetica",
-                 font_size=size, font_color=color).paint((x, 842-top-size, width, size), page)
+def code(value):
+    return CodeSnippet(value, font_size=12, padding_left=12, padding_right=12,
+                       padding_top=10, padding_bottom=10, margin_bottom=10)
 
 
-def paragraph(page, value, top, height, x=48, width=499):
-    Paragraph(value, font_size=12, font_color=INK).paint((x, 842-top-height, width, height), page)
+def rule(color, margin_top=0):
+    line = FixedColumnWidthTable(1, 1, background_color=color, margin_top=margin_top)
+    return line.append_layout_element(Space((1, 1))).no_borders()
 
 
-def code(page, value, top, height):
-    CodeSnippet(value, font_size=13, padding_left=12, padding_right=12,
-                padding_top=10, padding_bottom=10).paint((48, 842-top-height, 499, height), page)
+def lesson_page(doc, number, title, subtitle):
+    page = Page()
+    doc.append_page(page)
+    layout = SingleColumnLayout(page, margin_top=40, margin_bottom=40,
+                                margin_left=48, margin_right=48)
+    layout.append_layout_element(Paragraph(f"PYTHON LABS  /  WORKBOOK {number} / 03",
+        font_size=10, font="Helvetica-Bold", font_color=TEAL, margin_bottom=6))
+    layout.append_layout_element(Paragraph(title, font_size=27, font_color=INK,
+        font="Helvetica-Bold", margin_top=6, margin_bottom=8))
+    layout.append_layout_element(Paragraph(subtitle, font_size=11,
+        font_color=SLATE, margin_bottom=14))
+    layout.append_layout_element(rule(TEAL))
+    return layout

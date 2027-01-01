@@ -4,7 +4,10 @@ from io import BytesIO
 import segno
 from urllib.parse import quote
 
-from borb.pdf import Chunk, Document, HexColor, Image, LayoutElement, Page, PDF, Shape
+from borb.pdf import (
+    Chunk, Document, FixedColumnWidthTable, HexColor, Image, LayoutElement,
+    Page, PDF, SingleColumnLayout, Table,
+)
 
 HERE = Path(__file__).resolve().parent
 with (HERE / "roster.csv").open(newline="", encoding="utf-8") as file:

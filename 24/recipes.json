@@ -4,7 +4,6 @@
     "category": "DINNER",
     "minutes": 25,
     "base_servings": 2,
-    "art": "pasta",
     "description": "A bright, simple pasta tossed with cherry tomatoes, lemon and fresh basil.",
     "ingredients": [
       [
@@ -42,14 +41,16 @@
       "Cook the pasta as directed on the packet. Reserve a little cooking water before draining.",
       "Halve the tomatoes and toss them in a bowl with the oil, lemon juice and salt.",
       "Add the cooked pasta and a splash of reserved cooking water. Stir in the torn basil and serve."
-    ]
+    ],
+    "photo": "pasta.jpg",
+    "photographer": "Elena Leya",
+    "photo_url": "https://unsplash.com/photos/a-plate-of-pasta-with-tomatoes-and-basil-usCnVPut-98"
   },
   {
     "name": "Crunchy chickpea bowl",
     "category": "LUNCH",
     "minutes": 15,
     "base_servings": 2,
-    "art": "bowl",
     "description": "A quick colourful bowl with chickpeas, crunchy vegetables and a lemon dressing.",
     "ingredients": [
       [
@@ -87,14 +88,16 @@
       "Rinse and drain the chickpeas. Dice the cucumber and halve the tomatoes.",
       "Peel and grate the carrot. Divide the vegetables and chickpeas between your bowls.",
       "Whisk the oil with the lemon juice. Drizzle over the bowls and serve."
-    ]
+    ],
+    "photo": "bowl.jpg",
+    "photographer": "Gloria Liu",
+    "photo_url": "https://unsplash.com/photos/a-bowl-of-food-with-a-spoon-in-it-tjL5vFb12qE"
   },
   {
     "name": "Berry oat breakfast",
     "category": "BREAKFAST",
     "minutes": 10,
     "base_servings": 2,
-    "art": "oats",
     "description": "Creamy stovetop oats finished with blueberries, strawberries and a little maple syrup.",
     "ingredients": [
       [
@@ -127,6 +130,9 @@
       "Place the oats and oat milk in a pan and bring to a gentle simmer.",
       "Stir for approximately five minutes, or until the oats are soft and creamy.",
       "Divide the oats between your bowls. Add the washed fruit and a drizzle of maple syrup."
-    ]
+    ],
+    "photo": "oats.jpg",
+    "photographer": "Eiliv Aceron",
+    "photo_url": "https://unsplash.com/photos/a-bowl-of-oatmeal-with-berries-on-top-5gTixp6KwtI"
   }
 ]

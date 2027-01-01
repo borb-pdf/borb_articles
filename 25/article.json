@@ -1,7 +1,7 @@
 {
   "title": "Making report generation faster without changing a pixel",
   "difficulty": "Advanced",
-  "time": "30\u201345 minutes",
+  "time": "30–45 minutes",
   "dependencies": [
     "PyMuPDF",
     "matplotlib",
@@ -24,7 +24,7 @@
     },
     {
       "title": "Generate the report in two ways",
-      "explanation": "Use one generation function so both versions have exactly the same colours, sizes, data and page layout. The summary chart shows report-wide status counts on each page. In the first version, build the chart on every page and a fresh paragraph for every note. In the second, remember the chart and each repeated paragraph and reuse them when needed. This is safe here because the data, text, style and available space never change and we place the elements sequentially."
+      "explanation": "Use one generation function so both versions have exactly the same colours, sizes, data and page layout. SingleColumnLayout places a heading, summary chart and a striped records table on every page. In the first version, build the chart on every page and a fresh paragraph for every note. In the second, remember the chart and each repeated paragraph and reuse them when needed. This is safe here because the data, text, style and available width never change and we place the elements sequentially."
     },
     {
       "title": "Measure and compare the results",
@@ -32,7 +32,7 @@
     },
     {
       "title": "Turn measurements into a report",
-      "explanation": "Build a second, one-page PDF from the actual measurements. Show both middle times, the calculated change, all individual runs and the validation result. The report remains honest even on a computer where reusing notes is not faster."
+      "explanation": "Build a second, one-page PDF from the actual measurements using tables and progress bars. Show both middle times, the calculated change, all individual runs and the validation result. The report remains honest even on a computer where reusing notes is not faster."
     }
   ],
   "result": "Open `output.pdf` for the measured benchmark and `sample_report.pdf` for the ten-page operations register. The timings are also written to `benchmark.json`. Running the script on your machine produces new measurements rather than repeating the results of a previous run.",

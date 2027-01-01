@@ -29,11 +29,11 @@
     },
     {
       "title": "Create the poster's page and design",
-      "explanation": "A landscape A2 sheet is ideal for three readable columns. We'll use a clear title block, a small palette of colors and consistent helpers for headings, body text and background panels. The content is placed using distances measured from the top of the poster."
+      "explanation": "A landscape A2 sheet is ideal for three readable columns. Set the page size and its margins. Use a one-column table with a dark background for the title, so its rows have uniform padding and grow with the text."
     },
     {
       "title": "Assemble the three scientific panels",
-      "explanation": "Use the left column to explain the question and method, the center for the graph, and the right for the key numerical results. The table shows the initial and final temperatures, while the conclusion is calculated from the experiment rather than manually entered."
+      "explanation": "Build each scientific panel as a one-column table for its heading, text and figures. Place the panels side by side inside a three-column table; borb decides the sizes and locations of all the rows automatically. The left panel explains the question and method, the center shows the graph, and the right presents the key results. The table shows the initial and final temperatures and the temperature drop, while the conclusion comes directly from the experiment."
     },
     {
       "title": "Write the poster and preserve the source data",

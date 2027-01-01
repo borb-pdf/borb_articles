@@ -1,32 +1,68 @@
-section_heading(checks, "Checks and observations")
-label(checks, "Ledger total", 34, 158, 250, 12, MUTED, True)
-label(checks, f"${ledger_total / 100:,.2f}", 34, 181, 250, 25, INK, True)
-label(checks, "Bank list total", 310, 158, 250, 12, MUTED, True)
-label(checks, f"${bank_total / 100:,.2f}", 310, 181, 250, 25, INK, True)
-bank_by_id = {row["purchase_id"]: int(row["amount_cents"]) for row in reconciliation}
-for i, purchase in enumerate(purchases):
-    top = 244 + i * 56
-    matched = int(purchase["amount_cents"]) == bank_by_id[purchase["purchase_id"]]
-    box(checks, 34, top, 527, 48, "EAF1F7" if i % 2 == 0 else "F5F6F8")
-    label(checks, purchase["purchase_id"], 48, top + 7, 90, 13, INK, True)
-    label(checks, purchase["supplier"], 150, top + 7, 210, 13, INK)
-    label(checks, f"${int(purchase['amount_cents']) / 100:,.2f}", 380, top + 7, 160, 13)
-    label(checks, "Matched amount" if matched else "Investigate amount", 150, top + 27, 375, 10, ACCENT)
-paragraph(checks, "The approval note records the sample selection and reviewer. A real review would also check dates, source completeness and company-specific rules.",
-          34, 478, 527, 12)
+layout = review_section(register, "Evidence register")
+for identifier, filename, description, owner in evidence:
+    card = FixedColumnWidthTable(
+        number_of_rows=4, number_of_columns=1, background_color=LIGHT,
+        border_color=ACCENT, border_width_left=3,
+        padding_top=10, padding_bottom=10, padding_left=12, padding_right=12,
+    )
+    card.append_layout_element(Paragraph(
+        f"{identifier}  |  {description}", font="Helvetica-Bold",
+        font_size=15, font_color=INK,
+    ))
+    card.append_layout_element(Paragraph(
+        filename, font_size=12, font_color=INK,
+    ))
+    card.append_layout_element(Paragraph(
+        f"Owner: {owner}  |  {len(files[filename])} bytes",
+        font_size=11, font_color=MUTED,
+    ))
+    card.append_layout_element(Paragraph(
+        f"SHA-256 fingerprint: {checksums[filename]}",
+        font="Courier", font_size=9, font_color=MUTED,
+    ))
+    card.no_borders().set_padding_on_all_cells(3, 0, 0, 3)
+    layout.append_layout_element(card)
 
-section_heading(register, "Evidence register")
-for i, (identifier, filename, description, owner) in enumerate(evidence):
-    top = 175 + i * 166
-    box(register, 34, top, 527, 151, "F1F4F7")
-    label(register, f"{identifier}  |  {description}", 48, top + 13, 499, 15, INK, True)
-    label(register, filename, 48, top + 43, 499, 12, INK)
-    label(register, f"Owner: {owner}  |  {len(files[filename])} bytes", 48, top + 63, 499, 11, MUTED)
-    label(register, "SHA-256 fingerprint", 48, top + 89, 499, 10, ACCENT, True)
-    label(register, checksums[filename][:32], 48, top + 107, 499, 10, MUTED)
-    label(register, checksums[filename][32:], 48, top + 124, 499, 10, MUTED)
-# The two headings add clickable entries to the contents page.
+# The headings on pages 2 and 3 fill the clickable contents page.
 cover.refresh(document)
-decorate_cover()
-for index, page in enumerate(pages, 1):
-    decorate_frame(page, index)
+
+# Leave room at the top for this example's two-entry contents list.
+layout = SingleColumnLayout(cover, margin_top=225, margin_bottom=40)
+layout.append_layout_element(Paragraph(
+    "Supplier payment sample | December 2026", font_size=13, font_color=MUTED,
+))
+layout.append_layout_element(Paragraph(
+    "REVIEW SCOPE", font="Helvetica-Bold", font_size=10,
+    font_color=ACCENT, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    f"{len(purchases)} purchases  /  ${ledger_total / 100:,.2f}",
+    font="Helvetica-Bold", font_size=26, font_color=INK,
+    margin_top=5, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    "The demonstration reconciles purchase records against the bank list "
+    "and preserves the records reviewed.", font_color=MUTED, margin_top=5,
+))
+layout.append_layout_element(Paragraph(
+    "Supporting records", font="Helvetica-Bold", font_size=18, font_color=INK,
+))
+table = FixedColumnWidthTable(number_of_rows=len(evidence), number_of_columns=2,
+                              column_widths=[1, 5], background_color=LIGHT)
+for identifier, filename, description, owner in evidence:
+    table.append_layout_element(Paragraph(identifier, font="Helvetica-Bold",
+                                          font_color=ACCENT))
+    table.append_layout_element(Paragraph(description, font_color=INK))
+table.no_borders().set_padding_on_all_cells(8, 10, 10, 8)
+layout.append_layout_element(table)
+layout.append_layout_element(Paragraph(
+    "All three records are attached. Open the attachments panel in your PDF "
+    "viewer to save the purchase register, approval note and reconciliation. "
+    "Their fingerprints are listed in the evidence register.",
+    font_color=HexColor("FFFFFF"), background_color=INK, padding_top=12,
+    padding_bottom=12, padding_left=12, padding_right=12,
+))
+layout.append_layout_element(Paragraph(
+    "DEMONSTRATION ONLY  |  Fictional company and records",
+    font_size=9, font_color=MUTED,
+))

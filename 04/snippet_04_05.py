@@ -1,24 +1,31 @@
-for start in range(0, len(attendees), 21):
-    page = Page(width_in_points=W, height_in_points=H)
-    document.append_page(page)
-    box(page, 0, 0, W, H, PAPER)
-    box(page, 0, 0, W, 106, INK)
-    label(page, "Check-in register", 34, 22, 527, 28, "FFFFFF", True)
-    label(page, "16 JANUARY 2027  |  ORGANIZER COPY", 34, 66, 527, 11, "DAD4FF", True)
-    box(page, 34, 125, 527, 30, ACCENT)
-    for x, heading in [(44, "ATTENDEE"), (246, "ORGANIZATION"), (416, "ID"), (501, "IN")]:
-        label(page, heading, x, 135, 95 if x > 400 else 190, 9, "FFFFFF", True)
-    for i, attendee in enumerate(sorted(attendees, key=lambda a: a["name"])[start:start + 21]):
-        top = 158 + i * 29
-        box(page, 34, top, 527, 28, "FFFFFF" if i % 2 == 0 else LIGHT)
-        label(page, attendee["name"], 44, top + 8, 193, 10, INK)
-        label(page, attendee["organization"], 246, top + 8, 162, 10, MUTED)
-        label(page, attendee["registration_id"], 416, top + 8, 80, 10, INK)
-        Shape([(0, 0), (13, 0), (13, 13), (0, 13), (0, 0)],
-              stroke_color=HexColor(ACCENT), fill_color=None).paint(
-                  (501, H - top - 21, 13, 13), page)
-    label(page, "Check each attendee in once. This is not a real ticketing or access-control system.",
-          34, 805, 527, 10, MUTED)
+ordered = sorted(attendees, key=lambda a: a["name"])
+for start in range(0, len(ordered), 21):
+    layout = event_sheet("Check-in register", "16 JANUARY 2027  |  ORGANIZER COPY")
+    batch = ordered[start:start + 21]
+    register = FixedColumnWidthTable(
+        number_of_rows=len(batch) + 1, number_of_columns=4,
+        column_widths=[4, 4, 2, 1],
+    )
+    for title in ("ATTENDEE", "ORGANIZATION", "ID", "IN"):
+        register.append_layout_element(Table.TableCell(
+            Paragraph(title, font_size=9, font="Helvetica-Bold", font_color=WHITE),
+            background_color=ACCENT,
+        ))
+    for index, attendee in enumerate(batch):
+        values = (attendee["name"], attendee["organization"],
+                  attendee["registration_id"], "[  ]")
+        for value in values:
+            register.append_layout_element(Table.TableCell(
+                Paragraph(value, font_size=10, font_color=INK),
+                background_color=LIGHT if index % 2 == 0 else HexColor("F8F7FD"),
+            ))
+    register.no_borders().set_padding_on_all_cells(6, 8, 8, 6)
+    layout.append_layout_element(register)
+    layout.append_layout_element(Paragraph(
+        "Check each attendee in once. This is not a real ticketing or access-control system.",
+        font_size=10, font_color=MUTED,
+    ))
+
 output = HERE / "output.pdf"
 PDF.write(what=document, where_to=output)
 expected_pages = (len(attendees) + 3) // 4 + (len(attendees) + 7) // 8 + (len(attendees) + 20) // 21

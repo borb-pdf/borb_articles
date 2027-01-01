@@ -1,0 +1,44 @@
+{
+  "title": "The branding compliance report",
+  "difficulty": "Intermediate",
+  "time": "35–45 minutes",
+  "dependencies": [],
+  "keywords": [
+    "text extraction",
+    "font checks",
+    "colour checks",
+    "style guides",
+    "automated quality review",
+    "CSV export"
+  ],
+  "summary": "A company has written a set of design rules, but customer-facing documents are produced by several teams. A changed font, an off-brand accent colour or text that has become too small can easily go unnoticed. Instead of asking a designer to open every file, we can check the printed text against a simple set of brand rules.\n\nWe will create four sample customer documents for the fictional Northline company, including three deliberate mistakes, read back their text styles, and turn the findings into a clear review sheet for the design team. The report also includes a machine-readable list of the issues, ready for a spreadsheet or follow-up workflow.",
+  "setup_note": "This deliberately simple checker assumes the first line is the heading and all subsequent lines are body text. It checks the font name, effective size and colour of visible text. The same rules do not automatically apply to arbitrary PDFs, logos, diagrams, photographs or complex layouts.",
+  "steps": [
+    {
+      "title": "Turn the style guide into rules",
+      "explanation": "We record which font, size and colour should be used for headings and body text. The four fictional documents include a correct example and one mistake in each of the other files, so we have known results to compare against."
+    },
+    {
+      "title": "Generate a small collection of customer documents",
+      "explanation": "Each document uses the same three-line template, but can have different heading or body styles. A single-column layout automatically places the lines in order. We save the files separately to reproduce what happens when documents come from different teams."
+    },
+    {
+      "title": "Read the actual text appearance and find differences",
+      "explanation": "Rather than checking the input dictionaries, we open the saved documents and ask borb to collect their printed text. For each line, we keep its font, size, colour and position. The highest line identifies the heading in this particular template; the remaining lines use the body rules. Repeated problems are grouped so they appear only once in the report. For colour, we allow a difference of up to two levels in each red, green and blue value because saving a PDF can introduce tiny rounding differences."
+    },
+    {
+      "title": "Make the review easy to scan",
+      "explanation": "The summary begins with three large numbers: how many documents were checked, how many passed, and how many need human review. Two tables organize the header and the summary. Their background colours, padding and column widths create the design without having to pick positions for individual items."
+    },
+    {
+      "title": "Explain what a designer needs to fix",
+      "explanation": "For each document, show its status and the differences between the observed and expected values. A three-column table aligns the file names, statuses and findings; wrapping text expands the rows when necessary. A second table lists approved styles using their actual font and colour. We explicitly state that other types of visual content have not been checked."
+    },
+    {
+      "title": "Export the findings and verify the checks",
+      "explanation": "Write the issue list to a CSV and attach it to the report. The final assertion checks that the program found exactly the three mistakes we introduced, including the correct document that should pass."
+    }
+  ],
+  "result": "Open output.pdf to see the review summary for the four sample files. The first file should pass, while the other three should show a heading colour, a body size and a heading font problem respectively. The same findings appear in findings.csv, attached to the report and saved separately. The sample_documents directory is regenerated on every run.",
+  "next": "Try adding a rule for a footer or a legal disclaimer. A larger deployment could compare known document templates against their own different style rules and create a report every time a template is updated."
+}

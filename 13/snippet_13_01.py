@@ -2,7 +2,10 @@ from pathlib import Path
 import csv
 import re
 
-from borb.pdf import Chunk, Document, HexColor, Paragraph, Page, PDF, Shape
+from borb.pdf import (
+    Document, FixedColumnWidthTable, HexColor, Paragraph, Page, PDF,
+    SingleColumnLayout, Table,
+)
 from borb.pdf.toolkit.pipeline import Pipeline
 from borb.pdf.toolkit.source.operator.source import Source
 from borb.pdf.toolkit.sink.get_text import GetText
@@ -31,4 +34,3 @@ GRAY = "64788A"
 PALE = "EAF4F3"
 WHITE = "FFFFFF"
 INK = "263847"
-W, H = 595, 842

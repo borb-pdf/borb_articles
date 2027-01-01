@@ -1,32 +1,22 @@
-INK, MUTED, ACCENT, LIGHT, PAPER = "172D3B", "536A78", "137F78", "DDF2ED", "F5F7F9"
-W, H = 595, 842
-
-def box(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-        fill_color=HexColor(color), stroke_color=None,
-    ).paint((x, H - top - height, width, height), page)
-
-
-def label(page, value, x, top, width, size=11, color=INK, bold=False):
-    text = Chunk(str(value), font="Helvetica-Bold" if bold else "Helvetica",
-                 font_color=HexColor(color), font_size=size)
-    text_width, text_height = text.get_size((width, 100))
-    assert text_width <= width, f"Text too wide: {value}"
-    text.paint((x, H - top - text_height, width, text_height), page)
-
-
-def paragraph(page, value, x, top, width, size=11, color=INK):
-    text = Paragraph(value, font_size=size, font_color=HexColor(color))
-    _, height = text.get_size((width, 200))
-    text.paint((x, H - top - height, width, height), page)
-    return height
+INK = HexColor("172D3B")
+MUTED = HexColor("536A78")
+ACCENT = HexColor("137F78")
+LIGHT = HexColor("EAF4F1")
 
 document = Document()
-page = Page(width_in_points=W, height_in_points=H)
+page = Page()
 document.append_page(page)
-box(page, 0, 0, W, H, PAPER)
-box(page, 0, 0, W, 136, INK)
-label(page, "FIELDNOTE RETAIL  /  MANAGEMENT REPORT", 34, 24, 527, 10, "95DCD1", True)
-label(page, "Monthly business review", 34, 52, 527, 28, "FFFFFF", True)
-label(page, f"Reporting month: {latest}   |   Fictional data", 34, 98, 527, 11, "FFFFFF")
+layout = SingleColumnLayout(page, margin_top=38, margin_bottom=34,
+                           margin_left=34, margin_right=34)
+layout.append_layout_element(Paragraph(
+    "FIELDNOTE RETAIL  /  MANAGEMENT REPORT", font="Helvetica-Bold",
+    font_size=10, font_color=ACCENT, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    "Monthly business review", font="Helvetica-Bold",
+    font_size=30, font_color=INK, margin_top=5, margin_bottom=5,
+))
+layout.append_layout_element(Paragraph(
+    f"Reporting month: {latest}   |   Fictional data", font_size=11,
+    font_color=MUTED, margin_top=5, margin_bottom=16,
+))

@@ -2,11 +2,11 @@ from pathlib import Path
 import csv
 
 from borb.pdf import (
-    Document, Heading, HexColor, Paragraph, Page, PDF, Shape, TableOfContents,
+    Document, FixedColumnWidthTable, Heading, HexColor, Paragraph, Page, PDF,
+    ProgressBar, SingleColumnLayout, Table, TableOfContents, UnorderedList,
 )
 
 HERE = Path(__file__).resolve().parent
-W, H = 595, 842
 INK = "21354C"
 MUTED = "62748A"
 ACCENT = "A96836"
@@ -34,74 +34,94 @@ costs = [
 requested_budget = sum(value for _, value in costs)
 assert requested_budget == 17600
 
-def block(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height),
-                     (0, height), (0, 0)],
-        fill_color=HexColor(color),
-        stroke_color=None,
-    ).paint((x, H - top - height, width, height), page)
-
-
-def text(page, value, x, top, width, size=12, color=INK, bold=False,
-         font=None):
-    item = Paragraph(
-        value, font_size=size, font_color=HexColor(color),
-        font=font or ("Helvetica-Bold" if bold else "Helvetica"),
-        multiplied_leading=1.35,
+def paragraph(value, size=12, color=INK, bold=False, **style):
+    return Paragraph(
+        str(value), font_size=size, font_color=HexColor(color),
+        font="Helvetica-Bold" if bold else "Helvetica", **style,
     )
-    _, height = item.get_size((width, 500))
-    item.paint((x, H - top - height, width, height), page)
 
 
-def new_page(document):
-    page = Page(width_in_points=W, height_in_points=H)
+def new_layout(document, margin_top=40):
+    page = Page()
     document.append_page(page)
-    return page
+    return SingleColumnLayout(
+        page, margin_left=40, margin_right=40,
+        margin_top=margin_top, margin_bottom=40,
+    )
 
 
-def branded_header(page, section, number):
-    block(page, 0, 0, W, 9, INK)
-    text(page, "R I D G E W A Y   /   B O A R D", 40, 24, 515, 10, INK, True)
-    text(page, section, 40, 46, 515, 10, MUTED)
-    block(page, 40, 779, 515, 1, ACCENT)
-    text(page, f"FICTIONAL BOARD MATERIAL   |   {meeting_date}   |   {number}",
-         40, 790, 515, 9, MUTED)
+def branded_header(layout, section):
+    layout.append_layout_element(paragraph(
+        "R I D G E W A Y   /   B O A R D", 10, INK, True,
+        border_color=HexColor(INK), border_width_top=3,
+        padding_top=10, margin_bottom=5,
+    ))
+    layout.append_layout_element(paragraph(
+        section, 10, MUTED, margin_top=5, margin_bottom=15,
+    ))
 
 
-def section_heading(page, title, top=85):
-    Heading(
+def section_heading(layout, title):
+    layout.append_layout_element(Heading(
         title, outline_level=0, font_size=25,
-        font_color=HexColor(INK),
-    ).paint((40, H - top - 48, 515, 48), page)
+        font_color=HexColor(INK), margin_top=12, margin_bottom=20,
+    ))
 
 
-def show_rows(page, headers, rows, x_positions, widths, top):
-    block(page, 40, top, 515, 31, INK)
-    for x, width, value in zip(x_positions, widths, headers):
-        text(page, str(value), x, top + 8, width, 10, WHITE, True)
-    for i, row in enumerate(rows):
-        y = top + 31 + 34 * i
-        block(page, 40, y, 515, 34, "F0F3F4" if i % 2 == 0 else WHITE)
-        for x, width, value in zip(x_positions, widths, row):
-            text(page, str(value), x, y + 9, width, 11)
+def footer(layout, number):
+    layout.append_layout_element(paragraph(
+        f"FICTIONAL BOARD MATERIAL   |   {meeting_date}   |   {number}",
+        9, MUTED, margin_top=24, padding_top=8,
+        border_color=HexColor(ACCENT), border_width_top=1,
+    ))
+
+
+def table(headers, rows, widths):
+    result = FixedColumnWidthTable(
+        number_of_rows=len(rows) + 1, number_of_columns=len(headers),
+        column_widths=widths, margin_bottom=20,
+    )
+    for index, row in enumerate([headers] + rows):
+        for value in row:
+            result.append_layout_element(Table.TableCell(
+                paragraph(value, 11, WHITE if index == 0 else INK, index == 0),
+                background_color=HexColor(
+                    INK if index == 0 else "F0F3F4" if index % 2 else WHITE
+                ),
+                padding_left=9, padding_right=9, padding_top=9, padding_bottom=9,
+            ))
+    return result.no_borders()
+
+
+def panel(lines, background=PALE, padding=8):
+    """Build a full-width panel with one row per line of text."""
+    result = FixedColumnWidthTable(number_of_rows=len(lines), number_of_columns=1)
+    for line in lines:
+        result.append_layout_element(Table.TableCell(
+            line, background_color=HexColor(background),
+            padding_left=16, padding_right=16, padding_top=padding, padding_bottom=padding,
+        ))
+    return result.no_borders()
 
 # Create a supporting paper as a separate document, as an operations team might.
 appendix = Document()
-appendix_page = new_page(appendix)
-branded_header(appendix_page, "OPERATIONS ESTIMATE / SUPPLIER BREAKDOWN", "A1")
-# Leave a space above the table for the final board pack heading.
-text(appendix_page, "Indicative estimate for the proposed packing station.",
-     40, 150, 515, 12, MUTED)
-show_rows(
-    appendix_page, ("Cost item", "Amount (EUR)"),
-    [(item, f"{value:,}") for item, value in costs],
-    (52, 420), (340, 120), 192,
-)
-block(appendix_page, 40, 378, 515, 45, PALE)
-text(appendix_page, "Total requested", 52, 391, 300, 14, INK, True)
-text(appendix_page, f"EUR {requested_budget:,}", 420, 391, 120, 14,
-     INK, True)
+# Reserve a generous top margin for the board pack's appendix heading.
+layout = new_layout(appendix, margin_top=150)
+layout.append_layout_element(paragraph(
+    "OPERATIONS ESTIMATE / SUPPLIER BREAKDOWN", 11, MUTED, True,
+))
+layout.append_layout_element(paragraph(
+    "Indicative estimate for the proposed packing station.", 13,
+))
+layout.append_layout_element(table(
+    ("Cost item", "Amount (EUR)"),
+    [(item, f"{value:,}") for item, value in costs], [3, 1],
+))
+layout.append_layout_element(panel([
+    paragraph("Total requested", 12, ACCENT, True),
+    paragraph(f"EUR {requested_budget:,}", 25, INK, True),
+]))
+footer(layout, "A1")
 estimate_file = HERE / "capacity_estimate.pdf"
 PDF.write(appendix, estimate_file)
 
@@ -112,33 +132,39 @@ with csv_file.open("w", newline="", encoding="utf-8") as file:
     writer.writerows(measures)
 
 pack = Document()
-cover = new_page(pack)
-block(cover, 0, 0, W, 390, INK)
-block(cover, 40, 45, 80, 5, "D9A675")
-text(cover, "R I D G E W A Y   L O G I S T I C S", 40, 70, 515, 12, WHITE, True)
-text(cover, "February", 40, 113, 515, 34, WHITE, font="Times-Roman")
-text(cover, "Board meeting pack", 40, 165, 515, 43, WHITE, font="Times-Roman")
-text(cover, meeting_date, 40, 265, 515, 16, "C5D3DF")
-text(cover, "Board discussion copy  /  Fictional example", 40, 305, 515, 11,
-     "C5D3DF")
+cover = new_layout(pack)
+cover.append_layout_element(panel([
+    paragraph("R I D G E W A Y   L O G I S T I C S", 12, WHITE, True),
+    Paragraph("February", font_size=34, font="Times-Roman", font_color=HexColor(WHITE)),
+    Paragraph("Board meeting pack", font_size=43, font="Times-Roman",
+              font_color=HexColor(WHITE)),
+    paragraph(meeting_date, 16, "C5D3DF"),
+    paragraph("Board discussion copy  /  Fictional example", 11, "C5D3DF"),
+], background=INK, padding=16))
 
-text(cover, "Decision at a glance", 40, 422, 515, 22, INK, True)
-block(cover, 40, 468, 515, 116, PALE)
-text(cover, "CAPACITY PROPOSAL", 56, 483, 483, 10, ACCENT, True)
-text(cover, f"EUR {requested_budget:,}", 56, 507, 220, 28, INK, True)
-text(cover, "Requested investment in one additional packing station.",
-     56, 550, 483, 12)
-text(cover, "What to read before the meeting", 40, 613, 515, 17, INK, True)
-for index, value in enumerate([
+cover.append_layout_element(paragraph(
+    "Decision at a glance", 22, INK, True, margin_top=32, margin_bottom=15,
+))
+cover.append_layout_element(panel([
+    paragraph("CAPACITY PROPOSAL", 10, ACCENT, True),
+    paragraph(f"EUR {requested_budget:,}", 28, INK, True),
+    paragraph("Requested investment in one additional packing station.", 12),
+]))
+cover.append_layout_element(paragraph(
+    "What to read before the meeting", 17, INK, True, margin_top=28, margin_bottom=12,
+))
+reading_list = UnorderedList()
+for item in [
     "Agenda and open actions",
     "Operating performance against targets",
     "Capacity proposal and supporting cost estimate",
-]):
-    top = 655 + index * 31
-    block(cover, 40, top + 5, 6, 6, ACCENT)
-    text(cover, value, 55, top, 500, 12)
-block(cover, 40, 779, 515, 1, ACCENT)
-text(cover, "Turn the page for a clickable contents list.", 40, 790, 515, 10, MUTED)
+]:
+    reading_list.append_layout_element(paragraph(item, 13, padding_top=5, padding_bottom=5))
+cover.append_layout_element(reading_list)
+cover.append_layout_element(paragraph(
+    "Turn the page for a clickable contents list.", 10, MUTED,
+    margin_top=24, border_color=HexColor(ACCENT), border_width_top=1, padding_top=8,
+))
 
 contents = TableOfContents(
     table_of_contents_title="Meeting contents",
@@ -147,68 +173,94 @@ contents = TableOfContents(
 )
 pack.append_page(contents)
 
-agenda_page = new_page(pack)
-branded_header(agenda_page, "MEETING AGENDA", "03")
-section_heading(agenda_page, "Meeting agenda")
-show_rows(
-    agenda_page, ("Time", "Topic", "Owner", "Duration"),
-    agenda,
-    (50, 116, 365, 470), (60, 240, 95, 78), 160,
-)
-text(agenda_page, "Open action register", 40, 365, 515, 18, INK, True)
-for i, (action, owner, due) in enumerate([
+layout = new_layout(pack)
+branded_header(layout, "MEETING AGENDA")
+section_heading(layout, "Meeting agenda")
+layout.append_layout_element(table(
+    ("Time", "Topic", "Owner", "Duration"), agenda, [1, 4, 2, 1],
+))
+layout.append_layout_element(paragraph(
+    "Open action register", 18, INK, True, margin_top=22,
+))
+for action, owner, due in [
     ("Confirm inventory count", "Operations", "19 Feb"),
     ("Prepare training schedule", "People team", "26 Feb"),
-]):
-    y = 407 + i * 70
-    block(agenda_page, 40, y, 515, 56, PALE)
-    text(agenda_page, action, 54, y + 9, 487, 14, INK, True)
-    text(agenda_page, f"Owner: {owner}  |  Due: {due}", 54, y + 32, 487, 11, MUTED)
+]:
+    layout.append_layout_element(panel([
+        paragraph(action, 14, INK, True),
+        paragraph(f"Owner: {owner}  |  Due: {due}", 11, MUTED),
+    ]))
+footer(layout, "03")
 
-performance = new_page(pack)
-branded_header(performance, "PERFORMANCE SUMMARY", "04")
-section_heading(performance, "Operating performance")
-for i, (label, actual, target, unit) in enumerate(measures):
-    y = 155 + i * 136
-    block(performance, 40, y, 515, 115, "F0F3F4")
-    text(performance, label, 54, y + 12, 487, 14, INK, True)
-    text(performance, f"{actual} {unit}", 54, y + 37, 220, 24, INK, True)
-    text(performance, f"Target: {target} {unit}", 54, y + 83, 220, 11, MUTED)
-    track_width = 184
-    block(performance, 348, y + 48, track_width, 13, "DFE5E7")
-    proportion = min(actual / target, 1.0)
+layout = new_layout(pack)
+branded_header(layout, "PERFORMANCE SUMMARY")
+section_heading(layout, "Operating performance")
+for label, actual, target, unit in measures:
     status_color = "36786E" if actual >= target else ACCENT
-    block(performance, 348, y + 48,
-          max(1, round(track_width * proportion)), 13, status_color)
-    text(performance, "Target met" if actual >= target else "Below target",
-         348, y + 69, 184, 10, status_color, True)
-text(performance, "The raw numbers are attached as performance.csv, so they can be checked.",
-     40, 620, 515, 11, MUTED)
+    # The progress bar fills to the target, even when actual results exceed it.
+    card = FixedColumnWidthTable(
+        number_of_rows=3, number_of_columns=2, column_widths=[3, 2],
+        margin_bottom=18,
+    )
+    for element, span in [
+        (paragraph(label, 14, INK, True), 2),
+        (paragraph(f"{actual} {unit}", 24, INK, True), 1),
+        (ProgressBar(
+            value=min(actual, target), max_value=target, size=(178, 13),
+            stroke_color=HexColor(status_color), fill_color=HexColor("DFE5E7"),
+        ), 1),
+        (paragraph(f"Target: {target} {unit}", 11, MUTED), 1),
+        (paragraph("Target met" if actual >= target else "Below target",
+                   10, status_color, True), 1),
+    ]:
+        card.append_layout_element(Table.TableCell(
+            element, column_span=span, background_color=HexColor("F0F3F4"),
+            padding_top=8, padding_bottom=8, padding_left=14, padding_right=14,
+        ))
+    layout.append_layout_element(card.no_borders())
+layout.append_layout_element(paragraph(
+    "The raw numbers are attached as performance.csv, so they can be checked.",
+    11, MUTED,
+))
+footer(layout, "04")
 
-proposal = new_page(pack)
-branded_header(proposal, "DECISION PAPER", "05")
-section_heading(proposal, "Capacity proposal")
-text(proposal, "Why now?", 40, 155, 515, 18, INK, True)
-text(proposal, "The dispatch team is operating below its monthly volume target. "
-     "A second packing station would let two teams prepare orders in parallel.",
-     40, 192, 515, 13)
-block(proposal, 40, 268, 515, 104, PALE)
-text(proposal, "PROPOSED SPENDING LIMIT", 55, 282, 485, 10, ACCENT, True)
-text(proposal, f"EUR {requested_budget:,}", 55, 302, 485, 30, INK, True)
-text(proposal, "Includes equipment, installation, training and contingency.",
-     55, 345, 485, 11)
-text(proposal, "Requested decision", 40, 414, 515, 18, INK, True)
-text(proposal, "Approve the spending limit in principle, subject to a final "
-     "supplier quotation and the usual purchasing review.", 40, 451, 515, 13)
-text(proposal, "Supporting cost estimate follows.", 40, 532, 515, 12,
-     MUTED, True)
+layout = new_layout(pack)
+branded_header(layout, "DECISION PAPER")
+section_heading(layout, "Capacity proposal")
+layout.append_layout_element(paragraph("Why now?", 18, INK, True))
+layout.append_layout_element(paragraph(
+    "The dispatch team is operating below its monthly volume target. "
+    "A second packing station would let two teams prepare orders in parallel.",
+    13,
+))
+layout.append_layout_element(panel([
+    paragraph("PROPOSED SPENDING LIMIT", 10, ACCENT, True),
+    paragraph(f"EUR {requested_budget:,}", 30, INK, True),
+    paragraph("Includes equipment, installation, training and contingency.", 11),
+]))
+layout.append_layout_element(paragraph(
+    "Requested decision", 18, INK, True, margin_top=26,
+))
+layout.append_layout_element(paragraph(
+    "Approve the spending limit in principle, subject to a final "
+    "supplier quotation and the usual purchasing review.", 13,
+))
+layout.append_layout_element(paragraph(
+    "Supporting cost estimate follows.", 12, MUTED, True,
+))
+footer(layout, "05")
 
 # Read the original supporting paper and add its pages to the pack.
 supporting_document = PDF.read(estimate_file)
 assert supporting_document is not None
 pack.append_document(supporting_document)
 last_page = pack.get_page(pack.get_number_of_pages() - 1)
-section_heading(last_page, "Appendix: cost estimate")
+# Use the top margin reserved in the original paper for the new heading.
+appendix_heading = SingleColumnLayout(
+    last_page, margin_left=40, margin_right=40, margin_top=40, margin_bottom=40,
+)
+branded_header(appendix_heading, "APPENDIX")
+section_heading(appendix_heading, "Appendix: cost estimate")
 
 pack.append_file(estimate_file.name, estimate_file.read_bytes())
 pack.append_file(csv_file.name, csv_file.read_bytes())

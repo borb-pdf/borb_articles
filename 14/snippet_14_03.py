@@ -1,42 +1,51 @@
-def block(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height),
-                     (0, height), (0, 0)],
-        fill_color=HexColor(color),
-        stroke_color=None,
-    ).paint((x, H - top - height, width, height), page)
-
-
-def text(page, value, x, top, width, size=12, color=INK, bold=False,
-         font=None):
-    paragraph = Paragraph(
-        value, font_size=size, font_color=HexColor(color),
-        font=font or ("Helvetica-Bold" if bold else "Helvetica"),
-        multiplied_leading=1.35,
+def property_page(document, listing):
+    page = Page()
+    document.append_page(page)
+    layout = SingleColumnLayout(
+        page, margin_left=36, margin_right=36,
+        margin_top=30, margin_bottom=30,
     )
-    _, height = paragraph.get_size((width, 500))
-    paragraph.paint((x, H - top - height, width, height), page)
+    layout.append_layout_element(paragraph(
+        "H A R B O R   &   L I N D E N  /  FICTIONAL LISTING", 10, FOREST, True,
+        border_color=HexColor(FOREST), border_width_top=3, padding_top=10,
+        margin_bottom=8,
+    ))
+    layout.append_layout_element(Paragraph(
+        listing["name"], font="Times-Roman", font_size=34,
+        font_color=HexColor(FOREST), margin_top=8, margin_bottom=4,
+    ))
+    location_and_price = FixedColumnWidthTable(
+        number_of_rows=1, number_of_columns=2, column_widths=[3, 2],
+        margin_top=4, margin_bottom=10,
+    )
+    location_and_price.append_layout_element(paragraph(listing["area"], 13, MUTED))
+    location_and_price.append_layout_element(paragraph(
+        f"EUR {listing['price']:,}", 20, FOREST, True,
+        horizontal_alignment=LayoutElement.HorizontalAlignment.RIGHT,
+        text_alignment=LayoutElement.TextAlignment.RIGHT,
+    ))
+    layout.append_layout_element(location_and_price.no_borders())
+    layout.append_layout_element(property_photo(listing))
+    layout.append_layout_element(paragraph(
+        f"Illustrative stock photo by {listing['photographer']} on Unsplash; not this listing.",
+        8, MUTED, margin_top=4, margin_bottom=8,
+    ))
 
-
-def property_page(listing):
-    page = Page(width_in_points=W, height_in_points=H)
-    block(page, 0, 0, W, H, CREAM)
-    block(page, 0, 0, W, 9, FOREST)
-    text(page, "H A R B O R   &   L I N D E N", 36, 27, 523, 10, FOREST, True)
-    text(page, "HOMES  /  FICTIONAL LISTING", 36, 47, 523, 9, MUTED)
-    text(page, listing["name"], 36, 72, 523, 34, FOREST,
-         font="Times-Roman")
-    text(page, listing["area"], 36, 122, 330, 13, MUTED)
-    text(page, f"EUR {listing['price']:,}", 391, 119, 168, 19, FOREST, True)
-    picture = property_illustration(listing)
-    Image(picture, size=(523, 270)).paint((36, H - 155 - 270, 523, 270), page)
-    text(page, "Artist's illustration, not a photograph of an actual property.",
-         36, 432, 523, 8, MUTED)
-
-    for x, label, value in [(36, "FLOOR AREA", f"{listing['size']} m2"),
-                            (217, "BEDROOMS", str(listing["beds"])),
-                            (398, "BATHROOMS", str(listing["baths"]))]:
-        block(page, x, 461, 161, 67, "E8E9DB")
-        text(page, label, x + 13, 472, 135, 9, MUTED, True)
-        text(page, value, x + 13, 493, 135, 19, FOREST, True)
-    return page
+    # Each fact has a label above its value.
+    facts = FixedColumnWidthTable(
+        number_of_rows=2, number_of_columns=3, margin_top=8, margin_bottom=14,
+    )
+    for values, size, color in [
+        (("FLOOR AREA", "BEDROOMS", "BATHROOMS"), 9, MUTED),
+        ((f"{listing['size']} m2", listing["beds"], listing["baths"]), 19, FOREST),
+    ]:
+        for value in values:
+            facts.append_layout_element(Table.TableCell(
+                paragraph(value, size, color, True),
+                background_color=HexColor("E8E9DB"),
+                border_color=HexColor("FFFFFF"),
+                padding_left=10, padding_right=10,
+                padding_top=5, padding_bottom=5,
+            ))
+    layout.append_layout_element(facts)
+    return layout

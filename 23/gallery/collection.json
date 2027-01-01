@@ -1,53 +1,23 @@
 [
   {
-    "file": "dawn.jpg",
-    "title": "Before the world wakes",
-    "location": "Fictional alpine lake",
-    "caption": "A band of golden light over blue ridges. An exercise in quiet composition and negative space.",
-    "seed": 13,
-    "sky": [
-      245,
-      180,
-      122
-    ],
-    "water": [
-      46,
-      88,
-      112
-    ]
+    "file": "lake.jpg",
+    "title": "Light on the water",
+    "caption": "Warm mountain peaks and a blue reflection make the water an important part of the composition.",
+    "photographer": "Rich Martello",
+    "url": "https://unsplash.com/photos/a-mountain-lake-surrounded-by-trees-and-rocks-AvJ3mJ9NvPQ"
   },
   {
     "file": "mist.jpg",
     "title": "A thousand shades of blue",
-    "location": "Fictional coastal range",
-    "caption": "Layers of distant peaks dissolve into the morning mist, giving the foreground a sense of scale.",
-    "seed": 29,
-    "sky": [
-      177,
-      205,
-      215
-    ],
-    "water": [
-      49,
-      104,
-      119
-    ]
+    "caption": "Layers of distant ridges recede into haze, creating a sense of depth through colour alone.",
+    "photographer": "Mostafa Meraji",
+    "url": "https://unsplash.com/photos/mountains-under-white-clouds-during-daytime-9z1ARi1ZYxo"
   },
   {
-    "file": "dusk.jpg",
+    "file": "dunes.jpg",
     "title": "The last light",
-    "location": "Fictional highland valley",
-    "caption": "A copper sunset and dark ridges reflected in the water. A study in warm and cool colour contrast.",
-    "seed": 41,
-    "sky": [
-      223,
-      130,
-      113
-    ],
-    "water": [
-      63,
-      66,
-      104
-    ]
+    "caption": "A low sun and long shadows accentuate the sweeping curves in a desert landscape.",
+    "photographer": "Fabian Struwe",
+    "url": "https://unsplash.com/de/fotos/sanddunen-bei-sonnenuntergang-4cloovdyuvw"
   }
 ]

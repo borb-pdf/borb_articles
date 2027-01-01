@@ -1,6 +1,8 @@
 from pathlib import Path
 
-from borb.pdf import Chunk, Document, HexColor, MapOfTheContiguousUnitedStatesOfAmerica, Page, Paragraph, PDF, Shape
+from borb.pdf import (Chunk, Document, FixedColumnWidthTable, HexColor,
+    MapOfTheContiguousUnitedStatesOfAmerica, Page, Paragraph, PDF,
+    ProgressBar, SingleColumnLayout, Space, Table)
 
 HERE = Path(__file__).resolve().parent
 # Fictional quarterly sales, in thousands of US dollars.

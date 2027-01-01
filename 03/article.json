@@ -24,17 +24,17 @@
     },
     {
       "title": "Design a branded quotation page",
-      "explanation": "Prepare one page with a large, clear title and a restrained color palette. The placement helpers let us reuse the same design for different customers and dates while keeping the report easy to scan."
+      "explanation": "Prepare a page layout and append the title, reference and date. A two-column table keeps the client and project details together. Borb places each item automatically; the margins and padding give the quotation a consistent look."
     },
     {
       "title": "Add the itemized scope and prices",
-      "explanation": "Introduce the project in plain language before giving the detailed prices. Each service row shows its quantity, individual price and line total. Alternating row backgrounds make it easier for the reader to follow a line across the page."
+      "explanation": "Introduce the project in plain language before giving the detailed prices. Use a table with one column for each of the description, quantity, unit price and line total. The column proportions and alternating row backgrounds help the reader follow each item across the page."
     },
     {
       "title": "Present the total and close the proposal",
-      "explanation": "Make the final amount easy to spot, while still showing the subtotal and discount. Add the expected delivery window and the next step from the original client brief. Saving the quotation is the only file-writing step; changing the input and rerunning generates an updated proposal."
+      "explanation": "Use a two-column table for the subtotal, discount and final quotation amount. The dark background draws attention to the total. Add the next step from the original client brief and save the quotation. Changing the input and rerunning generates an updated proposal."
     }
   ],
   "result": "Open `output.pdf` and compare the service amounts against the catalog and request. The synthetic quote totals $4,608.00 after its 4% discount. To prepare another quotation, change `request.json` and run the script again.",
-  "next": "Extend the data files with a quotation expiration date, a currency field or delivery milestones. To accommodate long proposals, use a separate page for detailed service descriptions or design a flow layout."
+  "next": "Extend the data files with a quotation expiration date, a currency field or delivery milestones. To accommodate long proposals, split the service list into several smaller tables so the layout can continue on another page."
 }

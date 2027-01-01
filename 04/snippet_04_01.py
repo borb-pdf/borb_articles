@@ -2,7 +2,10 @@ import csv
 from io import BytesIO
 from pathlib import Path
 import segno
-from borb.pdf import Document, Page, PDF, Chunk, Paragraph, Shape, HexColor, Image, UsageStatistics
+from borb.pdf import (
+    Document, Page, PDF, Paragraph, HexColor, Image, LayoutElement,
+    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+)
 
 UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent

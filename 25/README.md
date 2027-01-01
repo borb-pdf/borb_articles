@@ -54,7 +54,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import fitz  # PyMuPDF: used only to compare the rendered pages.
-from borb.pdf import Chart, Chunk, Document, HexColor, Page, Paragraph, PDF, Shape
+from borb.pdf import (Chart, Document, FixedColumnWidthTable, HexColor, Page,
+    Paragraph, PDF, ProgressBar, SingleColumnLayout, Table)
 
 HERE = Path(__file__).resolve().parent
 PAGES = 10
@@ -76,21 +77,11 @@ WHITE = HexColor("FFFFFF")
 
 ### Step 2: Generate the report in two ways
 
-Use one generation function so both versions have exactly the same colours, sizes, data and page layout. The summary chart shows report-wide status counts on each page. In the first version, build the chart on every page and a fresh paragraph for every note. In the second, remember the chart and each repeated paragraph and reuse them when needed. This is safe here because the data, text, style and available space never change and we place the elements sequentially.
+Use one generation function so both versions have exactly the same colours, sizes, data and page layout. SingleColumnLayout places a heading, summary chart and a striped records table on every page. In the first version, build the chart on every page and a fresh paragraph for every note. In the second, remember the chart and each repeated paragraph and reuse them when needed. This is safe here because the data, text, style and available width never change and we place the elements sequentially.
 
 [`snippet_25_02.py`](snippet_25_02.py)
 
 ```python
-def block(page, x, top, width, height, color):
-    Shape([(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-          fill_color=color, stroke_color=None).paint((x, 842-top-height, width, height), page)
-
-
-def label(page, value, x, top, width, size=11, color=INK, bold=False):
-    Chunk(str(value), font_size=size, font_color=color,
-          font="Helvetica-Bold" if bold else "Helvetica").paint((x, 842-top-size, width, size), page)
-
-
 def note_element(value):
     return Paragraph(value, font_size=10, font_color=INK)
 
@@ -105,7 +96,7 @@ def summary_chart(data):
     ax.tick_params(axis="both", labelsize=7, length=0)
     ax.spines[["top", "right", "left", "bottom"]].set_visible(False)
     fig.subplots_adjust(left=.25, right=.95, top=.97, bottom=.18)
-    chart = Chart(plt, size=(272, 80))
+    chart = Chart(plt, size=(244, 72))
     plt.close(fig)
     return chart
 
@@ -117,32 +108,49 @@ def generate_report(destination, reuse, data=rows):
     for first in range(0, len(data), ROWS_PER_PAGE):
         page = Page()
         document.append_page(page)
-        block(page, 0, 0, 595, 96, INK)
-        label(page, "FIELDNOTES / OPERATIONS", 48, 24, 499, 10, WHITE, True)
-        label(page, "Operations status register", 48, 44, 499, 25, WHITE, True)
-        label(page, "REGISTER OVERVIEW", 48, 113, 237, 9, MUTED, True)
-        label(page, f"{len(data)} records", 48, 133, 237, 20, INK, True)
-        label(page, "Report-wide status counts", 48, 163, 237, 10, MUTED)
-        chart = shared_chart if shared_chart is not None else summary_chart(data)
-        chart.paint((276, 842-194, 272, 80), page)
-        label(page, "RECORD", 48, 205, 111, 9, MUTED, True)
-        label(page, "STATUS", 161, 205, 79, 9, MUTED, True)
-        label(page, "REVIEW NOTE", 249, 205, 297, 9, MUTED, True)
-        for i, (reference, note, state) in enumerate(data[first:first+ROWS_PER_PAGE]):
-            top = 225 + i * 46
-            if i % 2 == 0:
-                block(page, 42, top-4, 511, 44, PALE)
-            label(page, reference, 48, top, 111, 10, INK, True)
-            label(page, state, 161, top, 79, 10, MUTED)
+        layout = SingleColumnLayout(page, margin_top=36, margin_bottom=36,
+                                    margin_left=48, margin_right=48)
+        layout.append_layout_element(Paragraph("FIELDNOTES / OPERATIONS",
+            font="Helvetica-Bold", font_size=10, font_color=TEAL, margin_bottom=5))
+        layout.append_layout_element(Paragraph("Operations status register",
+            font="Helvetica-Bold", font_size=25, font_color=INK, margin_top=5,
+            margin_bottom=12))
+
+        overview = FixedColumnWidthTable(1, 2, column_widths=[45, 55], margin_bottom=10)
+        summary = FixedColumnWidthTable(2, 1)
+        summary.append_layout_element(Paragraph(f"{len(data)} records",
+            font_size=20, font="Helvetica-Bold", font_color=INK))
+        summary.append_layout_element(Paragraph("Report-wide status counts",
+            font_size=10, font_color=MUTED))
+        overview.append_layout_element(summary.no_borders().set_padding_on_all_cells(2, 0, 0, 2))
+        overview.append_layout_element(shared_chart if shared_chart is not None
+                                       else summary_chart(data))
+        layout.append_layout_element(overview.no_borders().set_padding_on_all_cells(4, 4, 4, 4))
+
+        records = data[first:first + ROWS_PER_PAGE]
+        table = FixedColumnWidthTable(len(records) + 1, 3,
+                                      column_widths=[20, 17, 63], margin_bottom=10)
+        for label in ("RECORD", "STATUS", "REVIEW NOTE"):
+            table.append_layout_element(Paragraph(label, font="Helvetica-Bold",
+                font_size=9, font_color=MUTED))
+        for reference, note, state in records:
+            table.append_layout_element(Paragraph(reference, font_size=10,
+                font="Helvetica-Bold", font_color=INK))
+            table.append_layout_element(Paragraph(state, font_size=10, font_color=MUTED))
             if reuse:
-                # Identical note text and styling always have the same box size.
+                # The note always has the same text, style and available width.
                 if note not in repeated_notes:
                     repeated_notes[note] = note_element(note)
                 paragraph = repeated_notes[note]
             else:
                 paragraph = note_element(note)
-            paragraph.paint((249, 842-top-39, 297, 39), page)
-        label(page, f"PAGE {first//ROWS_PER_PAGE+1:02d}", 48, 812, 499, 9, MUTED)
+            table.append_layout_element(paragraph)
+        layout.append_layout_element(table.no_borders().striped(WHITE, PALE)
+                                     .set_padding_on_all_cells(6, 5, 5, 6))
+        layout.append_layout_element(Paragraph(f"PAGE {first//ROWS_PER_PAGE+1:02d}",
+            font_size=9, font_color=MUTED))
+
+    assert document.get_number_of_pages() == (len(data) + ROWS_PER_PAGE - 1) // ROWS_PER_PAGE
     PDF.write(what=document, where_to=destination)
 ```
 
@@ -206,7 +214,7 @@ print(json.dumps(measurement, indent=2))
 
 ### Step 4: Turn measurements into a report
 
-Build a second, one-page PDF from the actual measurements. Show both middle times, the calculated change, all individual runs and the validation result. The report remains honest even on a computer where reusing notes is not faster.
+Build a second, one-page PDF from the actual measurements using tables and progress bars. Show both middle times, the calculated change, all individual runs and the validation result. The report remains honest even on a computer where reusing notes is not faster.
 
 [`snippet_25_04.py`](snippet_25_04.py)
 
@@ -214,48 +222,73 @@ Build a second, one-page PDF from the actual measurements. Show both middle time
 audit = Document()
 page = Page()
 audit.append_page(page)
-block(page, 0, 0, 595, 113, INK)
-label(page, "FIELDNOTES / ENGINEERING", 48, 27, 499, 10, WHITE, True)
-label(page, "Less work, same document", 48, 46, 499, 29, WHITE, True)
-label(page, "A measured experiment in repeated report generation", 48, 85, 499, 11, WHITE)
+layout = SingleColumnLayout(page, margin_top=42, margin_bottom=42,
+                            margin_left=48, margin_right=48)
+layout.append_layout_element(Paragraph("FIELDNOTES / ENGINEERING",
+    font_size=10, font="Helvetica-Bold", font_color=TEAL, margin_bottom=6))
+layout.append_layout_element(Paragraph("Less work, same document", font_size=29,
+    font="Helvetica-Bold", font_color=INK, margin_top=6, margin_bottom=6))
+layout.append_layout_element(Paragraph(
+    "A measured experiment in repeated report generation", font_size=11,
+    font_color=MUTED, margin_bottom=18))
 
-for i, (name, value) in enumerate([
-    ("PAGES CHECKED", str(PAGES)),
-    ("OUTPUT", "IDENTICAL"),
-    ("TIME CHANGE", f"{change:.1f}% less" if change >= 0 else f"{-change:.1f}% more"),
-]):
-    x = 48 + i * 171
-    block(page, x, 131, 155, 72, PALE)
-    label(page, name, x+12, 144, 136, 9, MUTED, True)
-    label(page, value, x+12, 164, 136, 17, INK, True)
+metrics = FixedColumnWidthTable(2, 3, margin_bottom=24)
+for label in ("PAGES CHECKED", "OUTPUT", "TIME CHANGE"):
+    metrics.append_layout_element(Table.TableCell(Paragraph(label, font_size=9,
+        font="Helvetica-Bold", font_color=MUTED), background_color=PALE,
+        padding_left=10, padding_top=7, padding_bottom=7, border_color=WHITE))
+for value in (str(PAGES), "IDENTICAL",
+              f"{abs(change):.1f}% {'less' if change >= 0 else 'more'}"):
+    metrics.append_layout_element(Table.TableCell(Paragraph(value, font_size=19,
+        font="Helvetica-Bold", font_color=INK), background_color=PALE,
+        padding_left=10, padding_top=7, padding_bottom=7, border_color=WHITE))
+layout.append_layout_element(metrics)
 
-label(page, "Median generation time", 48, 231, 499, 18, INK, True)
-label(page, "Seconds, including writing each complete report", 48, 260, 499, 11, MUTED)
+layout.append_layout_element(Paragraph("Median generation time", font_size=18,
+    font="Helvetica-Bold", font_color=INK, margin_bottom=7))
+layout.append_layout_element(Paragraph("Seconds, including writing each complete report",
+    font_size=11, font_color=MUTED, margin_bottom=12))
+
 maximum = max(before, after)
-for i, (name, seconds, color) in enumerate([
-    ("Fresh chart and paragraphs each page", before, MUTED), ("Reuse the chart and repeated paragraphs", after, TEAL)
-]):
-    y = 291 + i * 91
-    label(page, name, 48, y, 499, 12, INK, True)
-    block(page, 48, y+24, round(403*seconds/maximum), 34, color)
-    label(page, f"{seconds:.3f}s", 473, y+34, 76, 11, INK, True)
+comparison = FixedColumnWidthTable(4, 2, column_widths=[80, 20], margin_bottom=24)
+for label, seconds, color in [
+    ("Fresh chart and paragraphs each page", before, MUTED),
+    ("Reuse the chart and repeated paragraphs", after, TEAL),
+]:
+    comparison.append_layout_element(Table.TableCell(Paragraph(label, font_size=12,
+        font="Helvetica-Bold", font_color=INK), column_span=2))
+    comparison.append_layout_element(ProgressBar(value=round(seconds/maximum*1000),
+        max_value=1000, size=(380, 28), stroke_color=color, fill_color=PALE))
+    comparison.append_layout_element(Paragraph(f"{seconds:.3f}s", font_size=12,
+        font="Helvetica-Bold", font_color=INK))
+layout.append_layout_element(comparison.no_borders().set_padding_on_all_cells(5, 4, 4, 5))
 
-label(page, "The three paired runs", 48, 481, 499, 18, INK, True)
-label(page, "RUN", 48, 511, 140, 10, MUTED, True)
-label(page, "FRESH (s)", 220, 511, 137, 10, MUTED, True)
-label(page, "REUSED (s)", 404, 511, 140, 10, MUTED, True)
+layout.append_layout_element(Paragraph("The three paired runs", font_size=18,
+    font="Helvetica-Bold", font_color=INK, margin_bottom=8))
+timings = FixedColumnWidthTable(4, 3, margin_bottom=22)
+for label in ("RUN", "FRESH (s)", "REUSED (s)"):
+    timings.append_layout_element(Paragraph(label, font_size=10, font="Helvetica-Bold",
+                                            font_color=MUTED))
 for i, (a, b) in enumerate(zip(baseline, optimized), 1):
-    y = 535 + (i-1)*32
-    block(page, 48, y-4, 499, 29, PALE if i % 2 else WHITE)
-    label(page, i, 57, y, 130, 12)
-    label(page, f"{a:.3f}", 220, y, 120, 12)
-    label(page, f"{b:.3f}", 404, y, 140, 12)
-block(page, 48, 655, 499, 113, PALE)
-label(page, "VALIDATION", 62, 669, 470, 10, TEAL, True)
-Paragraph("Every page in every paired run was compared at 144 DPI. Both the rendered images and extracted text matched exactly. Results reflect this computer and workload; measure your own documents before adopting the change.",
-          font_size=12, font_color=INK).paint((62, 842-753, 471, 66), page)
-label(page, f"{len(rows)} fictional records  /  3 paired runs  /  local benchmark", 48, 812, 499, 9, MUTED)
+    for value in (str(i), f"{a:.3f}", f"{b:.3f}"):
+        timings.append_layout_element(Paragraph(value, font_size=12, font_color=INK))
+layout.append_layout_element(timings.no_borders().striped(WHITE, PALE)
+                             .set_padding_on_all_cells(6, 8, 8, 6))
+
+validation = FixedColumnWidthTable(2, 1, background_color=PALE, margin_bottom=12)
+validation.append_layout_element(Paragraph("VALIDATION", font_size=10,
+    font="Helvetica-Bold", font_color=TEAL))
+validation.append_layout_element(Paragraph(
+    "Every page in every paired run was compared at 144 DPI. Both the rendered "
+    "images and extracted text matched exactly. Results reflect this computer "
+    "and workload; measure your own documents before adopting the change.",
+    font_size=12, font_color=INK))
+layout.append_layout_element(validation.no_borders().set_padding_on_all_cells(8, 12, 12, 8))
+layout.append_layout_element(Paragraph(
+    f"{len(rows)} fictional records  /  3 paired runs  /  local benchmark",
+    font_size=9, font_color=MUTED))
 PDF.write(what=audit, where_to=HERE / "output.pdf")
+assert audit.get_number_of_pages() == 1
 ```
 
 ## Run the complete example

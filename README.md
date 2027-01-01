@@ -1,6 +1,6 @@
 # ![borb logo](logo/borb_square_64_64.png) borb articles
 
-Learn to solve real problems with Python and borb. Each article starts with a goal, explains the steps in everyday language, and ends with a downloadable PDF. The examples are self-contained and use fictional or reproducible data. None requires a paid borb add-on or a paid service.
+Learn to solve real problems with Python and borb. Each article starts with a goal, explains the steps in everyday language, and ends with a downloadable PDF. The examples are self-contained and use fictional or reproducible data. The document examples use borb’s page layouts and tables; sample photographs from Unsplash are included locally with their sources credited. None requires a paid borb add-on or a paid service.
 
 ## Get started
 
@@ -9,7 +9,7 @@ Use Python 3.10 or later. These articles were prepared against [borb master at `
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install "borb @ git+https://github.com/borb-pdf/borb.git@71a46722a1ea1f092175c1283e678a219370822e"
+python -m pip install "borb"
 ```
 
 On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. Once a release includes the features an article uses, you can install the released package with `python -m pip install --upgrade borb` instead. See [borb's license information](https://github.com/borb-pdf/borb#-license) for details on the library's AGPL and commercial licensing.
@@ -31,7 +31,6 @@ Each article lists only the extra Python libraries required for its example. Ins
 | [08: Make the first week easier with an interactive handbook](08/README.md) | Intermediate | 30–45 minutes |
 | [09: A conference program that updates itself](09/README.md) | Intermediate | 30–40 minutes |
 | [10: A scientific poster from reproducible data](10/README.md) | Intermediate | 35–50 minutes |
-| [11: Stop retyping digital invoices](11/README.md) | Advanced | 35–45 minutes |
 | [12: Replace paperwork with a digital application workflow](12/README.md) | Advanced | 35–45 minutes |
 | [13: Choose the best supplier from incoming quotations](13/README.md) | Intermediate | 25–35 minutes |
 | [14: Turn property listings into ready-to-share brochures](14/README.md) | Intermediate | 25–35 minutes |
@@ -39,7 +38,6 @@ Each article lists only the extra Python libraries required for its example. Ins
 | [16: Turn an API specification into a developer handbook](16/README.md) | Intermediate | 25–40 minutes |
 | [17: A museum exhibit on a single page](17/README.md) | Intermediate | 20–30 minutes |
 | [18: The branding compliance report](18/README.md) | Intermediate | 35–45 minutes |
-| [19: Building a searchable PDF document archive](19/README.md) | Intermediate | 30–45 minutes |
 | [20: How to test document-generation software](20/README.md) | Intermediate | 35–45 minutes |
 | [21: Mapping business performance across the United States](21/README.md) | Intermediate | 25–35 minutes |
 | [22: Building printable Python workbooks](22/README.md) | Intermediate | 25–35 minutes |

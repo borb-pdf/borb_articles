@@ -2,11 +2,11 @@ from pathlib import Path
 import csv
 
 from borb.pdf import (
-    Document, Heading, HexColor, Paragraph, Page, PDF, Shape, TableOfContents,
+    Document, FixedColumnWidthTable, Heading, HexColor, Paragraph, Page, PDF,
+    ProgressBar, SingleColumnLayout, Table, TableOfContents, UnorderedList,
 )
 
 HERE = Path(__file__).resolve().parent
-W, H = 595, 842
 INK = "21354C"
 MUTED = "62748A"
 ACCENT = "A96836"

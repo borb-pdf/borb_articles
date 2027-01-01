@@ -1,18 +1,29 @@
 # The delivery note demonstrates why text checks alone are not sufficient.
-text(page, "Spot the layout regression", 42, 391, 511, 22, navy, True)
-text(page, "APPROVED", 42, 361, 246, 10, muted, True)
-text(page, "CANDIDATE", 307, 361, 246, 10, orange, True)
+layout.append_layout_element(
+    Chunk("Spot the layout regression", font="Helvetica-Bold", font_size=21, font_color=navy)
+)
+comparison = FixedColumnWidthTable(2, 2)
+for label, color in (("APPROVED", muted), ("CANDIDATE", orange)):
+    comparison.append_layout_element(Chunk(label, font="Helvetica-Bold",
+                                            font_size=10, font_color=color))
 
 before, after = pictures["delivery"]
-Image(before, size=(246, 167)).paint((42, 176, 246, 167), page)
-Image(after, size=(246, 167)).paint((307, 176, 246, 167), page)
+for picture in (before, after):
+    comparison.append_layout_element(Image(
+        picture, size=(240, 163), border_color=HexColor("C7D3D3"),
+        border_width_top=1, border_width_bottom=1,
+        border_width_left=1, border_width_right=1,
+    ))
+layout.append_layout_element(comparison.no_borders().set_padding_on_all_cells(5, 6, 6, 5))
 
-Paragraph(
+layout.append_layout_element(Paragraph(
     "Both delivery notes contain identical words, but the second layout "
     "shifts the recorded-value panel to the right. A separate visual check "
     "captures that change. The certificate also changes a meaningful word.",
-    font_color=navy, font_size=12,
-).paint((42, 89, 511, 78), page)
+    font_color=navy, font_size=12, margin_top=8,
+))
 
-text(page, "TEST SCOPE", 42, 53, 511, 10, muted, True)
-text(page, "Exact comparisons using one pinned rendering environment.", 42, 29, 511, 10, muted)
+layout.append_layout_element(Paragraph(
+    "TEST SCOPE  /  Exact comparisons using one pinned rendering environment.",
+    font_color=muted, font_size=10, margin_top=12,
+))

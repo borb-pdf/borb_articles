@@ -26,16 +26,16 @@
       "explanation": "Group the rows by month, then calculate revenue, order volume and gross margin (the percentage of revenue left after the listed costs). Compare the latest month with the previous one, and gather the latest regional sales for the breakdown. This keeps all displayed values tied to the same source."
     },
     {
-      "title": "Set up the report and reusable design helpers",
-      "explanation": "Give the report a consistent color scheme and establish a page with generous margins. The two small helpers place a colored rectangle or text at a distance from the left and top of the page. That makes it easy to place our dashboard cards and rows without repeating placement calculations."
+      "title": "Set up the report with a page layout",
+      "explanation": "Give the report a consistent color scheme and establish generous page margins with SingleColumnLayout. Appending each paragraph places it beneath the previous one; borb handles the positioning."
     },
     {
       "title": "Show the key figures and tiny trend charts",
-      "explanation": "Each card gives readers one number first, followed by a small chart that shows its direction over the last six months. We use Sparkline for these compact charts. The design keeps the headline figures comparable without making readers examine a larger plot."
+      "explanation": "Put three cards in a single-row table. Each card is itself a small table with four rows for the label, value, Sparkline trend and explanation. Padding adds breathing room, and the outer table keeps the three cards side by side."
     },
     {
       "title": "Build the sales chart and explain the breakdown",
-      "explanation": "Put the six revenue figures in a larger bar chart, with a dashed line for the target. Then add regional sales with their percentage of monthly revenue. A sentence at the bottom of the table states the result instead of leaving the reader to interpret it alone."
+      "explanation": "Put the six revenue figures in a larger bar chart, with a dashed line for the target. Then append a table of regional sales and percentage shares. Its column widths, padding and alternating cell colors keep the figures easy to follow. A short sentence states the result."
     },
     {
       "title": "Attach the original CSV and save the report",

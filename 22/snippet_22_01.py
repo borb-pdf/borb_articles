@@ -1,7 +1,8 @@
 from pathlib import Path
 from textwrap import dedent
 
-from borb.pdf import Chunk, CodeSnippet, Document, HexColor, Page, Paragraph, PDF, Shape
+from borb.pdf import (CodeSnippet, Document, FixedColumnWidthTable, HexColor,
+    Page, Paragraph, PDF, SingleColumnLayout, Space, Table)
 
 HERE = Path(__file__).resolve().parent
 # The code that students will see and run in the workbook.

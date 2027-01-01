@@ -12,7 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import fitz  # PyMuPDF: used only to compare the rendered pages.
-from borb.pdf import Chart, Chunk, Document, HexColor, Page, Paragraph, PDF, Shape
+from borb.pdf import (Chart, Document, FixedColumnWidthTable, HexColor, Page,
+    Paragraph, PDF, ProgressBar, SingleColumnLayout, Table)
 
 HERE = Path(__file__).resolve().parent
 PAGES = 10

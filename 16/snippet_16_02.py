@@ -1,27 +1,16 @@
-def block(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height),
-                     (0, height), (0, 0)],
-        fill_color=HexColor(color),
-        stroke_color=None,
-    ).paint((x, H - top - height, width, height), page)
-
-
-def text(page, value, x, top, width, size=12, color=INK, bold=False,
-         font=None):
-    item = Paragraph(
-        value, font_size=size, font_color=HexColor(color),
-        font=font or ("Helvetica-Bold" if bold else "Helvetica"),
-        multiplied_leading=1.35,
+def paragraph(value, size=12, color=INK, bold=False, **style):
+    return Paragraph(
+        str(value), font_size=size, font_color=HexColor(color),
+        font="Helvetica-Bold" if bold else "Helvetica", **style,
     )
-    _, height = item.get_size((width, 500))
-    item.paint((x, H - top - height, width, height), page)
 
 
-def place(page, element, x, top, width):
-    _, height = element.get_size((width, 500))
-    element.paint((x, H - top - height, width, height), page)
-    return top + height
+def new_layout(document):
+    page = Page()
+    document.append_page(page)
+    return SingleColumnLayout(
+        page, margin_left=40, margin_right=40, margin_top=36, margin_bottom=36,
+    )
 
 
 def table(headers, rows, widths):
@@ -33,11 +22,7 @@ def table(headers, rows, widths):
     for index, row in enumerate([headers] + rows):
         for value in row:
             result.append_layout_element(Table.TableCell(
-                Paragraph(
-                    str(value), font_size=11,
-                    font="Helvetica-Bold" if index == 0 else "Helvetica",
-                    font_color=HexColor(WHITE if index == 0 else INK),
-                ),
+                paragraph(value, 11, WHITE if index == 0 else INK, index == 0),
                 background_color=HexColor(
                     DARK if index == 0 else "EDF3F4" if index % 2 else WHITE
                 ),
@@ -47,7 +32,9 @@ def table(headers, rows, widths):
     return result.no_borders()
 
 
-def footer(page, number):
-    block(page, 40, 785, 515, 1, TEAL)
-    text(page, f"{spec['name'].upper()}  /  v{spec['version']}  /  DEMO ONLY  /  {number:02}",
-         40, 797, 515, 9, MUTED)
+def footer(layout, number):
+    layout.append_layout_element(paragraph(
+        f"{spec['name'].upper()}  /  v{spec['version']}  /  DEMO ONLY  /  {number:02}",
+        9, MUTED, margin_top=22, padding_top=8,
+        border_color=HexColor(TEAL), border_width_top=1,
+    ))

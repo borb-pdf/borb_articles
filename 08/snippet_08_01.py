@@ -1,61 +1,55 @@
 from pathlib import Path
 from borb.pdf import (
-    Chunk, Document, DropDownList, Heading, HexColor, Mermaid, Page, Paragraph,
-    PDF, Shape, TableOfContents, TextBox,
+    Document, DropDownList, FixedColumnWidthTable, Heading, HexColor,
+    LayoutElement, Mermaid, Page, Paragraph, PDF, SingleColumnLayout, Table,
+    TableOfContents, TextBox,
 )
 
 HERE = Path(__file__).resolve().parent
-WIDTH, HEIGHT = 595, 842
-INK = "203B4C"
-TEAL = "087D78"
-LIGHT = "E9F4F2"
-GREY = "687A83"
-WHITE = "FFFFFF"
+INK = HexColor("203B4C")
+TEAL = HexColor("087D78")
+LIGHT = HexColor("E9F4F2")
+GREY = HexColor("687A83")
+WHITE = HexColor("FFFFFF")
+MINT = HexColor("B6E5DD")
 
 document = Document()
-cover = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
-contents = TableOfContents(
-    width_in_points=WIDTH, height_in_points=HEIGHT,
-    table_of_contents_title="Your first-week handbook",
-    table_of_contents_font_color=HexColor(TEAL),
-    table_of_contents_font_size=25,
-)
-plan = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
-access = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
-checkin = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
+cover = Page()
+contents = TableOfContents(table_of_contents_title="Your first-week handbook",
+                          table_of_contents_font_color=TEAL,
+                          table_of_contents_font_size=25)
+plan = Page()
+access = Page()
+checkin = Page()
 for page in (cover, contents, plan, access, checkin):
     document.append_page(page)
 
-def box(top, x, w, h):
-    return (x, HEIGHT - top - h, w, h)
 
-def rect(page, x, top, w, h, color):
-    Shape(
-        coordinates=[(0, 0), (w, 0), (w, h), (0, h), (0, 0)],
-        fill_color=HexColor(color), stroke_color=HexColor(color),
-    ).paint(box(top, x, w, h), page)
+def text(value, size=12, color=INK, bold=False, **style):
+    return Paragraph(str(value), font_size=size, font_color=color,
+                     font="Helvetica-Bold" if bold else "Helvetica", **style)
 
-def text(page, value, x, top, w, size=12, color=INK, bold=False):
-    Chunk(
-        str(value), font="Helvetica-Bold" if bold else "Helvetica",
-        font_size=size, font_color=HexColor(color),
-    ).paint(box(top, x, w, size + 8), page)
 
-def paragraph(page, value, x, top, w, h, size=11, color=INK):
-    Paragraph(value, font_size=size, font_color=HexColor(color),
-              multiplied_leading=1.35).paint(box(top, x, w, h), page)
+def cell(element, shade=None, padding=10):
+    return Table.TableCell(element, background_color=shade,
+                           padding_left=padding, padding_right=padding,
+                           padding_top=padding, padding_bottom=padding)
 
-def footer(page, number):
-    rect(page, 40, 794, 515, 1, TEAL)
-    text(page, "NORTHLINE STUDIO   /   TEAM HANDBOOK   /   FICTIONAL EXAMPLE",
-         40, 806, 495, 8, GREY)
-    text(page, str(number), 541, 804, 40, 10, INK, True)
 
-def chapter(page, title, subtitle, number):
-    rect(page, 0, 0, WIDTH, 117, LIGHT)
-    text(page, "NORTHLINE STUDIO   /   START HERE", 40, 20, 515, 10, TEAL, True)
-    Heading(title, font_size=26, font_color=HexColor(INK), outline_level=0).paint(
-        box(43, 40, 515, 40), page)
-    text(page, subtitle, 40, 87, 515, 11, INK)
-    rect(page, 0, 115, WIDTH, 2, TEAL)
-    footer(page, number)
+def page_layout(page):
+    return SingleColumnLayout(page, margin_top=40, margin_bottom=40,
+                              margin_left=40, margin_right=40)
+
+
+def chapter(page, title, subtitle):
+    layout = page_layout(page)
+    layout.append_layout_element(text("NORTHLINE STUDIO / START HERE", 10, TEAL, True))
+    layout.append_layout_element(Heading(title, font_size=26, font_color=INK, outline_level=0))
+    layout.append_layout_element(text(subtitle, 13, TEAL,
+                                      border_color=TEAL, border_width_bottom=1, padding_bottom=12))
+    return layout
+
+
+def footer(layout, number):
+    layout.append_layout_element(text(
+        f"NORTHLINE STUDIO / TEAM HANDBOOK / FICTIONAL EXAMPLE / PAGE {number}", 9, GREY))

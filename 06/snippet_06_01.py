@@ -1,9 +1,11 @@
 from pathlib import Path
 import csv
 from collections import defaultdict
-from PIL import Image as PillowImage, ImageDraw
 
-from borb.pdf import Chunk, Document, HexColor, Image, Page, Paragraph, PDF, Shape
+from borb.pdf import (
+    Chunk, Document, FixedColumnWidthTable, HexColor, Image, LayoutElement,
+    Page, Paragraph, PDF, SingleColumnLayout, Space, Table,
+)
 
 HERE = Path(__file__).resolve().parent
 with (HERE / "products.csv").open(newline="", encoding="utf-8") as file:

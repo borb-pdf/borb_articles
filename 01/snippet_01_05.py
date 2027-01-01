@@ -1,5 +1,8 @@
-box(page, 34, 306, 527, 248, "FFFFFF")
-label(page, "Six months of sales", 48, 320, 495, 15, INK, True)
+layout.append_layout_element(Paragraph(
+    "Six months of sales", font="Helvetica-Bold", font_size=16,
+    font_color=INK, margin_bottom=3,
+))
+
 fig, axis = plt.subplots(figsize=(7, 2.45), dpi=128)
 axis.bar([m[-2:] for m in months], [v / 1000 for v in revenue],
          color=["#7CAEA9"] * (len(months) - 1) + ["#137F78"])
@@ -11,20 +14,34 @@ axis.grid(axis="y", alpha=0.15)
 axis.set_axisbelow(True)
 axis.legend(loc="upper left", frameon=False)
 fig.tight_layout()
-Chart(plt, size=(495, 174)).paint((48, H - 530, 495, 174), page)
+layout.append_layout_element(Chart(plt, size=(510, 179), margin_top=3))
 plt.close(fig)
 
-box(page, 34, 570, 527, 192, "FFFFFF")
-label(page, "Latest month by region", 48, 585, 495, 15, INK, True)
-label(page, "REGION", 48, 614, 170, 9, MUTED, True)
-label(page, "REVENUE", 294, 614, 130, 9, MUTED, True)
-label(page, "SHARE", 441, 614, 95, 9, MUTED, True)
-for i, (region, amount) in enumerate(sorted(region_totals.items(), key=lambda p: -p[1])):
-    top = 635 + i * 25
-    box(page, 48, top - 4, 499, 23, LIGHT if i % 2 == 0 else "F5F7F9")
-    label(page, region, 57, top, 225, 11)
-    label(page, f"${amount:,}", 294, top, 130, 11)
-    label(page, f"{100 * amount / revenue[-1]:.1f}%", 441, top, 95, 11)
+layout.append_layout_element(Paragraph(
+    "Latest month by region", font="Helvetica-Bold", font_size=16,
+    font_color=INK, margin_bottom=5,
+))
+table = FixedColumnWidthTable(
+    number_of_rows=len(regions) + 1, number_of_columns=3,
+    column_widths=[5, 3, 2], margin_top=5, margin_bottom=6,
+)
+for title in ("REGION", "REVENUE", "SHARE"):
+    table.append_layout_element(Table.TableCell(
+        Paragraph(title, font_size=10, font="Helvetica-Bold",
+                  font_color=HexColor("FFFFFF")),
+        background_color=INK,
+    ))
+for index, (region, amount) in enumerate(sorted(region_totals.items(), key=lambda p: -p[1])):
+    for value in (region, f"${amount:,}", f"{100 * amount / revenue[-1]:.1f}%"):
+        table.append_layout_element(Table.TableCell(
+            Paragraph(value, font_size=11, font_color=INK),
+            background_color=LIGHT if index % 2 == 0 else HexColor("F5F7F9"),
+        ))
+table.no_borders().set_padding_on_all_cells(6, 10, 10, 6)
+layout.append_layout_element(table)
+
 status = "above" if revenue[-1] >= target else "below"
-label(page, f"Result: sales are ${abs(revenue[-1] - target):,} {status} target.",
-      48, 723, 495, 11, ACCENT, True)
+layout.append_layout_element(Paragraph(
+    f"Result: sales are ${abs(revenue[-1] - target):,} {status} target.",
+    font="Helvetica-Bold", font_color=ACCENT, font_size=11, margin_top=6,
+))

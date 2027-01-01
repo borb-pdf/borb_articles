@@ -1,6 +1,9 @@
 from pathlib import Path
 import csv
-from borb.pdf import Chunk, Document, HexColor, Page, Paragraph, PDF, Shape
+from borb.pdf import (
+    Chunk, Document, FixedColumnWidthTable, HexColor, Page, Paragraph, PDF,
+    SingleColumnLayout, Table,
+)
 from borb.pdf import Pipeline, Sink, Source
 from borb.pdf.toolkit.source.event.text_event import TextEvent
 
@@ -24,15 +27,16 @@ def write_sample(filename, headline, heading_style, body_style):
     document = Document()
     page = Page()
     document.append_page(page)
-    for value, box, style in [
-        (headline, (48, 720, 499, 42), heading_style),
-        ("Practical information for Northline customers.", (48, 660, 499, 24), body_style),
-        ("Contact your team for additional details.", (48, 630, 499, 24), body_style),
+    layout = SingleColumnLayout(page)
+    for value, style in [
+        (headline, heading_style),
+        ("Practical information for Northline customers.", body_style),
+        ("Contact your team for additional details.", body_style),
     ]:
         font, size, color = style
-        Chunk(
-            value, font=font, font_size=size, font_color=HexColor(color)
-        ).paint(box, page)
+        layout.append_layout_element(
+            Chunk(value, font=font, font_size=size, font_color=HexColor(color))
+        )
     PDF.write(what=document, where_to=sample_dir / filename)
 
 
@@ -96,69 +100,86 @@ for filename, *_ in samples:
 report = Document()
 page = Page()
 report.append_page(page)
+layout = SingleColumnLayout(
+    page, margin_top=40, margin_bottom=40, margin_left=42, margin_right=42,
+)
 
 ink = HexColor("233C46")
 muted = HexColor("526871")
 teal = HexColor("174E67")
-paper = HexColor("F4F7F7")
+paper = HexColor("F0F6F7")
+white = HexColor("FFFFFF")
 green = HexColor("1E7860")
 orange = HexColor("AB492D")
 
-
-def rectangle(x, y, w, h, color):
-    Shape(
-        coordinates=[(0, 0), (w, 0), (w, h), (0, h), (0, 0)],
-        fill_color=color,
-    ).paint((x, y, w, h), page)
-
-
-def text(value, x, y, w, size=12, color=ink, bold=False):
-    Chunk(
-        value, font_size=size, font_color=color,
-        font="Helvetica-Bold" if bold else "Helvetica",
-    ).paint((x, y, w, size + 8), page)
-
-
-rectangle(0, 0, 595, 842, paper)
-rectangle(0, 701, 595, 141, teal)
-text("NORTHLINE     /     DESIGN OPERATIONS", 42, 789, 515, 11, HexColor("C6E2E9"), True)
-text("Brand health check", 42, 737, 515, 34, HexColor("FFFFFF"), True)
-text("A four-document sample audit", 42, 712, 515, 12, HexColor("FFFFFF"))
+header = FixedColumnWidthTable(3, 1, background_color=teal, padding_left=18,
+                              padding_right=18, padding_top=14, padding_bottom=14)
+header.append_layout_element(Chunk("NORTHLINE  /  DESIGN OPERATIONS",
+                                    font="Helvetica-Bold", font_size=11,
+                                    font_color=HexColor("C6E2E9")))
+header.append_layout_element(Chunk("Brand health check", font="Helvetica-Bold",
+                                    font_size=32, font_color=white))
+header.append_layout_element(Chunk("A four-document sample audit", font_color=white))
+layout.append_layout_element(header.no_borders().set_padding_on_all_cells(4, 0, 0, 4))
 
 passed = sum(not issues for _, issues in findings)
-for x, number, label in [
-    (42, len(findings), "FILES CHECKED"),
-    (217, passed, "ON BRAND"),
-    (392, len(findings) - passed, "NEED REVIEW"),
-]:
-    rectangle(x, 580, 161, 98, HexColor("FFFFFF"))
-    text(str(number), x + 14, 622, 130, 35, teal, True)
-    text(label, x + 14, 592, 145, 10, muted, True)
+summary = FixedColumnWidthTable(2, 3, background_color=paper, padding_top=8,
+                               padding_bottom=8)
+for number in (len(findings), passed, len(findings) - passed):
+    summary.append_layout_element(
+        Chunk(str(number), font="Helvetica-Bold", font_size=34, font_color=teal)
+    )
+for label in ("FILES CHECKED", "ON BRAND", "NEED REVIEW"):
+    summary.append_layout_element(
+        Chunk(label, font="Helvetica-Bold", font_size=10, font_color=muted)
+    )
+layout.append_layout_element(summary.no_borders().set_padding_on_all_cells(6, 16, 16, 6))
 
-text("What needs fixing?", 42, 537, 515, 22, ink, True)
+layout.append_layout_element(
+    Chunk("What needs fixing?", font="Helvetica-Bold", font_size=21, font_color=ink)
+)
+review = FixedColumnWidthTable(1 + len(findings), 3, column_widths=[34, 18, 48])
+for label in ("DOCUMENT", "STATUS", "FINDING"):
+    review.append_layout_element(Table.TableCell(
+        Chunk(label, font="Helvetica-Bold", font_size=10, font_color=white),
+        background_color=teal,
+    ))
 for index, (filename, issues) in enumerate(findings):
-    y = 436 - index * 84
-    rectangle(42, y, 511, 73, HexColor("FFFFFF"))
+    background = paper if index % 2 == 0 else white
     status_color = orange if issues else green
-    rectangle(42, y, 5, 73, status_color)
-    text(filename, 56, y + 42, 365, 12, ink, True)
-    text("REVIEW" if issues else "PASS", 470, y + 42, 78, 10, status_color, True)
-    Paragraph(
-        "; ".join(issues) if issues else "All checked text matches the style guide.",
-        font_size=11, font_color=muted, multiplied_leading=1.2,
-    ).paint((56, y + 5, 482, 34), page)
+    review.append_layout_element(Table.TableCell(
+        Chunk(filename, font="Helvetica-Bold", font_size=11, font_color=ink),
+        background_color=background,
+    ))
+    review.append_layout_element(Table.TableCell(
+        Chunk("REVIEW" if issues else "PASS", font="Helvetica-Bold",
+              font_size=10, font_color=status_color),
+        background_color=background,
+    ))
+    review.append_layout_element(Table.TableCell(
+        Paragraph("; ".join(issues) if issues else "All checked text matches.",
+                  font_size=11, font_color=muted),
+        background_color=background,
+    ))
+layout.append_layout_element(review.no_borders().set_padding_on_all_cells(15, 10, 10, 15))
 
-text("Approved heading", 42, 158, 250, 11, ink, True)
-rectangle(42, 116, 35, 35, teal)
-text("Helvetica-Bold 24 / #174E67", 86, 126, 205, 10, muted)
-text("Approved body", 311, 158, 250, 11, ink, True)
-rectangle(311, 116, 35, 35, HexColor("303B44"))
-text("Helvetica 12 / #303B44", 355, 126, 198, 10, muted)
-Paragraph(
+layout.append_layout_element(
+    Chunk("Approved styles", font="Helvetica-Bold", font_size=18, font_color=ink)
+)
+styles = FixedColumnWidthTable(2, 2, background_color=paper)
+for role in brand:
+    styles.append_layout_element(Chunk(role.upper(), font="Helvetica-Bold",
+                                       font_size=10, font_color=muted))
+for font, size, color in brand.values():
+    styles.append_layout_element(Paragraph(f"{font} {size} / #{color}",
+                                           font=font, font_size=12,
+                                           font_color=HexColor(color)))
+layout.append_layout_element(styles.no_borders().set_padding_on_all_cells(10, 14, 14, 10))
+layout.append_layout_element(Paragraph(
     "Scope: checks printed text in the known company template. "
     "Photographs, diagrams and logos are outside this review.",
-    font_size=10, font_color=muted, multiplied_leading=1.2,
-).paint((42, 40, 511, 48), page)
+    font_size=10, font_color=muted,
+))
 
 with (folder / "findings.csv").open("w", newline="", encoding="utf-8") as handle:
     writer = csv.writer(handle)

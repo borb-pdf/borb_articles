@@ -8,7 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from borb.pdf import (
-    Chart, Chunk, Document, Equation, HexColor, Page, Paragraph, PDF, Shape,
+    Chart, Document, Equation, HexColor, Page, Paragraph, PDF,
+    FixedColumnWidthTable, SingleColumnLayout, Table,
 )
 
 OUTPUT = Path(__file__).resolve().parent

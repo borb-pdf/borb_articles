@@ -20,15 +20,15 @@
     },
     {
       "title": "Create the pack and its visual design",
-      "explanation": "Use three pages: a special contents page, a record of the checks and an evidence register. A common header and footer make the pack easy to recognize even if someone prints individual pages. We use a calm navy and gold color scheme and the same placement helpers throughout."
+      "explanation": "Use three pages: a special contents page, a record of the checks and an evidence register. A common header and SingleColumnLayout keep the two sections consistent. Heading makes each section appear in the contents list automatically."
     },
     {
-      "title": "Build a clickable overview",
-      "explanation": "Prepare the cover’s extra design: a short summary of the scope and a list of the records. The library will fill in the clickable contents as we paint the headings on the following pages. We will apply these cover decorations once those headings are complete, so they remain in the final cover."
+      "title": "Report the checks",
+      "explanation": "Put the ledger total and bank total side by side using a small table. A second table lists each purchase alongside its amount and match status. The result is a simple demonstration of a review checklist, not a financial or legal audit certification."
     },
     {
-      "title": "Explain the checks and list every attachment",
-      "explanation": "Show which purchase records match the list from the bank, report the total from each, and identify every attachment by its file name and fingerprint. Use Heading for the two page titles, then refresh the cover so every section appears in the clickable contents. Finish by decorating the pages. This is a simple demonstration of a review checklist, not a financial or legal audit certification."
+      "title": "List every attachment and complete the contents page",
+      "explanation": "Identify every supporting file by its name, owner and fingerprint. Use one small table per record to keep its information together. Once the headings are in place, refresh the clickable contents list and add the scope summary below it using a page layout. For this two-entry demonstration, leave extra top margin for the list."
     },
     {
       "title": "Save the package and verify its evidence",

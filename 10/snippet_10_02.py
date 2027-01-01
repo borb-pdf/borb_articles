@@ -8,7 +8,10 @@ for label, color in zip(rooms, ["#197A89", "#D18A36"]):
             label=label, color=color)
 ax.set(xlabel="Time (minutes)", ylabel="Temperature (°C)",
        xlim=(-1, 31))
+ax.xaxis.label.set_size(16)
+ax.yaxis.label.set_size(16)
+ax.tick_params(labelsize=14)
 ax.grid(axis="y", alpha=0.25)
 ax.spines[["top", "right"]].set_visible(False)
-ax.legend(frameon=False)
+ax.legend(frameon=False, fontsize=14)
 fig.tight_layout()

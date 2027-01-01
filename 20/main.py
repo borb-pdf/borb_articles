@@ -3,8 +3,8 @@ from dataclasses import dataclass
 import csv
 import fitz
 from borb.pdf import (
-    Chunk, Document, HexColor, Image, Page, Paragraph, PDF, Shape,
-    Pipeline, Source, GetText,
+    Chunk, Document, FixedColumnWidthTable, GetText, HexColor, Image,
+    Page, Paragraph, PDF, Pipeline, SingleColumnLayout, Source, Table,
 )
 
 folder = Path(__file__).resolve().parent
@@ -35,36 +35,34 @@ white = HexColor("FFFFFF")
 muted = HexColor("526871")
 
 
-def rectangle(page, x, y, w, h, color):
-    Shape(
-        coordinates=[(0, 0), (w, 0), (w, h), (0, h), (0, 0)],
-        fill_color=color,
-    ).paint((x, y, w, h), page)
-
-
-def text(page, value, x, y, w, size=12, color=navy, bold=False):
-    Chunk(
-        value, font_size=size, font_color=color,
-        font="Helvetica-Bold" if bold else "Helvetica",
-    ).paint((x, y, w, size + 8), page)
-
-
 def create_example(case, path, shift=0, value=None):
     document = Document()
     page = Page(width_in_points=390, height_in_points=265)
     document.append_page(page)
-    rectangle(page, 0, 0, 390, 265, paper)
-    rectangle(page, 0, 180, 390, 85, navy)
-    text(page, "OPERATIONS    /    SAMPLE", 20, 230, 350, 10, white, True)
-    text(page, case.title, 20, 193, 350, 24, white, True)
-    text(page, case.detail, 20, 146, 350, 11, muted)
+    layout = SingleColumnLayout(
+        page, margin_left=20, margin_right=20, margin_top=16, margin_bottom=14,
+    )
+    header = FixedColumnWidthTable(2, 1, background_color=navy)
+    header.append_layout_element(Chunk("OPERATIONS / SAMPLE", font_size=10,
+                                       font="Helvetica-Bold", font_color=white))
+    header.append_layout_element(Chunk(case.title, font="Helvetica-Bold",
+                                       font_size=24, font_color=white))
+    layout.append_layout_element(header.no_borders().set_padding_on_all_cells(8, 12, 12, 8))
+    layout.append_layout_element(Chunk(case.detail, font_size=11, font_color=muted))
 
-    rectangle(page, 20 + shift, 40, 350 - shift, 89, white)
-    rectangle(page, 20 + shift, 40, 6, 89, teal)
-    text(page, "RECORDED VALUE", 32 + shift, 102, 300, 10, muted, True)
-    text(page, value if value is not None else case.value,
-         32 + shift, 52, 300, 27, teal, True)
-    text(page, "Synthetic quality check", 20, 13, 350, 9, muted)
+    # Increased left padding simulates a layout regression.
+    value_panel = FixedColumnWidthTable(2, 1, padding_left=shift)
+    value_panel.append_layout_element(Table.TableCell(
+        Chunk("RECORDED VALUE", font="Helvetica-Bold", font_size=10, font_color=muted),
+        background_color=paper,
+    ))
+    value_panel.append_layout_element(Table.TableCell(
+        Chunk(value if value is not None else case.value,
+              font="Helvetica-Bold", font_size=27, font_color=teal),
+        background_color=paper,
+    ))
+    layout.append_layout_element(value_panel.no_borders().set_padding_on_all_cells(8, 12, 12, 8))
+    layout.append_layout_element(Chunk("Synthetic quality check", font_size=9, font_color=muted))
     PDF.write(what=document, where_to=path)
 
 
@@ -128,55 +126,86 @@ assert [(r["text_ok"], r["visual_ok"]) for r in results] == [
 report = Document()
 page = Page()
 report.append_page(page)
+layout = SingleColumnLayout(
+    page, margin_top=36, margin_bottom=36, margin_left=42, margin_right=42,
+)
 green = HexColor("18765D")
 orange = HexColor("AD4B33")
 
-rectangle(page, 0, 0, 595, 842, paper)
-rectangle(page, 0, 705, 595, 137, navy)
-text(page, "DOCUMENT QA    /    REGRESSION CHECK", 42, 792, 511, 11, white, True)
-text(page, "Did the documents change?", 42, 743, 511, 30, white, True)
-text(page, "Examples generated from a fixed, synthetic test collection", 42, 714, 511, 11, white)
+header = FixedColumnWidthTable(3, 1, background_color=navy,
+                               padding_left=16, padding_right=16,
+                               padding_top=10, padding_bottom=10)
+header.append_layout_element(Chunk("DOCUMENT QA  /  REGRESSION CHECK",
+                                    font_size=11, font="Helvetica-Bold", font_color=white))
+header.append_layout_element(Chunk("Did the documents change?",
+                                    font_size=29, font="Helvetica-Bold", font_color=white))
+header.append_layout_element(Chunk("Examples generated from a fixed, synthetic test collection",
+                                    font_size=11, font_color=white))
+layout.append_layout_element(header.no_borders().set_padding_on_all_cells(4, 0, 0, 4))
 
-for x, number, label in [
-    (42, len(results), "TEST CASES"),
-    (217, sum(r["text_ok"] for r in results), "TEXT PASSES"),
-    (392, sum(r["visual_ok"] for r in results), "VISUAL PASSES"),
-]:
-    rectangle(page, x, 591, 161, 91, white)
-    text(page, str(number), x + 12, 629, 135, 32, teal, True)
-    text(page, label, x + 12, 602, 145, 10, muted, True)
+summary = FixedColumnWidthTable(2, 3, background_color=paper)
+for number in (len(results), sum(r["text_ok"] for r in results),
+               sum(r["visual_ok"] for r in results)):
+    summary.append_layout_element(Chunk(str(number), font="Helvetica-Bold",
+                                         font_size=32, font_color=teal))
+for label in ("TEST CASES", "TEXT PASSES", "VISUAL PASSES"):
+    summary.append_layout_element(Chunk(label, font="Helvetica-Bold",
+                                         font_size=10, font_color=muted))
+layout.append_layout_element(summary.no_borders().set_padding_on_all_cells(6, 14, 14, 6))
 
-rectangle(page, 42, 439, 511, 136, white)
-text(page, "CASE", 54, 550, 170, 10, muted, True)
-text(page, "TEXT", 247, 550, 90, 10, muted, True)
-text(page, "LOOK", 343, 550, 90, 10, muted, True)
-text(page, "PIXELS", 442, 550, 110, 10, muted, True)
-
-for i, result in enumerate(results):
-    y = 520 - i * 31
-    text(page, result["case"].capitalize(), 54, y, 170, 12, navy, True)
-    for x, ok in [(247, result["text_ok"]), (343, result["visual_ok"])]:
-        text(page, "PASS" if ok else "FAIL", x, y, 80, 11, green if ok else orange, True)
-    text(page, f'{result["pixel_change"]:.2f}%', 442, y, 100, 12, navy)
+checks = FixedColumnWidthTable(1 + len(results), 4, column_widths=[39, 20, 20, 21])
+for label in ("CASE", "TEXT", "LOOK", "PIXELS"):
+    checks.append_layout_element(Table.TableCell(
+        Chunk(label, font="Helvetica-Bold", font_size=10, font_color=white),
+        background_color=navy,
+    ))
+for index, result in enumerate(results):
+    background = paper if index % 2 == 0 else white
+    checks.append_layout_element(Table.TableCell(
+        Chunk(result["case"].capitalize(), font="Helvetica-Bold",
+              font_size=12, font_color=navy), background_color=background,
+    ))
+    for ok in (result["text_ok"], result["visual_ok"]):
+        checks.append_layout_element(Table.TableCell(
+            Chunk("PASS" if ok else "FAIL", font="Helvetica-Bold",
+                  font_size=11, font_color=green if ok else orange),
+            background_color=background,
+        ))
+    checks.append_layout_element(Table.TableCell(
+        Chunk(f'{result["pixel_change"]:.2f}%', font_size=12, font_color=navy),
+        background_color=background,
+    ))
+layout.append_layout_element(checks.no_borders().set_padding_on_all_cells(9, 10, 10, 9))
 
 # The delivery note demonstrates why text checks alone are not sufficient.
-text(page, "Spot the layout regression", 42, 391, 511, 22, navy, True)
-text(page, "APPROVED", 42, 361, 246, 10, muted, True)
-text(page, "CANDIDATE", 307, 361, 246, 10, orange, True)
+layout.append_layout_element(
+    Chunk("Spot the layout regression", font="Helvetica-Bold", font_size=21, font_color=navy)
+)
+comparison = FixedColumnWidthTable(2, 2)
+for label, color in (("APPROVED", muted), ("CANDIDATE", orange)):
+    comparison.append_layout_element(Chunk(label, font="Helvetica-Bold",
+                                            font_size=10, font_color=color))
 
 before, after = pictures["delivery"]
-Image(before, size=(246, 167)).paint((42, 176, 246, 167), page)
-Image(after, size=(246, 167)).paint((307, 176, 246, 167), page)
+for picture in (before, after):
+    comparison.append_layout_element(Image(
+        picture, size=(240, 163), border_color=HexColor("C7D3D3"),
+        border_width_top=1, border_width_bottom=1,
+        border_width_left=1, border_width_right=1,
+    ))
+layout.append_layout_element(comparison.no_borders().set_padding_on_all_cells(5, 6, 6, 5))
 
-Paragraph(
+layout.append_layout_element(Paragraph(
     "Both delivery notes contain identical words, but the second layout "
     "shifts the recorded-value panel to the right. A separate visual check "
     "captures that change. The certificate also changes a meaningful word.",
-    font_color=navy, font_size=12,
-).paint((42, 89, 511, 78), page)
+    font_color=navy, font_size=12, margin_top=8,
+))
 
-text(page, "TEST SCOPE", 42, 53, 511, 10, muted, True)
-text(page, "Exact comparisons using one pinned rendering environment.", 42, 29, 511, 10, muted)
+layout.append_layout_element(Paragraph(
+    "TEST SCOPE  /  Exact comparisons using one pinned rendering environment.",
+    font_color=muted, font_size=10, margin_top=12,
+))
 
 csv_path = folder / "test-results.csv"
 with csv_path.open("w", newline="", encoding="utf-8") as handle:

@@ -1,7 +1,10 @@
 from pathlib import Path
 import csv
 
-from borb.pdf import Barcode, Chunk, Document, HexColor, Page, PDF, Shape
+from borb.pdf import (
+    Barcode, Chunk, Document, FixedColumnWidthTable, HexColor, LayoutElement,
+    Page, Paragraph, PDF, SingleColumnLayout, Space, Table,
+)
 
 HERE = Path(__file__).resolve().parent
 with (HERE / "inventory.csv").open(newline="", encoding="utf-8") as file:
@@ -26,110 +29,111 @@ pickable = sum(item["pick"] for item in rows)
 shortage = sum(item["shortage"] for item in rows)
 assert requested == pickable + shortage
 
-WIDTH, HEIGHT = 595, 842
-INK = "18313B"
-TEAL = "007C78"
-PALE = "E7F5F1"
-LIGHT = "F3F6F7"
-AMBER = "AA4E16"
-WHITE = "FFFFFF"
-
+INK = HexColor("18313B")
+TEAL = HexColor("007C78")
+PALE = HexColor("E7F5F1")
+LIGHT = HexColor("F3F6F7")
+AMBER = HexColor("AA4E16")
+WHITE = HexColor("FFFFFF")
+CENTER = LayoutElement.HorizontalAlignment.MIDDLE
 document = Document()
 
-def box(top, left, width, height):
-    return (left, HEIGHT - top - height, width, height)
 
-def rect(page, x, top, w, h, color):
-    Shape(
-        coordinates=[(0, 0), (w, 0), (w, h), (0, h), (0, 0)],
-        fill_color=HexColor(color),
-        stroke_color=HexColor(color),
-    ).paint(box(top, x, w, h), page)
+def text(value, size=11, color=INK, bold=False, **style):
+    return Paragraph(str(value), font_size=size, font_color=color,
+                     font="Helvetica-Bold" if bold else "Helvetica", **style)
 
-def text(page, value, x, top, w, size=11, color=INK, bold=False):
-    Chunk(
-        str(value),
-        font="Helvetica-Bold" if bold else "Helvetica",
-        font_size=size, font_color=HexColor(color),
-    ).paint(box(top, x, w, size + 8), page)
 
-def new_page(number, title, subtitle):
-    page = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
+def cell(element, shade=None, padding=8):
+    return Table.TableCell(
+        element, background_color=shade, padding_left=padding,
+        padding_right=padding, padding_top=padding, padding_bottom=padding,
+    )
+
+
+def new_page(title, subtitle):
+    page = Page()
     document.append_page(page)
-    rect(page, 0, 0, WIDTH, 115, INK)
-    text(page, "NORTHLINE  /  FULFILMENT", 40, 22, 400, 10, "A5DCD4", True)
-    text(page, title, 40, 44, 515, 28, WHITE, True)
-    text(page, subtitle, 40, 83, 515, 11, WHITE)
-    rect(page, 40, 795, 515, 2, TEAL)
-    text(page, "DEMO DATA   /   BATCH NL-2401", 40, 804, 420, 9)
-    text(page, f"{number} / 3", 505, 804, 50, 9, INK, True)
-    return page
+    layout = SingleColumnLayout(page, margin_left=40, margin_right=40,
+                                margin_top=40, margin_bottom=40)
+    header = FixedColumnWidthTable(number_of_rows=3, number_of_columns=1,
+                                   background_color=INK)
+    header.append_layout_element(cell(text("NORTHLINE / FULFILMENT", 10, HexColor("A5DCD4"), True), padding=12))
+    header.append_layout_element(cell(text(title, 28, WHITE, True), padding=12))
+    header.append_layout_element(cell(text(subtitle, 11, WHITE), padding=12))
+    layout.append_layout_element(header.no_borders())
+    return layout
 
-page = new_page(1, "Inventory overview", "One source of truth for today's dispatch")
-for i, (label, amount, shade) in enumerate([
-    ("UNITS AVAILABLE", available, TEAL),
-    ("ORDERED UNITS", requested, INK),
-    ("READY TO PICK", pickable, TEAL),
-]):
-    x = 40 + i * 174
-    rect(page, x, 140, 166, 90, PALE)
-    text(page, label, x + 12, 154, 145, 9, TEAL, True)
-    text(page, amount, x + 12, 176, 140, 31, shade, True)
 
-text(page, "Stock by shelf location", 40, 258, 515, 20, INK, True)
-columns = [52, 124, 234, 376, 445, 500]
-labels = ["SHELF", "SKU", "PRODUCT", "STOCK", "NEED", "PICK"]
-rect(page, 40, 296, 515, 34, INK)
-for x, label in zip(columns, labels):
-    text(page, label, x, 306, 130, 9, WHITE, True)
+def footer(layout, number):
+    layout.append_layout_element(text(f"DEMO DATA / BATCH NL-2401 / PAGE {number} OF 3", 9, TEAL))
 
+layout = new_page("Inventory overview", "One source of truth for today's dispatch")
+metrics = FixedColumnWidthTable(number_of_rows=2, number_of_columns=3)
+for label in ("UNITS AVAILABLE", "ORDERED UNITS", "READY TO PICK"):
+    metrics.append_layout_element(cell(text(label, 9, TEAL, True), PALE, 10))
+for amount in (available, requested, pickable):
+    metrics.append_layout_element(cell(text(amount, 30, TEAL, True), PALE, 10))
+layout.append_layout_element(metrics.no_borders())
+
+layout.append_layout_element(text("Stock by shelf location", 18, INK, True))
+stock = FixedColumnWidthTable(number_of_rows=len(route) + 1, number_of_columns=6,
+                              column_widths=[12, 19, 30, 13, 13, 13])
+for label in ("SHELF", "SKU", "PRODUCT", "STOCK", "NEED", "PICK"):
+    stock.append_layout_element(cell(text(label, 9, WHITE, True), INK))
 for i, item in enumerate(route):
-    y = 330 + i * 35
-    rect(page, 40, y, 515, 35, LIGHT if i % 2 == 0 else WHITE)
-    values = [item["location"], item["sku"], item["product"],
-              item["available"], item["requested"], item["pick"]]
-    for j, (x, value) in enumerate(zip(columns, values)):
-        alert = j == 5 and item["shortage"] > 0
-        text(page, value, x, y + 10, 145, 10, AMBER if alert else INK, alert)
+    shade = LIGHT if i % 2 == 0 else WHITE
+    for key in ("location", "sku", "product", "available", "requested", "pick"):
+        alert = key == "pick" and item["shortage"] > 0
+        stock.append_layout_element(cell(text(item[key], 10, AMBER if alert else INK, alert), shade))
+layout.append_layout_element(stock.no_borders())
 
-rect(page, 40, 640, 515, 82, "FFF0DE" if shortage else PALE)
-text(page, f"{shortage} unit(s) require follow-up", 56, 655, 480, 17,
-     AMBER if shortage else TEAL, True)
-text(page, "Shortages are excluded from the picking quantity.", 56, 687, 480, 11)
-text(page, "Use page 2 for the picking route and page 3 for shelf labels.", 40, 751, 515)
+layout.append_layout_element(text(
+    f"{shortage} unit(s) require follow-up", 17, AMBER if shortage else TEAL,
+    True, background_color=HexColor("FFF0DE") if shortage else PALE,
+    padding_left=12, padding_right=12, padding_top=12, padding_bottom=12))
+layout.append_layout_element(text("Shortages are excluded from the picking quantity. Use page 2 for the picking route and page 3 for shelf labels."))
+footer(layout, 1)
 
-page = new_page(2, "Picking route", "Walk the shelves in order; record shortages before dispatch")
-rect(page, 40, 140, 515, 50, PALE)
-text(page, f"READY TO PICK  /  {pickable} units across {sum(i['pick'] > 0 for i in rows)} shelves",
-     54, 154, 480, 14, TEAL, True)
+layout = new_page("Picking route", "Walk the shelves in order; record shortages before dispatch")
+layout.append_layout_element(text(
+    f"READY TO PICK / {pickable} units across {sum(i['pick'] > 0 for i in rows)} shelves",
+    13, TEAL, True, background_color=PALE, padding_left=12,
+    padding_right=12, padding_top=12, padding_bottom=12))
 
+picking = FixedColumnWidthTable(number_of_rows=len(route) + 1, number_of_columns=5,
+                                column_widths=[10, 15, 43, 16, 16])
+for label in ("DONE", "SHELF", "PRODUCT / SKU", "TO PICK", "SHORT"):
+    picking.append_layout_element(cell(text(label, 9, WHITE, True), INK, 5))
 for i, item in enumerate(route):
-    y = 213 + i * 65
-    rect(page, 40, y, 515, 57, LIGHT)
-    rect(page, 54, y + 15, 20, 20, INK)
-    rect(page, 56, y + 17, 16, 16, WHITE)
-    text(page, item["location"], 90, y + 9, 80, 14, INK, True)
-    text(page, f'{item["sku"]}  /  {item["product"]}', 90, y + 30, 275, 10)
-    text(page, str(item["pick"]), 392, y + 7, 62, 23, TEAL, True)
-    text(page, "TO PICK", 391, y + 33, 75, 8, TEAL)
-    if item["shortage"]:
-        text(page, f'SHORT {item["shortage"]}', 475, y + 19, 75, 9, AMBER, True)
-text(page, "Checked by: _______________________  Time: __________", 40, 754, 515)
+    shade = LIGHT if i % 2 == 0 else WHITE
+    picking.append_layout_element(cell(Chunk("[  ]", font_size=16), shade, 11))
+    picking.append_layout_element(cell(text(item["location"], 13, INK, True), shade, 11))
+    picking.append_layout_element(cell(text(f'{item["product"]} / {item["sku"]}', 11), shade, 11))
+    picking.append_layout_element(cell(text(item["pick"], 18, TEAL, True), shade, 11))
+    picking.append_layout_element(cell(text(item["shortage"] or "-", 11, AMBER, True), shade, 11))
+layout.append_layout_element(picking.no_borders())
+layout.append_layout_element(text("Checked by: _______________________  Time: __________"))
+footer(layout, 2)
 
-page = new_page(3, "Shelf labels", "Cut along the pale boundaries and place on the matching shelf")
-for i, item in enumerate(route):
-    x = 40 + (i % 2) * 260
-    y = 142 + (i // 2) * 149
-    rect(page, x, y, 255, 140, "C8D4D7")
-    rect(page, x + 1, y + 1, 253, 138, WHITE)
-    text(page, item["location"], x + 14, y + 10, 90, 15, TEAL, True)
-    text(page, item["product"], x + 14, y + 34, 222, 11, INK, True)
-    Barcode(
-        barcode_data=item["sku"],
-        barcode_type=Barcode.BarcodeType.CODE_128,
-        size=(196, 46),
-    ).paint(box(y + 59, x + 29, 196, 46), page)
-    text(page, item["sku"], x + 82, y + 112, 150, 11, INK, True)
-
+layout = new_page("Shelf labels", "Cut along the pale boundaries and place on the matching shelf")
+labels = FixedColumnWidthTable(number_of_rows=(len(route) + 1) // 2, number_of_columns=2)
+for item in route:
+    label = FixedColumnWidthTable(number_of_rows=4, number_of_columns=1)
+    label.append_layout_element(cell(text(item["location"], 15, TEAL, True), padding=3))
+    label.append_layout_element(cell(text(item["product"], 11, INK, True), padding=3))
+    label.append_layout_element(cell(Barcode(
+        barcode_data=item["sku"], barcode_type=Barcode.BarcodeType.CODE_128,
+        size=(196, 46), horizontal_alignment=CENTER), padding=5))
+    label.append_layout_element(cell(Chunk(item["sku"], font_size=11,
+                                           horizontal_alignment=CENTER), padding=3))
+    labels.append_layout_element(Table.TableCell(
+        label.no_borders(), border_color=HexColor("C8D4D7"),
+        padding_left=10, padding_right=10, padding_top=10, padding_bottom=10))
+# Complete the grid if the batch has an odd number of products.
+if len(route) % 2:
+    labels.append_layout_element(Table.TableCell(Space(size=(1, 1)), border_color=None))
+layout.append_layout_element(labels)
+footer(layout, 3)
 PDF.write(what=document, where_to=HERE / "output.pdf")
 assert document.get_number_of_pages() == 3

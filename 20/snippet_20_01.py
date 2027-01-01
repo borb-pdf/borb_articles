@@ -3,8 +3,8 @@ from dataclasses import dataclass
 import csv
 import fitz
 from borb.pdf import (
-    Chunk, Document, HexColor, Image, Page, Paragraph, PDF, Shape,
-    Pipeline, Source, GetText,
+    Chunk, Document, FixedColumnWidthTable, GetText, HexColor, Image,
+    Page, Paragraph, PDF, Pipeline, SingleColumnLayout, Source, Table,
 )
 
 folder = Path(__file__).resolve().parent

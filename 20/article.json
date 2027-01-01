@@ -23,7 +23,7 @@
     },
     {
       "title": "Create approved examples and intentionally broken copies",
-      "explanation": "A shared template places the title, reference and key value on a compact page. The second version deliberately shifts the delivery note's value panel and changes the certificate's recorded value. Treat these differences as mistakes that our test tool should find."
+      "explanation": "A shared template places the title, reference and key value on a compact page. The single-column layout automatically arranges the elements, and tables give the header and value panel their own coloured backgrounds. The second version deliberately adds extra left padding to the delivery note's value panel and changes the certificate's recorded value. Treat these differences as mistakes that our test tool should find."
     },
     {
       "title": "Compare text and appearance independently",
@@ -31,11 +31,11 @@
     },
     {
       "title": "Summarize the tests in a useful report",
-      "explanation": "The top of the report shows the number of cases and how many pass each check. A compact results list makes failures easy to spot, and reports the share of changed pixels. The values come directly from our comparison rather than being filled in by hand."
+      "explanation": "The top of the report shows the number of cases and how many pass each check. A summary table and a results table keep numbers aligned and make failures easy to spot, and report the share of changed pixels. The values come directly from our comparison rather than being filled in by hand."
     },
     {
       "title": "Show readers exactly what went wrong",
-      "explanation": "Place the two rendered delivery notes side by side. Someone can now see the effect of the change, without having to search the original documents manually. The caption explains why the change was missed by the text comparison."
+      "explanation": "A two-column table places the rendered delivery notes side by side. Someone can now see the effect of the change, without having to search the original documents manually or position the pictures individually. The caption explains why the change was missed by the text comparison."
     },
     {
       "title": "Save the report and reusable results",

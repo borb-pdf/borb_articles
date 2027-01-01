@@ -34,7 +34,9 @@ Give each market its previous and current quarter sales. Calculate the overall t
 ```python
 from pathlib import Path
 
-from borb.pdf import Chunk, Document, HexColor, MapOfTheContiguousUnitedStatesOfAmerica, Page, Paragraph, PDF, Shape
+from borb.pdf import (Chunk, Document, FixedColumnWidthTable, HexColor,
+    MapOfTheContiguousUnitedStatesOfAmerica, Page, Paragraph, PDF,
+    ProgressBar, SingleColumnLayout, Space, Table)
 
 HERE = Path(__file__).resolve().parent
 # Fictional quarterly sales, in thousands of US dollars.
@@ -56,7 +58,7 @@ ranked = sorted(sales, key=lambda state: sales[state][1], reverse=True)
 
 ### Step 2: Choose the visual style
 
-Choose a navy and teal colour palette. Two small functions place text and coloured blocks on the page. We measure from the top of our page so the coordinates match how we read a report.
+Choose a navy and teal colour palette. We can reuse these colours throughout the report without calculating positions on the page.
 
 [`snippet_21_02.py`](snippet_21_02.py)
 
@@ -66,25 +68,11 @@ TEAL = HexColor("087E8B")
 PALE = HexColor("EAF2F4")
 MUTED = HexColor("556C79")
 WHITE = HexColor("FFFFFF")
-
-
-def text(page, value, x, top, width, size=12, color=NAVY, bold=False):
-    Chunk(
-        str(value), font_size=size, font_color=color,
-        font="Helvetica-Bold" if bold else "Helvetica",
-    ).paint((x, 842 - top - size, width, size), page)
-
-
-def block(page, x, top, width, height, color):
-    Shape(
-        coordinates=[(0, 0), (width, 0), (width, height), (0, height), (0, 0)],
-        fill_color=color, stroke_color=None,
-    ).paint((x, 842 - top - height, width, height), page)
 ```
 
 ### Step 3: Colour a map using sales
 
-Give each amount a colour from a fixed four-band scale. Start with the map of the contiguous United States supplied by borb and colour only the states for which we have data. Countries without data remain grey.
+Give each amount a colour from a fixed four-band scale. Start with the map of the contiguous United States supplied by borb and colour only the states for which we have data. States without data remain grey.
 
 [`snippet_21_03.py`](snippet_21_03.py)
 
@@ -100,12 +88,12 @@ region_map = MapOfTheContiguousUnitedStatesOfAmerica(fill_color=HexColor("E7EAEC
 for state, (_, current) in sales.items():
     current_band = max((band for band in bands if current >= band[0]), key=lambda band: band[0])
     region_map.set_fill_color(current_band[1], state)
-region_map = region_map.scale_to_fit((495, 267))
+region_map = region_map.scale_to_fit((460, 227))
 ```
 
 ### Step 4: Build the report header and map
 
-Add three short headline figures and give the map a generous portion of the page. Draw a legend using the exact same colours and labels we used for the map.
+A SingleColumnLayout places elements in reading order. A table groups the three headline figures, while a second table provides the map legend. The colours and labels match the bands we used to colour the map.
 
 [`snippet_21_04.py`](snippet_21_04.py)
 
@@ -113,53 +101,75 @@ Add three short headline figures and give the map a generous portion of the page
 document = Document()
 page = Page()
 document.append_page(page)
-block(page, 0, 0, 595, 113, NAVY)
-text(page, "FIELDNOTES / COMMERCIAL INTELLIGENCE", 48, 26, 500, 10, WHITE, True)
-text(page, "US sales pulse", 48, 46, 500, 30, WHITE, True)
-text(page, "Q2 2026  |  Fictional sales dataset", 48, 86, 500, 11, WHITE)
+layout = SingleColumnLayout(page, margin_top=36, margin_bottom=36,
+                            margin_left=48, margin_right=48)
+layout.append_layout_element(Paragraph("FIELDNOTES / COMMERCIAL INTELLIGENCE",
+    font_size=10, font="Helvetica-Bold", font_color=TEAL, margin_bottom=6))
+layout.append_layout_element(Paragraph("US sales pulse", font_size=30,
+    font="Helvetica-Bold", font_color=NAVY, margin_top=5, margin_bottom=5))
+layout.append_layout_element(Paragraph("Q2 2026  |  Fictional sales dataset",
+    font_color=MUTED, font_size=11, margin_bottom=16))
 
-for i, (label, value) in enumerate([
-    ("REVENUE", f"USD {current_total:,}k"),
-    ("QUARTERLY CHANGE", f"{growth:+.1f}%"),
-    ("STATES TRACKED", str(len(sales))),
-]):
-    x = 48 + i * 172
-    block(page, x, 127, 155, 64, PALE)
-    text(page, label, x + 12, 139, 138, 9, MUTED, True)
-    text(page, value, x + 12, 156, 140, 21, NAVY, True)
+metrics = FixedColumnWidthTable(number_of_rows=2, number_of_columns=3,
+                                margin_bottom=18)
+for label in ("REVENUE", "QUARTERLY CHANGE", "STATES TRACKED"):
+    metrics.append_layout_element(Table.TableCell(
+        Paragraph(label, font="Helvetica-Bold", font_size=9, font_color=MUTED),
+        background_color=PALE, padding_left=10, padding_top=5, padding_bottom=5,
+        border_color=WHITE))
+for value in (f"USD {current_total:,}k", f"{growth:+.1f}%", str(len(sales))):
+    metrics.append_layout_element(Table.TableCell(
+        Paragraph(value, font="Helvetica-Bold", font_size=21, font_color=NAVY),
+        background_color=PALE, padding_left=10, padding_top=5, padding_bottom=5,
+        border_color=WHITE))
+layout.append_layout_element(metrics)
 
-text(page, "Where revenue is concentrated", 48, 210, 499, 18, NAVY, True)
-region_map.paint((48, 842 - 501, 499, 267), page)
-for i, (_, color, label) in enumerate(bands):
-    x = 48 + 127 * i
-    block(page, x, 503, 12, 12, color)
-    text(page, label, x + 17, 504, 114, 9, MUTED)
-text(page, "Grey = no data   |   Amounts in USD thousands", 48, 526, 499, 9, MUTED)
+layout.append_layout_element(Paragraph("Where revenue is concentrated",
+    font_size=18, font="Helvetica-Bold", font_color=NAVY, margin_bottom=8))
+layout.append_layout_element(region_map)
+legend = FixedColumnWidthTable(number_of_rows=1, number_of_columns=8,
+                               column_widths=[1, 5] * 4, margin_top=8)
+for _, color, label in bands:
+    legend.append_layout_element(Table.TableCell(Space((12, 12)),
+        background_color=color, border_color=WHITE))
+    legend.append_layout_element(Table.TableCell(
+        Paragraph(label, font_size=9, font_color=MUTED),
+        padding_left=4, border_color=WHITE))
+layout.append_layout_element(legend)
+layout.append_layout_element(Paragraph("Grey = no data   |   Amounts in USD thousands",
+    font_size=9, font_color=MUTED, margin_top=4, margin_bottom=14))
 ```
 
 ### Step 5: Rank the markets and save
 
-A map shows geography but not precise comparisons. Draw a bar for each current sales figure, add its exact amount and calculate the individual percentage change. Save the finished report.
+A map shows geography but not precise comparisons. Use a table with a ProgressBar for each sales figure, add its exact amount and calculate the individual percentage change. Save the finished report.
 
 [`snippet_21_05.py`](snippet_21_05.py)
 
 ```python
-text(page, "State ranking", 48, 551, 499, 18, NAVY, True)
-text(page, "MARKET", 48, 579, 132, 9, MUTED, True)
-text(page, "Q2 REVENUE", 180, 579, 217, 9, MUTED, True)
-text(page, "USD k", 408, 579, 62, 9, MUTED, True)
-text(page, "CHANGE", 480, 579, 70, 9, MUTED, True)
+layout.append_layout_element(Paragraph("State ranking", font_size=18,
+    font="Helvetica-Bold", font_color=NAVY, margin_bottom=8))
+ranking = FixedColumnWidthTable(number_of_rows=len(ranked) + 1,
+    number_of_columns=4, column_widths=[25, 40, 15, 20], margin_bottom=6)
+for label in ("MARKET", "Q2 REVENUE", "USD k", "CHANGE"):
+    ranking.append_layout_element(Paragraph(label, font_size=9,
+        font="Helvetica-Bold", font_color=MUTED))
 maximum = max(current for previous, current in sales.values())
-for i, state in enumerate(ranked):
+for state in ranked:
     previous, current = sales[state]
-    y = 597 + i * 22
-    text(page, state, 48, y, 128, 10)
-    block(page, 180, y, round(210 * current / maximum), 11, TEAL)
-    text(page, str(current), 408, y, 64, 10, NAVY, True)
-    text(page, f"{100*(current/previous-1):+.1f}%", 480, y, 70, 10, MUTED)
-text(page, "Q2 regional operations review", 48, 812, 460, 9, MUTED)
-text(page, "01", 520, 812, 25, 9, MUTED)
+    ranking.append_layout_element(Paragraph(state, font_size=10, font_color=NAVY))
+    ranking.append_layout_element(ProgressBar(value=current,
+        max_value=maximum, size=(176, 10), stroke_color=TEAL, fill_color=PALE))
+    ranking.append_layout_element(Paragraph(str(current), font_size=10,
+        font="Helvetica-Bold", font_color=NAVY))
+    ranking.append_layout_element(Paragraph(f"{100*(current/previous-1):+.1f}%",
+        font_size=10, font_color=MUTED))
+layout.append_layout_element(ranking.set_padding_on_all_cells(4, 4, 3, 3).no_borders())
+layout.append_layout_element(Paragraph("Q2 regional operations review",
+    font_size=9, font_color=MUTED))
+
 PDF.write(what=document, where_to=HERE / "output.pdf")
+assert document.get_number_of_pages() == 1
 print(f"Q2 revenue: USD {current_total:,}k ({growth:+.1f}%).")
 ```
 

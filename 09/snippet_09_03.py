@@ -1,25 +1,47 @@
-overview = Page(width_in_points=WIDTH, height_in_points=HEIGHT)
+overview = Page()
 document.append_page(overview)
-block(overview, 0, 0, WIDTH, 195, INK)
-block(overview, 40, 30, 66, 4, BLUE)
-label(overview, "SIGNAL", 40, 52, 48, WHITE, True)
-label(overview, "The human side of software.", 42, 116, 22, WHITE)
-label(overview, "18-19 JUNE 2026  /  FICTIONAL EVENT", 42, 160, 12, WHITE, True)
-label(overview, "At a glance", 40, 222, 28, INK, True)
-label(overview, "Two days / Six sessions / Three rooms", 40, 262, 12, MUTED)
+layout = SingleColumnLayout(overview, margin_top=40, margin_bottom=40)
+banner = FixedColumnWidthTable(3, 1, background_color=INK)
+banner.append_layout_element(cell(Paragraph(
+    "18-19 JUNE 2026  /  FICTIONAL EVENT",
+    font_size=11, font="Helvetica-Bold", font_color=WHITE,
+)))
+banner.append_layout_element(cell(Paragraph(
+    "SIGNAL", font_size=44, font="Helvetica-Bold", font_color=WHITE,
+)))
+banner.append_layout_element(cell(Paragraph(
+    "The human side of software.", font_size=20, font_color=WHITE,
+)))
+layout.append_layout_element(banner.no_borders())
+layout.append_layout_element(Paragraph(
+    "At a glance", font_size=25, font="Helvetica-Bold", font_color=INK,
+    margin_top=20, margin_bottom=6,
+))
+layout.append_layout_element(Paragraph(
+    "Two days / Six sessions / Three rooms", font_size=12, font_color=MUTED,
+))
+for day in days:
+    agenda = [session for session in sessions if session["day"] == day]
+    table = FixedColumnWidthTable(
+        len(agenda) + 1, 3, column_widths=[15, 52, 33],
+    )
+    table.append_layout_element(cell(Paragraph(
+        day, font_size=12, font="Helvetica-Bold", font_color=WHITE,
+    ), BLUE, span=3))
+    for session in agenda:
+        table.append_layout_element(cell(Paragraph(
+            session["time"], font_size=13, font="Helvetica-Bold", font_color=BLUE,
+        ), SOFT, padding=16))
+        table.append_layout_element(cell(Paragraph(
+            session["title"], font_size=12, font="Helvetica-Bold", font_color=INK,
+        ), SOFT, padding=16))
+        table.append_layout_element(cell(Paragraph(
+            f'{session["speaker"]} / {session["room"]}',
+            font_size=10, font_color=MUTED,
+        ), SOFT, padding=16))
+    layout.append_layout_element(table.no_borders())
 
-for index, day in enumerate(days):
-    top = 295 + index * 205
-    block(overview, 40, top, 515, 32, BLUE)
-    label(overview, day, 52, top + 8, 12, WHITE, True)
-    for row, session in enumerate(s for s in sessions if s["day"] == day):
-        y = top + 38 + row * 47
-        block(overview, 40, y, 515, 43, SOFT)
-        label(overview, session["time"], 52, y + 13, 14, BLUE, True, 60)
-        label(overview, session["title"], 126, y + 7, 13, INK, True, 348)
-        label(overview, f'{session["speaker"]}  /  {session["room"]}',
-              126, y + 24, 10, MUTED, width=420)
-
-body(overview, "Open the session index on the next page to jump directly to a day's program.",
-     40, 726, 515, 50, 12)
-footer(overview, 1)
+layout.append_layout_element(Paragraph(
+    "Open the session index on the next page to jump directly to a day's program.",
+    font_size=12, font_color=MUTED,
+))

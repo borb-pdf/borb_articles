@@ -1,7 +1,7 @@
 from pathlib import Path
 from borb.pdf import (
-    Chunk, ChunkWithURL, Document, HexColor, Image, Page,
-    Paragraph, PDF, Shape, ThreeDAnnotation,
+    Chunk, ChunkWithURL, Document, FixedColumnWidthTable, HexColor, Image,
+    LayoutElement, Page, Paragraph, PDF, SingleColumnLayout, Table, ThreeDAnnotation,
 )
 
 folder = Path(__file__).resolve().parent

@@ -1,7 +1,10 @@
 from pathlib import Path
 import csv
 
-from borb.pdf import Barcode, Chunk, Document, HexColor, Page, PDF, Shape
+from borb.pdf import (
+    Barcode, Chunk, Document, FixedColumnWidthTable, HexColor, LayoutElement,
+    Page, Paragraph, PDF, SingleColumnLayout, Space, Table,
+)
 
 HERE = Path(__file__).resolve().parent
 with (HERE / "inventory.csv").open(newline="", encoding="utf-8") as file:

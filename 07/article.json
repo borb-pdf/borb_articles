@@ -25,11 +25,11 @@
     },
     {
       "title": "Create the landscape certificate template",
-      "explanation": "A formal certificate needs breathing room and a clear reading order. We use a horizontal page, a double frame and a restrained navy and gold color palette. The text helper can center a phrase across the page, so each recipient’s name remains the focal point."
+      "explanation": "A landscape page offers room for a formal, centered certificate. A cream-colored table with a gold border frames the contents, and its padding creates breathing room. Each text row is horizontally centered; borb handles the positioning."
     },
     {
       "title": "Personalize the certificate",
-      "explanation": "For each graduate, we add the name, course, hours and completion date. The gold rule and larger serif name create a clear visual hierarchy. The lower-left record reference is readable without a phone, while the white box at the lower right leaves enough room around the QR code for scanning. Segno creates the QR code as a small PNG in memory, including the recommended white margin. We place it in the document like any other picture."
+      "explanation": "We add the name, course, hours and completion date to the frame. Larger serif type makes the recipient the focal point. At the bottom, a smaller table keeps the academy record on the left and the QR code on the right. Segno creates the QR code in memory with its recommended white margin. Borb places it like any other picture."
     },
     {
       "title": "Write the batch and the matching register",

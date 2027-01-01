@@ -1,5 +1,5 @@
 blank = Document()
-add_application(blank, {})
+add_application(blank)
 PDF.write(what=blank, where_to=OUTPUT / "application.pdf")
 
 for i, response in enumerate(samples, 1):

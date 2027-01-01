@@ -1,9 +1,9 @@
-sku,category,name,kind,color,description,price_cents,in_stock
-AC-100,Desk,Stoneware cup,mug,#A5ACA1,Soft matte glaze for the daily coffee ritual.,1850,36
-AC-101,Desk,Field notebook,notebook,#BE876E,Linen-look cover and practical ruled pages.,1450,24
-AC-102,Desk,Arc desk lamp,lamp,#A9B38D,A compact lamp with a warm shade.,6800,12
-AC-103,Desk,Studio desk tray,tray,#B68A67,Keep small tools organized and within reach.,2600,0
-AC-200,Travel,Tide water bottle,bottle,#7F9B8C,A reusable bottle for your daily commute.,2400,48
-AC-201,Travel,Weekender bag,bag,#B59172,A relaxed carryall for overnight trips.,7900,18
-AC-202,Travel,Everyday pouch,pouch,#AC8174,Store your cables and small essentials.,1900,10
-AC-203,Travel,Journey organizer,organizer,#81968D,A compact home for documents and cards.,3200,5
+sku,category,name,photo,description,price_cents,in_stock
+AC-100,Desk,Stoneware cup,photos/AC-100.jpg,For the daily coffee ritual.,1850,36
+AC-101,Desk,Field notebook,photos/AC-101.jpg,Spiral-bound pages for everyday notes.,1450,24
+AC-102,Desk,Studio desk lamp,photos/AC-102.jpg,A compact lamp for a reading corner.,6800,12
+AC-103,Desk,Studio desk tray,photos/AC-103.jpg,Keep small tools organized and within reach.,2600,0
+AC-200,Travel,Tide water bottle,photos/AC-200.jpg,A reusable bottle for your daily commute.,2400,48
+AC-201,Travel,Weekender bag,photos/AC-201.jpg,A roomy leather carryall for overnight trips.,7900,18
+AC-202,Travel,Everyday pouch,photos/AC-202.jpg,Keep your travel essentials together.,1900,10
+AC-203,Travel,Journey wallet,photos/AC-203.jpg,A zip wallet for cards and small essentials.,3200,5

@@ -5,7 +5,10 @@ from collections import defaultdict
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from borb.pdf import Document, Page, PDF, Chunk, Paragraph, Shape, HexColor, Sparkline, Chart, UsageStatistics
+from borb.pdf import (
+    Document, Page, PDF, Paragraph, HexColor, Sparkline, Chart,
+    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+)
 
 UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent

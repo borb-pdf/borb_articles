@@ -1,7 +1,10 @@
 import json
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
-from borb.pdf import Document, Page, PDF, Chunk, Paragraph, Shape, HexColor, UsageStatistics
+from borb.pdf import (
+    Document, Page, PDF, Paragraph, HexColor, LayoutElement,
+    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+)
 
 UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent

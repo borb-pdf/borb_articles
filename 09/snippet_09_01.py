@@ -1,8 +1,9 @@
 from pathlib import Path
 
 from borb.pdf import (
-    Chunk, ChunkWithURL, Document, Heading, HexColor, Page, Paragraph,
-    PDF, Shape, Standard14Fonts, TableOfContents,
+    ChunkWithURL, Document, Heading, HexColor, Page, Paragraph,
+    PDF, FixedColumnWidthTable, SingleColumnLayout, Table, TableOfContents,
+    Standard14Fonts,
 )
 
 OUTPUT = Path(__file__).resolve().parent
