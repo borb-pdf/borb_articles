@@ -1,0 +1,37 @@
+{
+  "title": "Building printable Python workbooks",
+  "difficulty": "Intermediate",
+  "time": "25\u201335 minutes",
+  "dependencies": [
+    "Pygments"
+  ],
+  "keywords": [
+    "educational documents",
+    "syntax highlighting",
+    "diagrams",
+    "code examples",
+    "exercises",
+    "answer keys"
+  ],
+  "summary": "A training team wants a workbook that people can print and use without a browser. Manually copying working code into documents is tedious, and answer keys easily go out of sync.\n\nWe will build a three-page lesson about grouping expenses using dictionaries and functions. Python will create the runnable student program, test its output, and use the exact same source code in the printed lesson. We will also add a simple diagram, space to write answers, and a separate solution page.",
+  "steps": [
+    {
+      "title": "Write and test the learning example",
+      "explanation": "Keep the lesson's example in one variable. Save it as a real Python file and run the code to check the answers. Using one source for the code and the workbook prevents small differences between what learners read and what they run. The code passed to exec here is our own fixed example, not untrusted input."
+    },
+    {
+      "title": "Define the workbook's visual style",
+      "explanation": "Choose a small palette and useful functions for text, coloured blocks and code. borb's CodeSnippet prints readable, highlighted source code so we don't need to colour each word ourselves."
+    },
+    {
+      "title": "Lay out the lesson",
+      "explanation": "Use one reusable header on every page. The first page explains the problem, shows a three-step process diagram, presents the actual Python program and displays the expected result."
+    },
+    {
+      "title": "Add exercises and the solutions",
+      "explanation": "Build the second page from three exercise descriptions. Give readers space to write and keep the answers on the third page. Finally, save the completed document."
+    }
+  ],
+  "result": "Open `output.pdf` to see the lesson, exercise page, and separate solution page. Run `python expense_lab.py` to see the exact example used in the document. Both files are regenerated whenever you run `main.py`.",
+  "next": "Create a collection of lesson definitions, each with a tested sample program, exercises and an answer key. Use the same functions to give your entire course a consistent appearance."
+}

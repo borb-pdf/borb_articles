@@ -1,0 +1,16 @@
+{
+  "title": "From a photo folder to a photographer's portfolio",
+  "difficulty": "Intermediate",
+  "time": "30–40 minutes",
+  "dependencies": ["Pillow", "numpy"],
+  "keywords": ["image galleries", "JSON metadata", "aspect ratios", "portfolio layout", "reusable templates", "batch generation"],
+  "summary": "A photographer often sends the same work to several clients. Rebuilding the portfolio whenever a photograph is added or a caption changes wastes time and risks inconsistencies. A small script can turn a folder of images and descriptive information into a cohesive, client-ready publication.\n\nOur demonstration generates original synthetic landscape illustrations, so it works without external image services. We then read the gallery folder, preserve the proportions of every image, and give each selected image a carefully designed page with captions and a contact strip.",
+  "steps": [
+    {"title": "Create a gallery folder and metadata file", "explanation": "Write a small JSON file listing the filename, title, location and caption for each image. This is the information the portfolio will use later. The sample entries describe fictional scenes; the optional seed and colour fields help generate the demo artwork."},
+    {"title": "Make offline sample artwork", "explanation": "Create original landscape images using a gradual sky, layers of mountain silhouettes and a lake reflection. A random seed makes the same sample every time. We only create missing files, so your own images are not overwritten. If you already have photographs, you can skip this demonstration step."},
+    {"title": "Load the gallery and fit each image", "explanation": "Read the list from the editable file and define the portfolio's colours and typography. Each photo is resized to fit a given display area while retaining its proportions. This keeps both portrait and landscape images looking natural."},
+    {"title": "Publish one page per selected image", "explanation": "Give each image a large display area and a clearly separated title and description. A smaller strip of images connects the pages visually. Because the layout is repeated in a loop, adding a new entry creates a new page without changing the layout code."}
+  ],
+  "result": "Open `output.pdf` to see the three-page Solstice portfolio. The `gallery` folder contains the original sample images and `collection.json`. Replace entries with your own filenames and captions, then rerun the script. Existing gallery files are preserved.",
+  "next": "Create different collection files for different clients, and use your own licensed or original photos. Try changing the page dimensions for a square portfolio or include a front cover and contact details."
+}

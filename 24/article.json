@@ -1,0 +1,16 @@
+{
+  "title": "A personal cookbook from structured recipes",
+  "difficulty": "Intermediate",
+  "time": "30–40 minutes",
+  "dependencies": ["Pillow"],
+  "keywords": ["JSON data", "recipe scaling", "two-column layouts", "original illustrations", "reusable pages", "batch PDF generation"],
+  "summary": "A food blogger or a family cook might have dozens of recipes scattered through notes and spreadsheets. A personal cookbook is easier to share and print, but copying each recipe manually is slow and ingredient quantities can become inconsistent when the target number of servings changes.\n\nWe will keep the recipe descriptions, ingredient amounts and instructions in a simple file. A single setting changes the serving count, and Python recalculates the quantities before generating a cohesive recipe book with original illustrated dishes.",
+  "steps": [
+    {"title": "Store recipes in an editable file", "explanation": "Each recipe includes a base number of servings, a preparation time, an ingredient list and numbered instructions. Create a sample file only if it does not exist so that your own changes survive future runs."},
+    {"title": "Create simple food illustrations", "explanation": "Draw original stylised dishes locally using Pillow. It adds colours and shapes that suggest the ingredients, without requiring online photographs. You can later replace the illustrations with your own photos."},
+    {"title": "Set the style and scale quantities", "explanation": "Define the cookbook's visual palette and text helpers. To scale an ingredient quantity, multiply it by the requested number of servings and divide by the original number of servings. The recipe time remains the original estimate, since cooking time does not necessarily scale with quantity."},
+    {"title": "Lay out each recipe and save", "explanation": "Give each recipe a title, description, image and serving information. Place ingredients in a column on the left and the instructions on the right. Loop over the recipe file and make a page for every dish, then save them together."}
+  ],
+  "result": "Open `output.pdf` to see three illustrated recipes, all scaled to four servings. Change `SERVINGS` in the first snippet or `main.py` to see the amounts change. Edit `recipes.json` to add or change a dish; the script preserves that input file. Adjust the page layout for longer recipes and check the final document before printing.",
+  "next": "Choose recipes by a dietary preference or category, calculate a consolidated shopping list, and generate a custom weekly meal booklet."
+}

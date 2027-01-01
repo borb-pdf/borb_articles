@@ -1,0 +1,47 @@
+{
+  "title": "How to test document-generation software",
+  "difficulty": "Intermediate",
+  "time": "35–45 minutes",
+  "dependencies": [
+    "PyMuPDF==1.26.6",
+    "Pillow"
+  ],
+  "keywords": [
+    "regression testing",
+    "document generation",
+    "text comparison",
+    "visual comparison",
+    "test fixtures",
+    "automated reports"
+  ],
+  "summary": "A team has automated the generation of delivery notes, service statements and training certificates. Each time they update their templates or libraries, a document could change accidentally. Comparing the words alone is not enough: a panel might shift, or an important number could disappear from sight.\n\nWe will build a small quality-checking tool for three fictional documents. We create an approved set of reference files and deliberately introduce two controlled differences in a second set, then compare both the text and the rendered appearance. A one-page report explains which checks passed and visually shows one of the layout changes.",
+  "setup_note": "PyMuPDF (the version used to test this article is pinned) renders the test pages as images; Pillow lets borb include those images in the results report. In a real project, save human-approved reference files in version control and do not regenerate them merely to make a failing test pass. Keep the rendering version, fonts and settings fixed: exact pixel comparisons deliberately detect even small visible differences.",
+  "steps": [
+    {
+      "title": "Choose representative document types",
+      "explanation": "A service statement, delivery note and certificate give our tiny test collection three different types of information. All data is fictional. We use a short record for each example so the reference and candidate documents start with matching inputs."
+    },
+    {
+      "title": "Create approved examples and intentionally broken copies",
+      "explanation": "A shared template places the title, reference and key value on a compact page. The second version deliberately shifts the delivery note's value panel and changes the certificate's recorded value. Treat these differences as mistakes that our test tool should find."
+    },
+    {
+      "title": "Compare text and appearance independently",
+      "explanation": "Read both saved files with borb and compare their text, ignoring extra spaces. Separately, turn the pages into pictures and count how many pixels differ. These two checks complement each other: matching words can still be placed differently. The assertions make sure our deliberate mistakes were actually detected."
+    },
+    {
+      "title": "Summarize the tests in a useful report",
+      "explanation": "The top of the report shows the number of cases and how many pass each check. A compact results list makes failures easy to spot, and reports the share of changed pixels. The values come directly from our comparison rather than being filled in by hand."
+    },
+    {
+      "title": "Show readers exactly what went wrong",
+      "explanation": "Place the two rendered delivery notes side by side. Someone can now see the effect of the change, without having to search the original documents manually. The caption explains why the change was missed by the text comparison."
+    },
+    {
+      "title": "Save the report and reusable results",
+      "explanation": "The same test results are written to CSV and attached to the PDF. In a continuous testing process, the results could inform whether a release is accepted; this teaching example instead verifies that all intentionally introduced failures are recognised."
+    }
+  ],
+  "result": "Open output.pdf and inspect the side-by-side reference and candidate. The statement passes both checks, the delivery note passes text but fails visual comparison, and the certificate fails both. The exact changed-pixel percentages depend on the rendering environment. The reference and candidate PDFs and test-results.csv are regenerated on every run.",
+  "next": "Replace the synthetic notes with an approved collection of documents from your own software. Keep those approved files fixed while generating new candidates, add document-specific checks for required values, and run the comparison whenever you update your templates or dependencies."
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Making report generation faster without changing a pixel",
+  "difficulty": "Advanced",
+  "time": "30\u201345 minutes",
+  "dependencies": [
+    "PyMuPDF",
+    "matplotlib",
+    "Pillow"
+  ],
+  "keywords": [
+    "performance measurements",
+    "repeated layouts",
+    "controlled comparison",
+    "pixel comparison",
+    "median timings",
+    "regression testing"
+  ],
+  "summary": "An operations team generates hundreds of status reports daily. Most records have unique reference numbers but use the same few review notes, and each page repeats a chart that summarises the entire report. Creating a fresh chart and paragraph for each identical item repeats work. Can reusing these same elements make report generation faster without changing its appearance?\n\nWe will generate a representative ten-page fictional register in two ways. Both produce the same pages and text, but one reuses the summary chart and repeated note objects. We will measure three paired runs, compare every rendered page and print a benchmark report based on the actual results. This is a local experiment, not a universal promise of a speedup.",
+  "setup_note": "PyMuPDF is a freely available rendering library used only to compare the finished reports. Matplotlib makes the summary chart and Pillow handles the chart image. All PDF creation uses borb. Allow a few seconds or longer for six full-document runs and their page comparisons.",
+  "steps": [
+    {
+      "title": "Create a representative workload",
+      "explanation": "Make 120 fictional records across ten pages. They have unique reference numbers and three repeated review notes. This mirrors a common business report where the same wording appears on many rows."
+    },
+    {
+      "title": "Generate the report in two ways",
+      "explanation": "Use one generation function so both versions have exactly the same colours, sizes, data and page layout. The summary chart shows report-wide status counts on each page. In the first version, build the chart on every page and a fresh paragraph for every note. In the second, remember the chart and each repeated paragraph and reuse them when needed. This is safe here because the data, text, style and available space never change and we place the elements sequentially."
+    },
+    {
+      "title": "Measure and compare the results",
+      "explanation": "Generate a small report before timing, then alternate the order of the two full-report versions in three paired runs. Use the middle measured time of each group to reduce the effect of unusually fast or slow runs. After every pair, render every page using PyMuPDF and compare the picture and extracted text. Stop immediately if a difference is detected."
+    },
+    {
+      "title": "Turn measurements into a report",
+      "explanation": "Build a second, one-page PDF from the actual measurements. Show both middle times, the calculated change, all individual runs and the validation result. The report remains honest even on a computer where reusing notes is not faster."
+    }
+  ],
+  "result": "Open `output.pdf` for the measured benchmark and `sample_report.pdf` for the ten-page operations register. The timings are also written to `benchmark.json`. Running the script on your machine produces new measurements rather than repeating the results of a previous run.",
+  "next": "Try longer notes, more pages or different repeated layout elements. Keep the two versions visually identical and test several representative workloads before changing a production workflow."
+}
