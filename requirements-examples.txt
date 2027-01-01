@@ -1,4 +1,5 @@
 # Additional free libraries used by the examples, plus Pillow for previews.
+cryptography>=41
 matplotlib
 mermaidx>=0.11.4,<0.12
 Pillow

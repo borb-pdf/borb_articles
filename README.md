@@ -4,14 +4,14 @@ Learn to solve real problems with Python and borb. Each article starts with a go
 
 ## Get started
 
-Use Python 3.10 or later. The complete collection was tested against [borb master at `db9d14e`](https://github.com/borb-pdf/borb/tree/db9d14e3e3a8ec47b79435a76affbd9d88d0541e). Until the next release includes attachments, sparklines, Mermaid diagrams and the other recent changes, install that tested revision directly from GitHub:
+Use Python 3.10 or later. The complete collection was tested against [borb master at `06c1b8e`](https://github.com/borb-pdf/borb/tree/06c1b8e0a37beb9eabdaf8ceee4abf2054a6bee8). Until the next release includes attachments, sparklines, Mermaid diagrams, table extraction and digital signatures, install that tested revision directly from GitHub:
 
 ```bash
 git clone https://github.com/borb-pdf/borb_articles.git
 cd borb_articles
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install "borb @ git+https://github.com/borb-pdf/borb.git@db9d14e3e3a8ec47b79435a76affbd9d88d0541e"
+python -m pip install "borb @ git+https://github.com/borb-pdf/borb.git@06c1b8e0a37beb9eabdaf8ceee4abf2054a6bee8"
 ```
 
 On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. (The examples that run Ghostscript expect its executable to be available as `gs`.) If you are starting with articles 26–30, the released borb 3.1.0 package is also sufficient: use `python -m pip install "borb==3.1.0"` instead. Once the new features are included in a release, you can install the released package with `python -m pip install --upgrade borb`. See [borb's license information](https://github.com/borb-pdf/borb#-license) for details on the library's AGPL and commercial licensing.
@@ -33,8 +33,8 @@ These five short projects assume only basic Python. You do not need any extra li
 ## Where to go next
 
 - Start with a business document: [26: Consulting invoice](26/README.md), then [03: Quotation generator](03/README.md) and [01: Monthly business review](01/README.md).
-- Start with existing PDFs: [28: Meeting handout](28/README.md), then [30: Search support notes](30/README.md), [02: Evidence pack](02/README.md) and [20: Test document-generation software](20/README.md).
-- Build a reusable workflow: [29: Personalized letters](29/README.md), then [04: Event tickets and badges](04/README.md), [06: Product catalog](06/README.md) and [12: Interactive application form](12/README.md).
+- Start with existing PDFs: [28: Meeting handout](28/README.md), then [30: Search support notes](30/README.md), [31: Extract supplier invoices](31/README.md), [02: Evidence pack](02/README.md) and [20: Test document-generation software](20/README.md).
+- Build a reusable workflow: [29: Personalized letters](29/README.md), then [04: Event tickets and badges](04/README.md), [06: Product catalog](06/README.md) and [12: Interactive application form](12/README.md) and [32: Digitally sign a delivery record](32/README.md).
 
 Beginner articles assume basic Python. Intermediate articles combine data processing and several layout elements. Advanced articles involve larger multi-stage workflows, writing a custom collector or carefully measuring and verifying output.
 
@@ -66,6 +66,8 @@ Beginner articles assume basic Python. Intermediate articles combine data proces
 | [23: From a photo folder to a photographer's portfolio](23/README.md) | Intermediate | 30–40 minutes |
 | [24: A personal cookbook from structured recipes](24/README.md) | Intermediate | 30–40 minutes |
 | [25: Making report generation faster without changing a pixel](25/README.md) | Advanced | 30–45 minutes |
+| [31: Turn supplier PDF invoices into an exception report](31/README.md) | Intermediate | 25–35 minutes |
+| [32: Turn a delivery record into a digitally signed PDF](32/README.md) | Intermediate | 25–35 minutes |
 <!-- INDEX_END -->
 
 ## Run an article

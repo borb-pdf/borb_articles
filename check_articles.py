@@ -13,8 +13,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 
 # The only dependencies allowed in examples are borb and non-PDF helpers.
-# Add new image/data helpers here after review as needed.
+# Add new non-PDF helpers here after review as needed.
 HELPERS = {
+    "cryptography": "cryptography",
     "matplotlib": "matplotlib",
     "pillow": "PIL",
     "mermaidx": "mermaidx",
