@@ -1,0 +1,18 @@
+{
+  "brand": {
+    "name": "Visual identity workshop",
+    "price": "850.00"
+  },
+  "site": {
+    "name": "Landing page design",
+    "price": "1800.00"
+  },
+  "illustration": {
+    "name": "Custom illustrations",
+    "price": "550.00"
+  },
+  "handover": {
+    "name": "Design handover session",
+    "price": "500.00"
+  }
+}

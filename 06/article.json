@@ -1,0 +1,42 @@
+{
+  "title": "A product catalog that never goes out of date",
+  "difficulty": "Intermediate",
+  "time": "30–45 minutes",
+  "dependencies": [
+    "Pillow"
+  ],
+  "keywords": [
+    "CSV inventory",
+    "original illustrations",
+    "grouping and sorting",
+    "repeatable product cards",
+    "pagination",
+    "price and availability"
+  ],
+  "summary": "Small teams need to share attractive product ranges with buyers. Stock changes frequently, though, and maintaining a manually designed PDF means having to update the same prices and availability in several places.\n\nThis example builds the fictional Alder & Coast lifestyle catalog from one inventory file. A simple drawing function produces original stylized product illustrations without external artwork. The script groups items into categories, assembles clear product cards, and starts a fresh page every four products. The next price or stock update needs only a new CSV.",
+  "setup_note": "The brand, products, prices and inventory are invented. Illustrations are drawn by the program, not downloaded photos. All prices are shown in euros; no tax or shipping calculation is implied.",
+  "result": "Run the script to create `output.pdf`. The first page contains the Desk collection and the second contains Travel; further categories or items produce more pages automatically. The availability labels and prices match `products.csv`. Change a stock value to zero and rerun to see the availability label change.",
+  "next": "Swap the illustrated placeholders for photographs you own. Add extra CSV fields for dimensions, color variations or product detail URLs. A larger inventory can use a separate price-list edition with a denser layout.",
+  "steps": [
+    {
+      "title": "Load a product range",
+      "explanation": "We keep the information needed for a card in one place. Prices are stored as whole cents, which avoids rounding surprises. Sorting the input makes the order of the generated catalog stable and predictable."
+    },
+    {
+      "title": "Draw original product illustrations",
+      "explanation": "For an offline demonstration, we draw recognizable shapes rather than fetching photographs. The function picks a silhouette based on the product type and uses the color palette provided by the data. A consistent background and shadow give the whole catalog a coherent look."
+    },
+    {
+      "title": "Build the layout for a collection page",
+      "explanation": "The catalog uses a calm dark-green heading, generous white space and a compact footer. We write two small helpers to place text and rectangles, then use the same header on every page. This is how the design stays consistent even as the inventory grows."
+    },
+    {
+      "title": "Create a reusable product card",
+      "explanation": "A card should let a buyer recognize a product, read its key information and check its price without hunting across the page. We use a large illustration, the name and description, a stock badge and the price. The badge is derived from the stock number rather than manually typed."
+    },
+    {
+      "title": "Paginate automatically and write the catalog",
+      "explanation": "We make room for four products per page. The loop groups them in batches of four and positions them in a two-by-two grid. When a product is added to the CSV, the program creates another page instead of squeezing the new entry into an existing page."
+    }
+  ]
+}

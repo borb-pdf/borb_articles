@@ -1,0 +1,39 @@
+{
+  "title": "Create certificates that point back to a record",
+  "difficulty": "Intermediate",
+  "time": "20–30 minutes",
+  "dependencies": [
+    "Pillow",
+    "segno"
+  ],
+  "keywords": [
+    "CSV roster",
+    "unique certificate IDs",
+    "QR codes",
+    "batch generation",
+    "manifest CSV",
+    "print layout"
+  ],
+  "summary": "A training provider wants to issue a certificate to each graduate. Manually typing each name and date into a template is slow and makes mismatched records easy to create. A certificate should also carry a clear reference to the record behind it.\n\nWe will use a fictional course roster to generate one landscape certificate per person. Every certificate gets a unique ID and a QR code pointing to an explicitly illustrative verification address. We also export a CSV manifest of all issued IDs and their corresponding names, courses and dates. The result is a reproducible batch and an obvious next step toward a real verification service.",
+  "setup_note": "The training provider and graduates are fictional. The QR codes encode addresses under `verify.example.invalid`, a deliberately non-working demo domain. A QR code is not proof of authenticity: in production the verification page must be implemented, protect personal information appropriately and return a trusted record.",
+  "result": "Open `output.pdf` to see a landscape certificate for each row in `roster.csv`. The program also produces `manifest.csv`. Compare the printed ID and the QR address with the corresponding row of the manifest. Each ID must occur exactly once. Repeating the program with an unchanged roster produces the same mappings; adding a graduate requires adding a row with a new ID.",
+  "next": "Have your organization issue stable IDs in its existing system. Replace the demo URLs with a real, access-controlled verification service, decide what information is shown publicly, and keep the manifest in that system. Add an issuance log instead of overwriting records if you need to track reissues.",
+  "steps": [
+    {
+      "title": "Read the course roster",
+      "explanation": "The roster contains one line per graduate. The certificate ID is provided by the fictional course management system so it stays stable if the CSV is reordered. Reject repeated IDs rather than producing certificates that cannot be distinguished."
+    },
+    {
+      "title": "Create the landscape certificate template",
+      "explanation": "A formal certificate needs breathing room and a clear reading order. We use a horizontal page, a double frame and a restrained navy and gold color palette. The text helper can center a phrase across the page, so each recipient’s name remains the focal point."
+    },
+    {
+      "title": "Personalize the certificate",
+      "explanation": "For each graduate, we add the name, course, hours and completion date. The gold rule and larger serif name create a clear visual hierarchy. The lower-left record reference is readable without a phone, while the white box at the lower right leaves enough room around the QR code for scanning. Segno creates the QR code as a small PNG in memory, including the recommended white margin. We place it in the document like any other picture."
+    },
+    {
+      "title": "Write the batch and the matching register",
+      "explanation": "The PDF is only one part of the workflow. The matching CSV records exactly which ID, address and data were printed, so the training team can check the batch and a future verification service can connect an address to a trusted record. The example uses no online service."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "title": "A quotation generator for personalized proposals",
+  "difficulty": "Intermediate",
+  "time": "25–35 minutes",
+  "dependencies": [],
+  "keywords": [
+    "JSON input",
+    "itemized pricing",
+    "Decimal arithmetic",
+    "reusable document styling",
+    "proposals",
+    "pricing validation"
+  ],
+  "summary": "A design studio receives requests for different services and repeatedly makes quotations by hand. Copying an old file is slow and can lead to incorrect quantities, outdated prices and totals that don't match the details.\n\nWe'll take a fictional client brief and a separate pricing catalog, calculate the amounts in Python, and use borb to create an elegant quotation. A structured input makes the layout reusable for future clients without changing the report code.",
+  "setup_note": "",
+  "steps": [
+    {
+      "title": "Load a client brief and the service catalog",
+      "explanation": "Keep the client request and service catalog separate. Each requested service is identified by its code and quantity. These example files are fictional and use US dollars only for illustration."
+    },
+    {
+      "title": "Calculate the quotation",
+      "explanation": "Use Decimal for the money values rather than using floating-point arithmetic. Each line multiplies a service price by its requested quantity. Then calculate the agreed discount and the final total using the same values that will appear in the report. No tax is included in this fictional demonstration; real quotes must apply the applicable tax rules."
+    },
+    {
+      "title": "Design a branded quotation page",
+      "explanation": "Prepare one page with a large, clear title and a restrained color palette. The placement helpers let us reuse the same design for different customers and dates while keeping the report easy to scan."
+    },
+    {
+      "title": "Add the itemized scope and prices",
+      "explanation": "Introduce the project in plain language before giving the detailed prices. Each service row shows its quantity, individual price and line total. Alternating row backgrounds make it easier for the reader to follow a line across the page."
+    },
+    {
+      "title": "Present the total and close the proposal",
+      "explanation": "Make the final amount easy to spot, while still showing the subtotal and discount. Add the expected delivery window and the next step from the original client brief. Saving the quotation is the only file-writing step; changing the input and rerunning generates an updated proposal."
+    }
+  ],
+  "result": "Open `output.pdf` and compare the service amounts against the catalog and request. The synthetic quote totals $4,608.00 after its 4% discount. To prepare another quotation, change `request.json` and run the script again.",
+  "next": "Extend the data files with a quotation expiration date, a currency field or delivery milestones. To accommodate long proposals, use a separate page for detailed service descriptions or design a flow layout."
+}

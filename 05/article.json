@@ -1,0 +1,43 @@
+{
+  "title": "Run a warehouse from one inventory file",
+  "difficulty": "Intermediate",
+  "time": "25–35 minutes",
+  "dependencies": [
+    "Pillow",
+    "python-barcode"
+  ],
+  "keywords": [
+    "CSV input",
+    "stock calculations",
+    "picking lists",
+    "Code 128 barcodes",
+    "multipage documents",
+    "reusable page styling"
+  ],
+  "summary": "When an order reaches a warehouse, three teams need the same information: inventory needs to know what is available, pickers need a route through the shelves, and staff need readable labels for bins. Copying numbers from one document to another invites mistakes.\n\nWe will read a fictional warehouse inventory and order batch from one CSV. Python calculates what can be picked and where there is a shortage, then borb produces a three-page operations pack: a stock overview, a route-ordered picking checklist and a cut-out barcode label sheet. Change the CSV and run the same program for the next order.",
+  "setup_note": "All product codes and stock levels are invented. The label sheet is a demonstration; test the barcode size with your own scanner and label printer before using it operationally. This three-page teaching template is sized for up to eight products per batch.",
+  "result": "Open `output.pdf`. Page 1 summarizes available and requested stock; page 2 orders the pick tasks by shelf; page 3 shows a label for each SKU. The rows and totals come from `inventory.csv`. The program deliberately separates pickable quantities from shortages and refuses to accept a negative stock or request. Rerunning the example reads the latest CSV and replaces the PDF.",
+  "next": "Replace the CSV with an export from your warehouse system. Add a second batch column for multiple orders, or split the picking list by warehouse zone. Do not silently substitute one SKU for another when stock is short. For more than eight products, split each sheet into page-sized batches and update the page totals.",
+  "steps": [
+    {
+      "title": "Read the inventory and the order",
+      "explanation": "Keep one row per item. The shelf location tells us where to look, the available number tells us how much stock exists, and the requested number tells us what the order needs. Reading a CSV makes it easy to repeat the process without changing Python code."
+    },
+    {
+      "title": "Create a page style for the entire pack",
+      "explanation": "The three sheets belong together, so we use the same header, colors and footer. A small function lets us place text and colored rectangles using distances from the top of the page, like a familiar design grid. Each page has an obvious title and a clear job."
+    },
+    {
+      "title": "Turn stock counts into an overview",
+      "explanation": "The supervisor first wants the overall position. Three large figures answer the basic questions immediately; the detailed table beneath them makes it clear which rows have shortages. The highlighted note shows the outstanding number rather than hiding it in the table."
+    },
+    {
+      "title": "Create a route-ordered picking sheet",
+      "explanation": "Rather than asking pickers to follow the original order of the CSV, we sort by shelf and show the actual quantity that can be picked. Empty squares let staff mark each completed stop with a pen. Items with no stock remain visible, so their absence is not mistaken for completion."
+    },
+    {
+      "title": "Print shelf labels and save the complete pack",
+      "explanation": "Each label contains the same SKU used in the stock table. Code 128 gives a compact barcode for these letters and numbers; we leave white margins around it so a scanner has room to see its edges. The labels can be printed and cut out. Finally, one call saves the report, checklist and labels together."
+    }
+  ]
+}

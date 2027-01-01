@@ -1,0 +1,47 @@
+{
+  "title": "The automated monthly business review",
+  "difficulty": "Intermediate",
+  "time": "30–45 minutes",
+  "dependencies": [
+    "matplotlib",
+    "Pillow"
+  ],
+  "keywords": [
+    "CSV data",
+    "sales metrics",
+    "data visualization",
+    "sparklines",
+    "report layout",
+    "file attachments"
+  ],
+  "summary": "A small retailer holds a monthly management meeting. The team needs more than a spreadsheet: it needs to know whether sales have improved, where revenue is coming from and whether the business is meeting its target.\n\nWe'll use a fictional six-month retail dataset to create a one-page management report. It shows the latest numbers, a six-month chart and a short regional breakdown. The original CSV travels inside the report, so the numbers can always be checked.",
+  "setup_note": "",
+  "steps": [
+    {
+      "title": "Prepare the sales records",
+      "explanation": "Start with one row per month and sales region. Reading a CSV rather than copying figures into the report lets us use the same program for a new month. The values in this file are invented for the example."
+    },
+    {
+      "title": "Calculate the numbers that matter",
+      "explanation": "Group the rows by month, then calculate revenue, order volume and gross margin (the percentage of revenue left after the listed costs). Compare the latest month with the previous one, and gather the latest regional sales for the breakdown. This keeps all displayed values tied to the same source."
+    },
+    {
+      "title": "Set up the report and reusable design helpers",
+      "explanation": "Give the report a consistent color scheme and establish a page with generous margins. The two small helpers place a colored rectangle or text at a distance from the left and top of the page. That makes it easy to place our dashboard cards and rows without repeating placement calculations."
+    },
+    {
+      "title": "Show the key figures and tiny trend charts",
+      "explanation": "Each card gives readers one number first, followed by a small chart that shows its direction over the last six months. We use Sparkline for these compact charts. The design keeps the headline figures comparable without making readers examine a larger plot."
+    },
+    {
+      "title": "Build the sales chart and explain the breakdown",
+      "explanation": "Put the six revenue figures in a larger bar chart, with a dashed line for the target. Then add regional sales with their percentage of monthly revenue. A sentence at the bottom of the table states the result instead of leaving the reader to interpret it alone."
+    },
+    {
+      "title": "Attach the original CSV and save the report",
+      "explanation": "A dashboard is more useful if its readers can inspect the data. Include the same CSV bytes in the document and save it. Reopen the output to verify that the attachment matches the original exactly. The report can now travel by itself without losing its supporting data."
+    }
+  ],
+  "result": "Open `output.pdf` to see the dashboard. The most recent month has $130,000 in revenue, and the original `sales.csv` appears in the viewer’s attachments panel. Re-running the example replaces the report without changing the CSV.",
+  "next": "Try loading a fresh month into the CSV or setting individual sales targets for each region. Add a second page that explains unusual changes or identifies the products contributing most to revenue."
+}

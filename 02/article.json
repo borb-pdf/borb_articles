@@ -1,0 +1,40 @@
+{
+  "title": "The self-contained audit evidence pack",
+  "difficulty": "Intermediate",
+  "time": "25–35 minutes",
+  "dependencies": [],
+  "keywords": [
+    "file attachments",
+    "audit evidence",
+    "file checksums",
+    "clickable contents",
+    "document packaging",
+    "read-back verification"
+  ],
+  "summary": "When a fictional company closes a supplier-payment review, the reviewer needs to assemble the evidence with a clear record of what was examined. A folder of loose files is easy to separate from the summary, and emailing the same supporting documents back and forth causes confusion.\n\nWe'll create a three-page review pack with a clickable front-page index, findings, and an evidence register. It contains the original fictional purchase, approval and reconciliation records as separate attached files. A checksum (a short fingerprint of a file) helps the reader verify that the source record has not changed.",
+  "setup_note": "",
+  "steps": [
+    {
+      "title": "Collect the review records",
+      "explanation": "For this demonstration, three fictional records represent a purchase register, an approval note and a bank reconciliation. In a real project, collect the approved source records before running the script. Keep the original file bytes rather than reformatting the evidence."
+    },
+    {
+      "title": "Create the pack and its visual design",
+      "explanation": "Use three pages: a special contents page, a record of the checks and an evidence register. A common header and footer make the pack easy to recognize even if someone prints individual pages. We use a calm navy and gold color scheme and the same placement helpers throughout."
+    },
+    {
+      "title": "Build a clickable overview",
+      "explanation": "Prepare the cover’s extra design: a short summary of the scope and a list of the records. The library will fill in the clickable contents as we paint the headings on the following pages. We will apply these cover decorations once those headings are complete, so they remain in the final cover."
+    },
+    {
+      "title": "Explain the checks and list every attachment",
+      "explanation": "Show which purchase records match the list from the bank, report the total from each, and identify every attachment by its file name and fingerprint. Use Heading for the two page titles, then refresh the cover so every section appears in the clickable contents. Finish by decorating the pages. This is a simple demonstration of a review checklist, not a financial or legal audit certification."
+    },
+    {
+      "title": "Save the package and verify its evidence",
+      "explanation": "Attach each original file, write the pack, then open it again with borb. Recompute the file fingerprints from the extracted attachments. This checks that the records inside the pack match the records we read at the beginning."
+    }
+  ],
+  "result": "Open `output.pdf`. The index lets you navigate to the checks and evidence register. The example verifies the three attached files against their inputs after writing. The amounts are fictional, and the pack is not an audit opinion.",
+  "next": "Add a signed-off reviewer field or include further evidence types such as images and PDF records. Generate a separate pack for each project rather than mixing unrelated reviews."
+}

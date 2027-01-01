@@ -1,0 +1,43 @@
+{
+  "title": "Running an event with Python",
+  "difficulty": "Intermediate",
+  "time": "25–40 minutes",
+  "dependencies": [
+    "segno",
+    "Pillow"
+  ],
+  "keywords": [
+    "CSV records",
+    "QR codes",
+    "personalized documents",
+    "event tickets",
+    "badges",
+    "attendee register"
+  ],
+  "summary": "A small Python meetup needs printable tickets and name badges without maintaining a large ticketing platform. The organizers already have a list of attendees; copying each name into a design file creates work and increases the risk of duplicate or missing ticket numbers.\n\nWe'll use a fictional registration CSV to build a batch of personalized printable tickets and badges, plus an attendee register for the check-in desk. Each QR code holds only a unique registration identifier, and the register shows which identifier belongs to which attendee.",
+  "setup_note": "",
+  "steps": [
+    {
+      "title": "Read the registration list",
+      "explanation": "Store each attendee’s name, organization and registration ID in a CSV file. A registration number, rather than personal details, goes into the QR code. Check that no two attendees have the same number before generating any tickets."
+    },
+    {
+      "title": "Design the printable ticket and badge",
+      "explanation": "A consistent set of colors and headings gives the event a recognizable visual identity. A ticket needs the attendee name, event details and registration identifier; a badge focuses on a large readable name. Define both reusable designs as functions so each attendee can be handled in the same way. Segno creates each scannable registration QR code, leaving four blank squares of white space around the edge so a scanner can easily distinguish the code. Borb places it in the ticket as an image."
+    },
+    {
+      "title": "Generate the personalized tickets",
+      "explanation": "Place four tickets on each sheet. Loop through the registration list in batches, adding a new page when a sheet is full. Because the design is a function, every ticket has the same layout but a different name and QR code."
+    },
+    {
+      "title": "Create matching name badges",
+      "explanation": "Reuse the same registration records to build a grid of name badges. Keeping tickets and badges tied to a single list ensures the identifiers and spelling agree. These dimensions make the sample suitable for cutting from a printed sheet."
+    },
+    {
+      "title": "Build a check-in register and save the event pack",
+      "explanation": "Create a register sorted by attendee name, with the registration ID and an empty check-in box. A volunteer can scan an ID and locate the matching person or check them in manually. This simple workflow does not claim that a QR code alone prevents ticket reuse: volunteers must update the register when someone enters."
+    }
+  ],
+  "result": "Open `output.pdf`: the first two pages are tickets, the third page is badges, and the final page is the register. Use a phone camera or QR scanner to see the fictional registration ID stored by a ticket. Keep the register for the demo check-in process. Running the program again regenerates the same ticket set.",
+  "next": "Export the attendee register as a separate PDF for volunteers. Extend the registration data with session selections, dietary preferences where appropriate, or different badge styles for speakers and staff. For a real event, collect the minimum personal data needed and protect check-in records."
+}

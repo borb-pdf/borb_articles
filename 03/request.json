@@ -1,0 +1,29 @@
+{
+  "reference": "Q-2026-048",
+  "date": "December 31, 2026",
+  "client": "Cedar & Coast",
+  "contact": "Attention: Morgan Lee",
+  "project": "New coastal retail campaign",
+  "summary": "A refreshed visual identity and a landing page will help Cedar & Coast introduce the spring collection with a consistent look. The following scope includes a reusable set of campaign illustrations and a handover session.",
+  "services": [
+    {
+      "code": "brand",
+      "quantity": 1
+    },
+    {
+      "code": "site",
+      "quantity": 1
+    },
+    {
+      "code": "illustration",
+      "quantity": 3
+    },
+    {
+      "code": "handover",
+      "quantity": 1
+    }
+  ],
+  "discount_percent": "4",
+  "delivery": "4 weeks from scope approval",
+  "next_step": "Review the scope and contact your project lead to confirm the proposed work."
+}
