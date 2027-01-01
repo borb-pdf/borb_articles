@@ -1,0 +1,4 @@
+measure,actual,target,unit
+Orders dispatched,920,1000,orders
+On-time deliveries,96,95,%
+Customer satisfaction,89,90,%

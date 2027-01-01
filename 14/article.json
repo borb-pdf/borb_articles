@@ -1,0 +1,18 @@
+{
+  "title": "Turn property listings into ready-to-share brochures",
+  "difficulty": "Intermediate",
+  "time": "25–35 minutes",
+  "dependencies": ["Pillow"],
+  "keywords": ["property listings", "reusable layouts", "illustrations", "data-driven pages", "clickable links", "batch generation"],
+  "summary": "A real estate team updates property prices, sizes and descriptions every week. Instead of laying out each brochure again in a design tool, store the information in a consistent format and let a Python program turn it into a polished page. Each property receives a full-page listing with an original architectural illustration, a price, key facts, nearby facilities and a clickable call to action. All properties, prices, distances and links are fictional; the illustrations are drawn by the program using simple shapes.",
+  "setup_note": "No external image search or map service is used. The example links use example.org and are not real listings or booking pages.",
+  "steps": [
+    {"title": "Describe each property with data", "explanation": "Use a list of dictionaries to record the important details of each property. Separating the details from the page design makes it easy to add another home or update a price without changing the layout."},
+    {"title": "Draw an original illustration", "explanation": "Use Pillow to draw the landscape, walls, roof, windows and trees. The number of bedrooms changes the illustration, and the colors come from the property data. This makes the example self-contained. In a real listing, replace the illustration with photographs you have permission to publish."},
+    {"title": "Build a reusable page design", "explanation": "Choose a consistent color scheme and write small functions that place text and colored panels at specified distances from the left and top of the page. Display the property name and price, then the illustration and three easy-to-scan facts."},
+    {"title": "Add the description and call to action", "explanation": "Add the features and nearby facilities beside each other to save space. Make the listing link clickable with ChunkWithURL so readers can visit a genuine listing page in a real deployment."},
+    {"title": "Build the complete brochure", "explanation": "Create one page for each listing. Because the layout is reused, an updated list of homes can be turned into a consistent brochure by running exactly the same program."}
+  ],
+  "result": "Open output.pdf. It contains two individual, full-page listings using one layout. Click the sample listing address to check link placement, then change one price or add another dictionary and run the program again.",
+  "next": "Load property records from a CSV or database. Use your own licensed photographs, a real listing URL and verified walking distances. Add a front page with an overview of all available homes."
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Turn an API specification into a developer handbook",
+  "difficulty": "Intermediate",
+  "time": "25–40 minutes",
+  "dependencies": ["Pillow", "mermaidx>=0.11.4,<0.12", "Pygments"],
+  "keywords": ["JSON", "technical documentation", "Mermaid diagrams", "tables", "formatted code", "document navigation"],
+  "summary": "When an API changes, developers need accurate examples, paths, response formats and status codes. Keeping a separate handbook up to date by hand can lead to incorrect instructions. In this example a single local JSON file describes a fictional parcel-tracking API. A Python program turns the specification into a polished four-page developer handbook with an overview, a workflow diagram, a quick reference table and a separate page for each endpoint. The original specification is attached to the PDF.",
+  "setup_note": "The example renders the Mermaid diagram locally and makes no network requests. The displayed API address and token are illustrative placeholders; there is no real ParcelTrack service. To run the document generator you do not need to call any of the displayed endpoints.",
+  "steps": [
+    {"title": "Read the local API description", "explanation": "Open the included api_spec.json file. It contains the API name, version, endpoint paths, example requests and responses. The generator and the handbook will use the same information, so changing one field updates its appearance throughout the document."},
+    {"title": "Define a reusable documentation style", "explanation": "Define functions that place text and colored panels, build a neatly spaced table, and add a version label at the bottom of every page. All positions are measured from the top-left corner in points. The placement helper measures an element before drawing it so later sections know how much space remains."},
+    {"title": "Create an overview page with a workflow diagram", "explanation": "Welcome readers with a short introduction and the API address. Turn the Mermaid text from the specification into a graphic using MermaidX. Then create a table of endpoints, so developers can quickly find the appropriate route."},
+    {"title": "Generate a reference page for one endpoint", "explanation": "A good reference page explains what the endpoint does, its example request, what the response looks like and which status codes to expect. Format those examples using CodeSnippet, and use the same table design for every endpoint. Adding a Heading also gives the reader a clickable navigation entry in the document viewer."},
+    {"title": "Create all reference pages and attach the source", "explanation": "Loop over every endpoint using the same page-building function. Include the specification as a downloadable attachment and save the complete handbook. The final check ensures there is one overview and one page per endpoint."}
+  ],
+  "result": "Open output.pdf. The first page contains the workflow and endpoint overview, and the next three pages contain the endpoint reference. You can jump to an endpoint using the viewer's bookmarks and recover the original JSON from the attachment list. Edit the included api_spec.json and run the program again.",
+  "next": "Adapt the JSON-loading step to read an existing OpenAPI description. Add more routes, request field explanations and authentication examples specific to your own service. For lengthy schemas, allocate multiple reference pages rather than squeezing the text into one page."
+}

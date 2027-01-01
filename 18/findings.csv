@@ -1,0 +1,5 @@
+filename,result,issues
+01-welcome.pdf,pass,
+02-services.pdf,review,Heading color: BD483A (expected 174E67)
+03-pricing.pdf,review,Body size: 10 (expected 12)
+04-support.pdf,review,Heading font: Times-Bold (expected Helvetica-Bold)

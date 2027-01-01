@@ -1,0 +1,37 @@
+{
+  "name": "ParcelTrack",
+  "version": "1.0",
+  "base_url": "https://api.example.org",
+  "description": "A fictional API that lets a warehouse register a parcel and follow its shipping status.",
+  "authentication": "In a real integration, the service would issue a bearer token. Keep it private and send it only to your verified service.",
+  "workflow": "flowchart LR\nA[Create shipment] --> B[Receive ID]\nB --> C[Check status]",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/v1/shipments",
+      "title": "Create a shipment",
+      "description": "Register an order for dispatch and receive its unique shipment identifier. Keep that identifier so you can look up the shipment later.",
+      "request": {"order_id": "ORD-4021", "destination": "BE"},
+      "response": {"shipment_id": "SH-0081", "status": "created"},
+      "statuses": [["201", "Shipment created"], ["400", "Missing or invalid order information"], ["401", "Missing or invalid token"]]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/shipments",
+      "title": "List recent shipments",
+      "description": "Retrieve the warehouse's most recent shipments so an operator can see which orders are waiting for dispatch.",
+      "request": {},
+      "response": {"shipments": [{"shipment_id": "SH-0081", "status": "created"}]},
+      "statuses": [["200", "Shipment list returned"], ["401", "Missing or invalid token"]]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/shipments/{id}",
+      "title": "Check a shipment",
+      "description": "Look up a specific shipment using the identifier received when the order was registered.",
+      "request": {},
+      "response": {"shipment_id": "SH-0081", "status": "in_transit", "updated": "2027-01-05"},
+      "statuses": [["200", "Shipment found"], ["404", "Unknown shipment identifier"], ["401", "Missing or invalid token"]]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Assemble an executive board meeting pack with Python",
+  "difficulty": "Intermediate",
+  "time": "30–40 minutes",
+  "dependencies": [],
+  "keywords": ["document assembly", "meeting agendas", "performance reports", "page navigation", "file attachments", "CSV"],
+  "summary": "Every month a board secretary needs to collect meeting agendas, reports and supporting papers from different teams. The result should be consistent and convenient to read, with a way to jump straight to each decision. In this example we assemble a fictional logistics company's six-page meeting pack, including a cover, clickable contents, agenda, operating summary, investment decision and supporting cost estimate. The original estimate and spreadsheet data are attached for review.",
+  "steps": [
+    {"title": "Gather the meeting material", "explanation": "Start with the meeting date, agenda, performance figures and estimated costs. Calculate the investment amount from the individual lines, rather than entering the total separately."},
+    {"title": "Create a consistent visual style", "explanation": "Give each page the same colors, headings, footer and table design. The small drawing functions place elements using distances from the left and top of the page. Section headings will also appear in the contents list."},
+    {"title": "Prepare the supporting documents", "explanation": "Simulate a cost estimate prepared by the operations team and a spreadsheet supplied by finance. Save them as separate files so they can be incorporated later, just as real meeting papers would be."},
+    {"title": "Create the cover and contents", "explanation": "Lead with the decision that requires attention. Add a dedicated contents page to the pack; the section headings will populate it automatically as the other pages are created."},
+    {"title": "Build the agenda and operating report", "explanation": "Show each discussion item in a table and include outstanding actions. The operating report places each result beside its target and uses a small bar to help readers identify whether the target was reached."},
+    {"title": "Add the decision and supporting paper", "explanation": "Write the proposal and its requested decision. Read the stored cost-estimate PDF and append its pages, then label the appendix so it can also be found through the contents list. Attach the original evidence files and save the complete pack."}
+  ],
+  "result": "Open output.pdf and click an entry on its second page to jump to the relevant section. The pack includes the six planned pages and two attached source files, which are also available separately in the example folder. Run the program again to rebuild the pack after editing the source data.",
+  "next": "Load an agenda from a meeting calendar, read existing departmental reports instead of generating them, or add a cover that highlights overdue actions automatically. In real organizations, apply your usual confidential document handling rules."
+}

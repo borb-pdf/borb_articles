@@ -1,0 +1,43 @@
+{
+  "title": "A scientific poster from reproducible data",
+  "difficulty": "Intermediate",
+  "time": "35–50 minutes",
+  "dependencies": [
+    "matplotlib",
+    "Pillow"
+  ],
+  "keywords": [
+    "Reproducible experiments",
+    "Data visualization",
+    "Mathematical notation",
+    "Large-format layout",
+    "Data tables",
+    "Attached measurements"
+  ],
+  "summary": "Researchers often make a poster by copying numbers and charts from a notebook into a design tool. If the measurements change, the labels and figures can quickly become outdated.\n\nHere we'll make a large-format A2 poster for a small simulated experiment: how a warmer room affects the cooling of a cup of water. We'll create repeatable simulated measurements, calculate the observed differences and let the same Python program build the chart, table, equation, conclusion and finished poster. The simulated measurements are included as an attached CSV for transparency.",
+  "setup_note": "The experiment is a teaching simulation, not a physical study. No lab equipment or network access is needed. The formula is rendered locally by Matplotlib.",
+  "result": "Open `output.pdf`, a landscape A2 poster, and zoom in to read its three panels. The chart and result table agree because they use the same data. The file also includes the simulated measurements in its attachments panel. Edit the parameters or measurements and rerun to update the poster.",
+  "next": "Replace the simulated measurements with a real, documented CSV. Add error bars from repeated trials, safety notes, or a reference list; keep the chart and conclusions linked to the data.",
+  "steps": [
+    {
+      "title": "Generate the experiment's measurements",
+      "explanation": "Model a warm cup cooling toward the temperature of its surroundings. We sample each simulated cup every five minutes and use a fixed random seed to produce small, repeatable measurement differences. Record the original input in a CSV so someone else can inspect it."
+    },
+    {
+      "title": "Summarize and chart the results",
+      "explanation": "Calculate the drop in temperature for each cup instead of hard-coding the conclusions. Create a graph with a labeled axis and a restrained color scheme, and add the measurements to it. The chart will be placed on the poster in a later step."
+    },
+    {
+      "title": "Create the poster's page and design",
+      "explanation": "A landscape A2 sheet is ideal for three readable columns. We'll use a clear title block, a small palette of colors and consistent helpers for headings, body text and background panels. The content is placed using distances measured from the top of the poster."
+    },
+    {
+      "title": "Assemble the three scientific panels",
+      "explanation": "Use the left column to explain the question and method, the center for the graph, and the right for the key numerical results. The table shows the initial and final temperatures, while the conclusion is calculated from the experiment rather than manually entered."
+    },
+    {
+      "title": "Write the poster and preserve the source data",
+      "explanation": "Attach the CSV alongside the poster so the recipient receives both the visual result and the exact numbers. Save the finished document and check that the warmer room has retained more heat in this simulation."
+    }
+  ]
+}

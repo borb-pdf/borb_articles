@@ -1,0 +1,18 @@
+{
+  "title": "A museum exhibit on a single page",
+  "difficulty": "Intermediate",
+  "time": "20–30 minutes",
+  "dependencies": ["Pillow"],
+  "keywords": ["3D models", "interactive documents", "image fallback", "exhibit labels", "file attachments", "clickable links"],
+  "summary": "A museum team wants to share the highlights of an exhibition with people who cannot visit in person. A photo is a useful starting point, but it does not let the visitor examine an artwork from another angle. We can make a single exhibition sheet that works both as a beautifully designed printable label and, in a suitable viewer, an interactive exhibit.\n\nOur fictional Design Cabinet uses the genuine borb mascot model as its artwork. The page includes a gallery-style label, a rendered image, a model that can be rotated in a compatible PDF viewer and the downloadable original artwork. No internet connection is needed to generate it.",
+  "setup_note": "The included U3D model and matching poster are published fixtures from the [borb source repository](https://github.com/borb-pdf/borb/tree/71a46722a1ea1f092175c1283e678a219370822e/tests/pdf_tests/layout_element_tests/annotation_tests/fixtures/u3d). See [model provenance](MODEL-PROVENANCE.md) and [borb licensing](BORB-LICENSE.md). The model is ready to embed; this example does not convert other 3D formats. A compatible desktop viewer (such as Acrobat Reader) is needed to play 3D. If the reader cannot do that, the static image remains visible.",
+  "steps": [
+    {"title": "Gather the artwork and exhibit details", "explanation": "A short exhibit record keeps the story separate from the page design. We use a model and a matching picture from the borb project, rather than asking visitors to install any modelling software."},
+    {"title": "Create a gallery-style label", "explanation": "We choose a cream, navy and gold palette inspired by museum labels, add a page, and place the title and collection information with generous margins. The two small drawing helpers each place a coloured rectangle or a line of text in a chosen spot."},
+    {"title": "Place the artwork and make it interactive", "explanation": "First a normal picture makes sure the artwork can be seen in a browser or on paper. Then the interactive model is placed exactly over the same area. Keeping their width and height nearly square avoids distorting the mascot."},
+    {"title": "Give the visitor context and viewing instructions", "explanation": "A visitor needs to understand why the object is interesting and how to explore it. We write a short wall-label description, add instructions for compatible readers and provide a clickable link to the project."},
+    {"title": "Save the exhibition sheet and check the original file", "explanation": "We also attach the original model for people who want to work with it themselves. Reopen the finished document and check that the attachment's bytes are identical to the input file, so we know the exact original is recoverable."}
+  ],
+  "result": "Open output.pdf to see the finished one-page exhibit sheet. The still image can be printed; in a compatible desktop reader, activate 3D and rotate the model. The script also checks that the original U3D file is retrievable from the document. Rerunning replaces the generated PDF only.",
+  "next": "Try replacing the model, still image and exhibit description with another artwork that you have permission to share. Add an inventory number or curator contact details, or generate one sheet for every object in your collection."
+}

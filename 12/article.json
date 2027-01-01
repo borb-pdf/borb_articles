@@ -1,0 +1,42 @@
+{
+  "title": "Replace paperwork with a digital application workflow",
+  "difficulty": "Advanced",
+  "time": "35–45 minutes",
+  "dependencies": [
+    "pypdf"
+  ],
+  "keywords": [
+    "Fillable PDF forms",
+    "Text fields",
+    "Dropdown choices",
+    "Saved form answers",
+    "Reading responses",
+    "CSV reports"
+  ],
+  "summary": "A small team runs an internal skills workshop. It receives application forms by email and spends hours copying names, selected sessions and availability into a spreadsheet. We'd like to keep an easy-to-share form but remove the manual retyping.\n\nWe'll build a reusable form that people can fill out in a supporting PDF reader, create four fictional completed responses so the example is runnable offline, read the saved answers, and produce a consolidated report for the organizer. The same field names connect the form to the later reporting step.",
+  "setup_note": "Some browser PDF viewers cannot fill or save forms. Open the blank application in a PDF reader that supports forms if you want to try it yourself. Our four completed forms are generated as sample files to make the walkthrough reproducible. pypdf is a free library used to simulate filling the blank form and read the saved answers; borb creates every document.",
+  "result": "Open `application.pdf` to see the blank form and `responses/` to see the four filled samples. Open `output.pdf` for the two-page report and blank reusable form. The file `applications.csv` contains the exact field values read from the sample PDFs. Rerunning the example rebuilds the four sample responses but does not touch files outside its own folder.",
+  "next": "Add a validation rule for mandatory answers or report duplicates using a stable identifier. In production, store submitted forms and their personal information in a secure folder, and get consent before processing them.",
+  "steps": [
+    {
+      "title": "Decide what the organizer needs",
+      "explanation": "Use a small set of fields: name, team, requested workshop and a yes-or-no choice confirming availability. Stable names for these fields make it easy to recover the answers from the returned documents. Our examples are fictional; no personal records are collected."
+    },
+    {
+      "title": "Build a reusable interactive application",
+      "explanation": "Use TextBox for names and teams, and DropDownList for choosing a workshop and recording availability. The same field names connect the blank template to the response reports."
+    },
+    {
+      "title": "Generate a blank form and example submissions",
+      "explanation": "Write the blank application for participants. Use pypdf to open a fresh copy for each fictional participant and simulate typing and selecting answers, then save each response. This exercise avoids any real personal information and uses the same blank form that a participant receives."
+    },
+    {
+      "title": "Read the submitted answers",
+      "explanation": "Read the four saved documents using the same stable field names. Convert the yes-or-no choice to a Boolean, then export these actual saved answers to CSV. Unanswered availability is sent for review instead of being silently treated as no."
+    },
+    {
+      "title": "Create the organizer's dashboard",
+      "explanation": "Show how many responses were received, which participants confirmed their availability and how much demand there is for each workshop. The report includes a reusable blank form on the next page, and the results are attached as a CSV for further work."
+    }
+  ]
+}
