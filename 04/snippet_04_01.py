@@ -4,10 +4,9 @@ from pathlib import Path
 import segno
 from borb.pdf import (
     Document, Page, PDF, Paragraph, HexColor, Image, LayoutElement,
-    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+    SingleColumnLayout, FixedColumnWidthTable, Table,
 )
 
-UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent
 with (HERE / "attendees.csv").open(newline="", encoding="utf-8") as source:
     attendees = list(csv.DictReader(source))

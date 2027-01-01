@@ -1,0 +1,35 @@
+{
+  "title": "Generate a simple consulting invoice in Python",
+  "difficulty": "Beginner",
+  "time": "10–15 minutes",
+  "dependencies": [],
+  "keywords": [
+    "lists and tuples",
+    "automatic page layout",
+    "tables",
+    "calculating totals",
+    "PDF generation"
+  ],
+  "summary": "A small consulting business often needs to prepare an invoice for a few hours of work. Rather than copying the previous invoice and adding up the prices by hand, we can describe the work in Python and let the program create the document for us.\n\nWe'll make a one-page invoice with a company name, client name, reference, service table and calculated amount due. All names, prices and details are fictional. You can change just the records at the start of the program to make another invoice, while keeping the same design.",
+  "setup_note": "This example assumes only basic Python. You do not need to know how PDF documents work. To keep the arithmetic straightforward, all hourly rates are whole euros, and the example does not calculate tax or attempt to meet local invoice requirements.",
+  "steps": [
+    {
+      "title": "Describe what we are charging for",
+      "explanation": "The first two imports provide the tools we will need. `Path` helps us choose where to save the finished file. From borb, we import building blocks for a document: `Document` holds the pages, `Page` represents one sheet of paper, `Paragraph` adds text, and `SingleColumnLayout` and `FixedColumnWidthTable` arrange that text for us. `HexColor` chooses colors, `LayoutElement` gives us alignment options, and `PDF` saves the result.\n\nThe invoice data is ordinary Python. A string holds the client name and another holds an invoice reference. `services` is a list of three items. Each item is a tuple containing the description, number of hours and hourly rate in euros, in that order. Keeping these records together means we only have to change one list when our work changes."
+    },
+    {
+      "title": "Create a page and add the invoice heading",
+      "explanation": "Think of `Document()` as an empty collection of pages. We make a `Page()` and add it to the document with `append_page`. Then we connect a `SingleColumnLayout` to that page. It places each new element below the last, within the page margins, so there is no need to calculate positions.\n\n`Paragraph` takes the text to show. The optional `font`, `font_size` and `font_color` settings control how it looks. `margin_bottom` adds space after a paragraph. The colors are written as six hexadecimal digits, the same format as web colors (without the `#`). We save them in variables so the rest of the invoice can use the same palette. The strings starting with `f` insert our client name and invoice reference into the surrounding text. This way, the headings update automatically when we change the data."
+    },
+    {
+      "title": "List the services and calculate what the client owes",
+      "explanation": "The invoice needs four columns: a description, hours, rate and amount. `len(services)` gives the number of service records. Adding one makes room for a header row. The column widths `[10, 3, 4, 5]` are proportions rather than fixed measurements: the description gets ten parts, hours three, the rate four and the amount five. Borb divides the available space for us.\n\nWe start by adding the four header cells. Then the outer loop goes through each service tuple and gives its three values separate names. Multiplying hours by rate gives the amount for that line; `total += amount` adds this to the running total. The inner loop adds all four values to the table, one cell at a time, left to right. We turn the hours into text with `str`, and `:.2f` displays prices with two digits after the decimal point.\n\nFinally, `no_borders()` removes the grid lines, `striped()` gives alternating rows a light background, and `set_padding_on_all_cells()` gives each cell some breathing room. Padding creates space inside each cell, between the text and the edge; the margin creates space outside an element, separating it from its neighbors. The named arguments tell us exactly which side receives each value. The table is then added to the same page layout as the headings."
+    },
+    {
+      "title": "Show the total and save the invoice",
+      "explanation": "The final amount is now stored in `total`, ready to display in one large paragraph. `horizontal_alignment=LayoutElement.HorizontalAlignment.RIGHT` places the amount on the right, where invoice totals are easy to find. We add two more paragraphs for a friendly closing and a note making it clear that this is just a fictional example.\n\n`Path(__file__).resolve().parent` finds the directory containing the Python script, so the file is saved next to it even if we start the program in a different directory. `PDF.write` takes the document we have built (`what`) and the destination file (`where_to`). The last line prints a short confirmation in the terminal, using the same total that appears in the document."
+    }
+  ],
+  "result": "Open `output.pdf` in a PDF reader. There should be three service rows: EUR 240.00, EUR 130.00 and EUR 120.00. Adding them gives the EUR 490.00 amount due printed at the end of the invoice. To create another example, change the client name, reference and services in `main.py` (or in the first snippet, then rebuild the article). Run the script again to replace the example PDF.",
+  "next": "Try changing the number of hours for a service, adding a fourth row or updating the company colors. The table and total will adapt automatically for a short list. For a larger business project, read the service records from a CSV file and add the appropriate invoice details for your situation."
+}

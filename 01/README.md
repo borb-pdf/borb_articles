@@ -47,10 +47,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from borb.pdf import (
     Document, Page, PDF, Paragraph, HexColor, Sparkline, Chart,
-    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+    SingleColumnLayout, FixedColumnWidthTable, Table,
 )
 
-UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent
 sales_file = HERE / "sales.csv"
 with sales_file.open(newline="", encoding="utf-8") as source:

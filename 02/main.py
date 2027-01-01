@@ -3,10 +3,9 @@ import hashlib
 from pathlib import Path
 from borb.pdf import (
     Document, Page, PDF, Paragraph, HexColor, Heading, TableOfContents,
-    SingleColumnLayout, FixedColumnWidthTable, Table, UsageStatistics,
+    SingleColumnLayout, FixedColumnWidthTable, Table,
 )
 
-UsageStatistics.opt_out()
 HERE = Path(__file__).resolve().parent
 evidence = [
     ("E01", "purchase-register.csv", "Purchase ledger", "Finance operations"),

@@ -16,6 +16,18 @@ On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. Once a rele
 
 Each article lists only the extra Python libraries required for its example. Install those before running its code. To install the extra libraries for the complete collection, use `python -m pip install -r requirements-examples.txt`. No API keys or online data services are required.
 
+## Start here: beginner articles
+
+These five short projects assume only basic Python. You do not need any extra libraries or prior knowledge of PDFs. Each explains the purpose of the code, how the layout fits together, and how to adapt the example to your own data.
+
+| Article | Difficulty | Estimated time |
+| --- | --- | --- |
+| [26: Generate a simple consulting invoice in Python](26/README.md) | Beginner | 10–15 minutes |
+| [27: Turn a spreadsheet into a printable contact directory](27/README.md) | Beginner | 10–15 minutes |
+| [28: Assemble a meeting handout from existing PDFs](28/README.md) | Beginner | 10–15 minutes |
+| [29: Welcome every new volunteer with a personalized letter](29/README.md) | Beginner | 10–15 minutes |
+| [30: Find the right support note in a folder of PDFs](30/README.md) | Beginner | 15–20 minutes |
+
 ## Articles
 
 <!-- INDEX_START -->
