@@ -192,7 +192,7 @@ with csv_file.open("w", newline="", encoding="utf-8") as file:
 
 Lead with the decision that requires attention. Add a dedicated contents page to the pack; the section headings will populate it automatically as the other pages are created.
 
-The cover uses a simple hierarchy: brand and meeting title, the decision in a colored panel, and a short reading list. `UnorderedList` accepts normal layout elements and supplies the bullets and indentation itself. Each item is a styled paragraph so the list can wrap naturally. The special `TableOfContents` is then appended as a new page in the document. As the following pages add Heading objects, borb can populate that index with the section names and page destinations.
+The cover uses a simple hierarchy: brand and meeting title, the decision in a colored panel, and a short reading list. `UnorderedList` accepts normal layout elements and supplies the bullets and indentation itself. Each item is a styled paragraph so the list can wrap naturally; borb aligns the smaller bullet with the first line of text, even when the paragraph has extra top padding or wraps onto more lines. The special `TableOfContents` is then appended as a new page in the document. As the following pages add Heading objects, borb can populate that index with the section names and page destinations.
 
 [`snippet_15_04.py`](snippet_15_04.py)
 

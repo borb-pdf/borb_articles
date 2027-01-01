@@ -4,14 +4,14 @@ Learn to solve real problems with Python and borb. Each article starts with a go
 
 ## Get started
 
-Use Python 3.10 or later. The complete collection was tested against [borb master at `29bd3cb`](https://github.com/borb-pdf/borb/tree/29bd3cb1ea2f9fa1de14c5fbfc29a4e86dcffbb2). Until the next release includes attachments, sparklines, Mermaid diagrams and the other recent changes, install that tested revision directly from GitHub:
+Use Python 3.10 or later. The complete collection was tested against [borb master at `db9d14e`](https://github.com/borb-pdf/borb/tree/db9d14e3e3a8ec47b79435a76affbd9d88d0541e). Until the next release includes attachments, sparklines, Mermaid diagrams and the other recent changes, install that tested revision directly from GitHub:
 
 ```bash
 git clone https://github.com/borb-pdf/borb_articles.git
 cd borb_articles
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install "borb @ git+https://github.com/borb-pdf/borb.git@29bd3cb1ea2f9fa1de14c5fbfc29a4e86dcffbb2"
+python -m pip install "borb @ git+https://github.com/borb-pdf/borb.git@db9d14e3e3a8ec47b79435a76affbd9d88d0541e"
 ```
 
 On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. (The examples that run Ghostscript expect its executable to be available as `gs`.) If you are starting with articles 26–30, the released borb 3.1.0 package is also sufficient: use `python -m pip install "borb==3.1.0"` instead. Once the new features are included in a release, you can install the released package with `python -m pip install --upgrade borb`. See [borb's license information](https://github.com/borb-pdf/borb#-license) for details on the library's AGPL and commercial licensing.
