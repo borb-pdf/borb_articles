@@ -21,6 +21,8 @@ Let's generate the complete program from one list of sessions. Our fictional eve
 
 Install borb using the [repository setup instructions](../README.md#get-started).
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 All names, dates, locations and links describe an invented conference. The resource URLs use example.org as placeholders; they do not represent real conference pages. This example uses a compact overview for two days and three sessions per day. For larger events, split the overview into several tables or pages.
 
 ## Build the example step by step
@@ -30,6 +32,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Describe the conference
 
 Represent each talk once, keeping the date, time, title, speaker, room and short description together. Both the schedule and the detailed program will use this list, so they cannot accidentally disagree.
+
+A `dict` holds the time, speaker, room, track and other details for one session. We use a single list for the overview and the detailed timetable rather than entering the same schedule twice. `dict.fromkeys` collects unique day names in their first-seen order; converting its keys to a list gives the order for the following loops. Keep sessions in the intended order within each day.
 
 [`snippet_09_01.py`](snippet_09_01.py)
 
@@ -70,6 +74,8 @@ days = list(dict.fromkeys(session["day"] for session in sessions))
 
 Choose a consistent palette. A padded table cell lets borb arrange its contents and background automatically, so we can use the same style for the schedule and the session cards without working out their positions.
 
+The text color objects use six-digit RGB values, as on websites. In `cell`, `span` determines how many neighboring columns one cell occupies; the other arguments set its background and internal spacing. Because the helper returns a TableCell rather than immediately painting it, each caller can put it into whichever table it is building. The document is created once for all four pages.
+
 [`snippet_09_02.py`](snippet_09_02.py)
 
 ```python
@@ -95,6 +101,8 @@ document = Document()
 ### Step 3: Build the at-a-glance schedule
 
 Give attendees a quick way to find the next talk. Start with a title banner, then build one three-column table for each day, spanning all three columns for the date. A single-column page layout arranges the tables in order. Each row has a time, title and room so there is no need to read a long description just to get to the right place.
+
+The banner has one column and three rows so the three text elements are stacked. The overview then filters the session list for each day, allocating a heading row and one row per session. The day heading spans all three columns; the following cells hold the time, title and speaker/room pair. Relative widths give the longest text the most room. Appending the complete table to the page layout places the next day's agenda directly below it.
 
 [`snippet_09_03.py`](snippet_09_03.py)
 
@@ -152,6 +160,8 @@ layout.append_layout_element(Paragraph(
 
 Put an index after the overview. Each day's heading feeds the index and the reader's navigation panel automatically. Add a smaller heading for each session in a padded card, followed by its description, speaker and track. The resource link is a visible example of where attendees could find more material.
 
+The contents page comes after the overview and before the day-specific pages. `Heading(..., outline_level=0)` creates a top-level navigation entry; session headings at level 1 become its children. Each session is a five-row card, with its last row containing a `ChunkWithURL`: the first argument is the displayed label and the second is the destination. The linked text behaves like an ordinary layout element and opens the supplied example address in a supporting viewer. Replace the illustrative address with actual session resources for a real event.
+
 [`snippet_09_04.py`](snippet_09_04.py)
 
 ```python
@@ -202,6 +212,8 @@ for day in days:
 ### Step 5: Save and check the program
 
 Save the entire program to one file. Check the expected number of pages, and count the six sessions before writing. If the event grows, the same pieces can be used to add more days.
+
+The assertions deliberately describe the included two-day, six-session example; the full document has one overview, one index and two detailed pages. Appended Heading elements have already supplied the entries for the contents page. Saving once writes the whole program including its clickable index. If you increase the event length, adjust the assertions and pagination instead of assuming every day's schedule fits on one page.
 
 [`snippet_09_05.py`](snippet_09_05.py)
 

@@ -15,23 +15,23 @@
   "steps": [
     {
       "title": "Prepare the quarterly data",
-      "explanation": "Give each market its previous and current quarter sales. Calculate the overall totals, the percentage increase and the order in which the markets should appear."
+      "explanation": "Give each market its previous and current quarter sales. Calculate the overall totals, the percentage increase and the order in which the markets should appear.\n\nEach state maps to a pair of quarterly amounts in thousands of dollars. The generator expressions unpack those pairs to calculate each quarter's overall total. The overall growth calculation divides the new total by the previous total instead of averaging the individual state growth percentages. `sorted(..., reverse=True)` ranks the states by the second value in each pair, the current quarter."
     },
     {
       "title": "Choose the visual style",
-      "explanation": "Choose a navy and teal colour palette. We can reuse these colours throughout the report without calculating positions on the page."
+      "explanation": "Choose a navy and teal colour palette. We can reuse these colours throughout the report without calculating positions on the page.\n\nThe colors are `HexColor` objects, created once from their six-digit web-style RGB values. Reusing these objects makes the title, map legend and ranking chart feel like one report. The lighter colors serve as backgrounds while the darker palette provides readable labels. Changing a color variable updates every element that uses it."
     },
     {
       "title": "Colour a map using sales",
-      "explanation": "Give each amount a colour from a fixed four-band scale. Start with the map of the contiguous United States supplied by borb and colour only the states for which we have data. States without data remain grey."
+      "explanation": "Give each amount a colour from a fixed four-band scale. Start with the map of the contiguous United States supplied by borb and colour only the states for which we have data. States without data remain grey.\n\nEach tuple in `bands` has the minimum value for that band, its color and the readable range label. For a state, the generator considers bands whose minimum is no greater than the current sales, then `max` selects the highest qualifying threshold. Borb's built-in map already knows the shape of the states: the code changes their colors using the state name and scales the whole map to fit the chosen area. Gray means missing data, not zero revenue."
     },
     {
       "title": "Build the report header and map",
-      "explanation": "A SingleColumnLayout places elements in reading order. A table groups the three headline figures, while a second table provides the map legend. The colours and labels match the bands we used to colour the map."
+      "explanation": "A SingleColumnLayout places elements in reading order. A table groups the three headline figures, while a second table provides the map legend. The colours and labels match the bands we used to colour the map.\n\nCreate the page and attach one layout. The summary table stacks labels over their values in three columns, calculated from the first step. The map is itself a layout element and can be appended like an image. The eight-cell legend alternates a small `Space` element with a colored background and its text label, once per band. Since both the map and legend use the same band definitions, changing the thresholds or colors maintains their agreement."
     },
     {
       "title": "Rank the markets and save",
-      "explanation": "A map shows geography but not precise comparisons. Use a table with a ProgressBar for each sales figure, add its exact amount and calculate the individual percentage change. Save the finished report."
+      "explanation": "A map shows geography but not precise comparisons. Use a table with a ProgressBar for each sales figure, add its exact amount and calculate the individual percentage change. Save the finished report.\n\nThe maximum is the current sales figure of the highest-ranked state, giving every progress bar a common comparison scale. The table has four columns: state name, bar, amount and change. For each ranked state, use its two recorded figures to calculate and format the percentage change with a plus or minus sign. The bars explain relative sizes; the number columns supply the exact amounts. Save the finished page and test that the template still fits on one sheet."
     }
   ],
   "result": "Open `output.pdf`: you should see the eight states, their sales amounts, and quarter-on-quarter growth. The script prints the total sales and overall increase, too. Change the dataset and rerun to regenerate the same report.",

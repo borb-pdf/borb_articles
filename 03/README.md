@@ -29,6 +29,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 Keep the client request and service catalog separate. Each requested service is identified by its code and quantity. These example files are fictional and use US dollars only for illustration.
 
+The two JSON files have different jobs. The brief says what this client wants, while the catalog says which services exist and how much they cost. `json.loads` turns their file contents into ordinary Python dictionaries and lists. The matching service code is the link between them; changing a price in the catalog will affect any quotation that uses it when the script runs again.
+
 [`snippet_03_01.py`](snippet_03_01.py)
 
 ```python
@@ -48,6 +50,8 @@ catalog = json.loads((HERE / "catalog.json").read_text(encoding="utf-8"))
 ### Step 2: Calculate the quotation
 
 Use Decimal for the money values rather than using floating-point arithmetic. Each line multiplies a service price by its requested quantity. Then calculate the agreed discount and the final total using the same values that will appear in the report. No tax is included in this fictional demonstration; real quotes must apply the applicable tax rules.
+
+`Decimal` keeps decimal money values exact. We look up the catalog entry for each requested code, convert quantity and unit price, reject invalid values, and store the description, quantity, unit price and line total together. `line[3]` is the fourth item in that tuple, so summing it produces the subtotal. Dividing the discount percentage by 100 gives the multiplier; `quantize(CENT, rounding=ROUND_HALF_UP)` explicitly rounds the discount to cents before subtracting it. Formatting happens in `money`, after the calculation, so all later tables use the same amounts.
 
 [`snippet_03_02.py`](snippet_03_02.py)
 
@@ -75,6 +79,8 @@ total = subtotal - discount
 ### Step 3: Design a branded quotation page
 
 Prepare a page layout and append the title, reference and date. A two-column table keeps the client and project details together. Borb places each item automatically; the margins and padding give the quotation a consistent look.
+
+A `SingleColumnLayout` is attached to the new page. The three top paragraphs establish the order, size and color of the headings; the formatted string inserts the actual reference and date from the brief. The client-details table uses two columns and three rows. Adding elements in order fills a row from left to right, then starts the next row. By putting client and project side by side we avoid calculating their positions or widths separately.
 
 [`snippet_03_03.py`](snippet_03_03.py)
 
@@ -123,6 +129,8 @@ layout.append_layout_element(details)
 
 Introduce the project in plain language before giving the detailed prices. Use a table with one column for each of the description, quantity, unit price and line total. The column proportions and alternating row backgrounds help the reader follow each item across the page.
 
+The table reserves `len(lines) + 1` rows, including one header row. The relative widths give the service description six parts while quantity gets one and the prices get two each. `enumerate` provides the column number; the first column stays left aligned and the numeric columns align right. The two nested loops create one cell per value, and each cell can have a background different from its text. `no_borders` removes the grid and padding leaves space inside each cell.
+
 [`snippet_03_04.py`](snippet_03_04.py)
 
 ```python
@@ -162,6 +170,8 @@ layout.append_layout_element(table)
 ### Step 5: Present the total and close the proposal
 
 Use a two-column table for the subtotal, discount and final quotation amount. The dark background draws attention to the total. Add the next step from the original client brief and save the quotation. Changing the input and rerunning generates an updated proposal.
+
+For the first two rows, unpack each label-amount pair and display the value on the right. The last row uses two dark cells and a larger total, with `VerticalAlignment.MIDDLE` keeping the label balanced beside the amount. The discount text uses the same rate that was applied earlier; the tax note and next step are added underneath. `PDF.write` is the only save call needed once all of these elements are in the document.
 
 [`snippet_03_05.py`](snippet_03_05.py)
 

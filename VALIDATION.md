@@ -40,14 +40,14 @@ Every numbered snippet is included verbatim in its README and the combined `main
 - Verified quotation totals, inventory quantities, supplier prices and generated CSV records.
 - Verified exact attachment bytes and clickable page destinations in the applicable PDFs.
 - Verified the submitted values of sample interactive forms, nonoverlapping widget rectangles, and QR/barcode module patterns. Physical scanners and interactive desktop reader behavior were not tested.
-- Article 25 compared every page in each of three paired runs at 144 DPI and confirmed matching pixels and extracted text. The saved local experiment measured 1.446s versus 0.716s (50.4% less median time); a new run may produce different timings.
+- Article 25 compares every page from each of three paired runs at 144 DPI and checks matching pixels and extracted text. See the latest measurements below; a new run may produce different timings.
 - Article 17 contains the original borb 3D mascot model and a fallback poster. The embedded U3D bytes match the source, but desktop Acrobat interactive playback was not tested.
 - Article 20 deliberately generates two regression cases and reports their failures. These are expected demonstration results, not failed tutorial runs.
 - All demonstration inputs are fictional or locally reproducible; no paid add-ons or paid online services are used.
 
 ## Beginner articles (26–30)
 
-The five beginner examples were executed independently against borb master `29bd3cb1ea2f9fa1de14c5fbfc29a4e86dcffbb2` and the `v3.1.0` release tag. Every example ran successfully with no additional Python libraries required. The output PDFs were opened in pypdf strict mode and rendered; all primary pages were visually inspected. Fresh master runs matched the primary output PDFs in both pixels and text, and the 3.1.0 runs produced the same page counts and text. The saved previews were independently regenerated with `format_picture.py --full-page` and matched.
+The five beginner examples were executed independently against borb master `29bd3cb1ea2f9fa1de14c5fbfc29a4e86dcffbb2` and the `v3.1.0` release tag. Every example ran successfully with no additional Python libraries required. The output PDFs were independently opened and rendered; all primary pages were visually inspected. Fresh master runs matched the primary output PDFs in both pixels and text, and the 3.1.0 runs produced the same page counts and text. The saved previews were independently regenerated with `format_picture.py --full-page` and matched.
 
 | Article | Pages | Master rerun | 3.1.0 rerun | Preview match |
 | --- | ---: | --- | --- | --- |
@@ -58,3 +58,15 @@ The five beginner examples were executed independently against borb master `29bd
 | [30](30/README.md) | 1 | Pass | Pass | Pass |
 
 The beginner examples preserve borb’s default usage-statistics settings and use high-level page layouts rather than manual positioning. All business and personal records are fictional.
+
+## Collection review and explanatory revision
+
+The 28 articles use the same structure and numbered source snippets. Every step now explains the important expressions and borb calls in code order, with examples of how input data becomes the finished document. Articles 13, 15 and 18 are classified as Advanced because of their longer multi-stage workflows. The beginner articles remain free of additional Python dependencies.
+
+- All PDF reading, creation, form handling, and text extraction in the examples uses borb. Article 12 generates its sample filled forms and reads back their four named values with borb. Four responses are recovered, three available and one requiring follow-up. Some static renderers do not display the initial values of interactive fields.
+- Article 20 uses Ghostscript 10.05.1 to render the single-page reference and candidate documents at 72 DPI. The unchanged statement passes both checks. The delivery note retains its text but changes 4.32% of pixels; the certificate changes text and 1.96% of pixels. The percentages depend on the rendering environment.
+- Article 25 uses borb for text extraction and Ghostscript 10.05.1 at 144 DPI for image comparison. All 30 pairs of pages matched exactly. The saved experiment measured 1.326s versus 0.603s (54.6% lower median generation time); these are local measurements, not guaranteed improvements.
+- Article 01's preview has been refreshed from its current saved PDF. The PDFs and previews for updated examples were regenerated as needed using the same preview script.
+- The complete collection had previously passed a clean rerun against `29bd3cb1ea2f9fa1de14c5fbfc29a4e86dcffbb2`; 15 of 28 examples also ran against the published 3.1.0 release. The other 13 need recent features, so the repository setup now explains how to install the tested GitHub revision. The five beginner exercises all work with the released package.
+- The article checker now checks the explanations against the source metadata, rejects undeclared imports and accepts only reviewed non-PDF helper libraries. The workflow installs the tested borb revision, Ghostscript and the example requirements, then runs the full collection and regenerates previews in temporary directories.
+- After the revision, a fresh Python 3.12 environment was built with only the tested borb revision and the declared requirements. `python check_articles.py --run` completed all 28 articles, including rendering each preview in a temporary directory. Article 25's independent rerun again matched every page and measured a 55.6% lower median generation time. The new form values and both updated CSV attachments were independently read back with borb. No broken relative Markdown links were found.

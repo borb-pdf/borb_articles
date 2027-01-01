@@ -24,6 +24,6 @@ layout.append_layout_element(Paragraph(
 ))
 
 layout.append_layout_element(Paragraph(
-    "TEST SCOPE  /  Exact comparisons using one pinned rendering environment.",
+    "TEST SCOPE  /  Exact comparisons using the same rendering settings.",
     font_color=muted, font_size=10, margin_top=12,
 ))

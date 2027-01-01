@@ -25,6 +25,8 @@ Install the extra libraries used in this example:
 python -m pip install "Pillow"
 ```
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 The two stock photos are included in the photos directory and reused offline. Photo credits: [Bohdan Stocek on Unsplash](https://unsplash.com/photos/a-large-brick-house-with-a-green-lawn-in-front-of-it-J_pSdNTqncI) (linden.jpg) and [Roger Starnes Sr on Unsplash](https://unsplash.com/photos/a-large-suburban-house-with-a-green-lawn-E4oSaNDs0VE) (alder.jpg). Both are available under the [Unsplash License](https://unsplash.com/license); resized and cropped for this tutorial. The example links use example.org and are not real listings or booking pages.
 
 ## Build the example step by step
@@ -34,6 +36,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Describe each property with data
 
 Use a list of dictionaries to record the important details of each property. Separating the details from the page design makes it easy to add another home or update a price without changing the layout.
+
+Each dictionary supplies the fact list, descriptive details, nearby amenities, photo path, credit and link for one property. The page-building functions receive this dictionary, so they do not have to know which particular home they are describing. The names, pricing and features are fictional; the photos are real examples and must not be interpreted as proof of the listed details.
 
 [`snippet_14_01.py`](snippet_14_01.py)
 
@@ -98,6 +102,8 @@ MUTED = "62736B"
 
 Each property record identifies a local image file and its photographer. Use borb’s Image element to display the photograph at the same size on each page. The two example photos are bundled under the Unsplash License so that this program can run offline.
 
+`property_photo` combines the article folder with the filename in the current record and returns a borb Image. The included images were prepared to match the rectangular display area. The separate `paragraph` helper returns a Paragraph using the common font palette while forwarding optional settings through `**style`. Neither function draws at a hard-coded position; both return elements that our page layout or tables can arrange.
+
 [`snippet_14_02.py`](snippet_14_02.py)
 
 ```python
@@ -118,6 +124,8 @@ def paragraph(value, size=12, color=INK, bold=False, **style):
 ### Step 3: Build a reusable page design
 
 Use SingleColumnLayout to add the brand, property name and photograph in order. A borderless two-column table lines up the location and price, and a three-column table displays the key facts. Padding and margins control spacing without calculating page coordinates.
+
+The function creates a fresh Page inside the supplied document and returns its layout after adding the most important facts. It appends the photograph as a single element under the title. In the two-column location-and-price table, right text alignment draws the price toward the right edge; the facts table has one row of labels and one row of values. This makes the bedroom, bathroom and size values line up automatically. If you change a font or fact, the layout recalculates the row size.
 
 [`snippet_14_03.py`](snippet_14_03.py)
 
@@ -178,6 +186,8 @@ def property_page(document, listing):
 ### Step 4: Add the description and call to action
 
 Place the description and nearby facilities in two columns using a table. Add a colored panel with a clickable listing link using ChunkWithURL, so readers can visit a genuine listing page in a real deployment.
+
+The features are a one-column list, while the nearby places need two columns for name and distance. Their tables sit side by side in an outer table, so the two sections can contain different numbers of rows. Spanning cells make the section headings and call-to-action panel stay together. The `ChunkWithURL` displays readable text and opens the URL associated with that property; the links here are illustrative, so use verified listing URLs if you adapt it.
 
 [`snippet_14_04.py`](snippet_14_04.py)
 
@@ -262,6 +272,8 @@ def add_details(layout, listing):
 ### Step 5: Build the complete brochure
 
 Create one page for each listing. Because the layout is reused, an updated list of homes can be turned into a consistent brochure by running exactly the same program.
+
+`property_page` creates and returns a layout with the shared heading and facts, and `add_details` continues on that exact layout. The outer loop repeats those two steps for every listing, saving once after all pages are ready. The page-count assertion tests the assumption that each record fits on one page. If you supply much longer descriptions or new photos, regenerate the PDF and inspect the pages before sharing.
 
 [`snippet_14_05.py`](snippet_14_05.py)
 

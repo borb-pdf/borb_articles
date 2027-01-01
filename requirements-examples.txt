@@ -1,10 +1,7 @@
 # Additional free libraries used by the examples, plus Pillow for previews.
 matplotlib
 mermaidx>=0.11.4,<0.12
-numpy
 Pillow
 Pygments
-PyMuPDF==1.26.6
-pypdf
 python-barcode
 segno

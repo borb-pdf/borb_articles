@@ -33,6 +33,8 @@ We first import the pieces of Python and borb that we will use. `Path` is part o
 
 `Path(__file__).resolve().parent` points to the folder containing this script. We set the keyword in one variable so changing the search later only requires editing one line. The `glob("*.pdf")` call finds all files ending in .pdf in the support_notes folder. The asterisk means any filename. We sort the file paths so results appear in a predictable order, and stop with a clear message if our input folder contains no PDFs.
 
+Keeping the keyword separate from the folder path lets you try another search without editing any of the PDF-reading code. The files are the actual sample support notes, not an extracted text index.
+
 [`snippet_30_01.py`](snippet_30_01.py)
 
 ```python
@@ -56,6 +58,8 @@ We start with an empty list called `results`. For each PDF file, `PDF.read(path)
 `Pipeline([Source(), GetText()])` asks borb to read the pages and collect their text. Calling `process(document)` gives us a dictionary: each key is a page index and its value is all the text borb collected from that page. We create a fresh pipeline for each file so text from one document does not carry over to another.
 
 The inner loop examines each page. Converting both the search word and page text with `casefold()` lets us match REFUND, Refund and refund equally. The condition checks whether the keyword appears anywhere in that page's text, even inside another word. Each matching page is recorded once, regardless of how many times the keyword appears. Borb counts pages starting from zero, so we add one to show the page number a person would use in a PDF reader. Finally, we store the filename, total number of pages, and sorted list of matching page numbers together in our results list.
+
+Think of the Pipeline as two connected tasks: Source reads the information from the document, and GetText collects the words. It gives the script collected text, not an image of the pages. Image-only scans need text recognition before this particular search works.
 
 [`snippet_30_02.py`](snippet_30_02.py)
 
@@ -82,6 +86,8 @@ Our source files stay unchanged. `Document()` creates a separate document, `Page
 `SingleColumnLayout` places content down the page, one element after another. Margins leave space around the edge of the page, so we do not need to tell borb the exact coordinates of every item. `HexColor` specifies the colours we will use. A `Paragraph` is a text element with options for the size, colour, typeface and spacing of its text. We add three of them to create our heading and show the search term.
 
 The `sum` expression counts one for each file whose list of matching pages is not empty. We show that count in a coloured introductory panel. Padding adds room inside the panel, between its edge and text; margins leave room outside it, separating it from the surrounding elements.
+
+The count of files containing a match is distinct from the count of matching pages. A file with two matching pages still counts as just one matching file in this headline figure.
 
 [`snippet_30_03.py`](snippet_30_03.py)
 
@@ -113,6 +119,8 @@ A table helps someone compare the files without opening each PDF. The `FixedColu
 
 The first loop adds the three heading cells in order. Each `Table.TableCell` wraps its text in a cell with a dark background so the headings stand out. The second loop unpacks each result into a filename, page count and list of matching pages. If the list is not empty, `join` turns its numbers into readable text separated by commas, such as 1, 2. Otherwise we show No match. The small inner loop adds all three values as text to the table, filling the next row. We add padding inside each cell and then place the whole table in the layout.
 
+The filename is the first value in each row, and the page numbers are already sorted by the search step. This makes it easy to open a matching note directly in a viewer and jump to a listed page.
+
 [`snippet_30_04.py`](snippet_30_04.py)
 
 ```python
@@ -132,6 +140,8 @@ layout.append_layout_element(table)
 ### Step 5: Save the summary and open the results
 
 We add a short note explaining how to use the report and reminding readers of its limits. `PDF.write` saves our new report as output.pdf alongside the script; the PDF files in support_notes are still exactly as they were. The final print statement confirms where to find the result.
+
+With the supplied keyword refund, the orders and payments notes match, while the remaining notes are listed as No match. Try changing the keyword and rerunning; the result table and headline count regenerate from the actual saved PDFs.
 
 [`snippet_30_05.py`](snippet_30_05.py)
 

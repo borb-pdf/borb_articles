@@ -29,6 +29,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 Give each market its previous and current quarter sales. Calculate the overall totals, the percentage increase and the order in which the markets should appear.
 
+Each state maps to a pair of quarterly amounts in thousands of dollars. The generator expressions unpack those pairs to calculate each quarter's overall total. The overall growth calculation divides the new total by the previous total instead of averaging the individual state growth percentages. `sorted(..., reverse=True)` ranks the states by the second value in each pair, the current quarter.
+
 [`snippet_21_01.py`](snippet_21_01.py)
 
 ```python
@@ -60,6 +62,8 @@ ranked = sorted(sales, key=lambda state: sales[state][1], reverse=True)
 
 Choose a navy and teal colour palette. We can reuse these colours throughout the report without calculating positions on the page.
 
+The colors are `HexColor` objects, created once from their six-digit web-style RGB values. Reusing these objects makes the title, map legend and ranking chart feel like one report. The lighter colors serve as backgrounds while the darker palette provides readable labels. Changing a color variable updates every element that uses it.
+
 [`snippet_21_02.py`](snippet_21_02.py)
 
 ```python
@@ -73,6 +77,8 @@ WHITE = HexColor("FFFFFF")
 ### Step 3: Colour a map using sales
 
 Give each amount a colour from a fixed four-band scale. Start with the map of the contiguous United States supplied by borb and colour only the states for which we have data. States without data remain grey.
+
+Each tuple in `bands` has the minimum value for that band, its color and the readable range label. For a state, the generator considers bands whose minimum is no greater than the current sales, then `max` selects the highest qualifying threshold. Borb's built-in map already knows the shape of the states: the code changes their colors using the state name and scales the whole map to fit the chosen area. Gray means missing data, not zero revenue.
 
 [`snippet_21_03.py`](snippet_21_03.py)
 
@@ -94,6 +100,8 @@ region_map = region_map.scale_to_fit((460, 227))
 ### Step 4: Build the report header and map
 
 A SingleColumnLayout places elements in reading order. A table groups the three headline figures, while a second table provides the map legend. The colours and labels match the bands we used to colour the map.
+
+Create the page and attach one layout. The summary table stacks labels over their values in three columns, calculated from the first step. The map is itself a layout element and can be appended like an image. The eight-cell legend alternates a small `Space` element with a colored background and its text label, once per band. Since both the map and legend use the same band definitions, changing the thresholds or colors maintains their agreement.
 
 [`snippet_21_04.py`](snippet_21_04.py)
 
@@ -143,6 +151,8 @@ layout.append_layout_element(Paragraph("Grey = no data   |   Amounts in USD thou
 ### Step 5: Rank the markets and save
 
 A map shows geography but not precise comparisons. Use a table with a ProgressBar for each sales figure, add its exact amount and calculate the individual percentage change. Save the finished report.
+
+The maximum is the current sales figure of the highest-ranked state, giving every progress bar a common comparison scale. The table has four columns: state name, bar, amount and change. For each ranked state, use its two recorded figures to calculate and format the percentage change with a plus or minus sign. The bars explain relative sizes; the number columns supply the exact amounts. Save the finished page and test that the template still fits on one sheet.
 
 [`snippet_21_05.py`](snippet_21_05.py)
 

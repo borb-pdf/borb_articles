@@ -27,6 +27,8 @@ Install the extra libraries used in this example:
 python -m pip install "matplotlib" "Pillow"
 ```
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 ## Build the example step by step
 
 The numbered snippets are consecutive parts of one program. You can paste them into one Python file in order, or run the included `main.py`, which contains all of them.
@@ -34,6 +36,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Prepare the sales records
 
 Start with one row per month and sales region. Reading a CSV rather than copying figures into the report lets us use the same program for a new month. The values in this file are invented for the example.
+
+`Path(__file__).resolve().parent` points to the folder containing the script, so the CSV is found even when Python is launched elsewhere. `csv.DictReader` uses the column names as dictionary keys: for instance, `row["region"]` is one sales region. The set expressions collect each month and region only once, and sorting the months in their YYYY-MM format puts them in chronological order. CSV values start out as strings; converting revenue, orders and cost to integers is what makes addition and division possible in the next step. Matplotlib's Agg setting lets the script draw a chart without opening a desktop window.
 
 [`snippet_01_01.py`](snippet_01_01.py)
 
@@ -65,6 +69,8 @@ for row in sales:
 
 Group the rows by month, then calculate revenue, order volume and gross margin (the percentage of revenue left after the listed costs). Compare the latest month with the previous one, and gather the latest regional sales for the breakdown. This keeps all displayed values tied to the same source.
 
+`defaultdict` creates a fresh set of zero totals the first time a month appears. The two loops add all three numeric fields to that month's totals. The resulting `revenue`, `orders` and `margin` lists follow the same month order, which is essential when drawing their trends. The last item (`[-1]`) is the latest month; `[-2]` is the one before it. For each region we sum only rows matching that latest month, then check that the regional numbers add up to the overall figure. The example assumes at least two months and nonzero monthly revenue.
+
 [`snippet_01_02.py`](snippet_01_02.py)
 
 ```python
@@ -89,6 +95,8 @@ assert sum(region_totals.values()) == revenue[-1]
 ### Step 3: Set up the report with a page layout
 
 Give the report a consistent color scheme and establish generous page margins with SingleColumnLayout. Appending each paragraph places it beneath the previous one; borb handles the positioning.
+
+`Document` is the entire report and `Page` is one sheet within it. Create them separately and add the page before placing its content. A `SingleColumnLayout` works like stacking blocks in a column: after a title is added, the next paragraph starts underneath it. Margins on the layout leave room at the page edges; a paragraph's bottom margin separates it from the following element. Changes to font size or wording therefore do not require changes to the positions of the other elements.
 
 [`snippet_01_03.py`](snippet_01_03.py)
 
@@ -120,6 +128,8 @@ layout.append_layout_element(Paragraph(
 ### Step 4: Show the key figures and tiny trend charts
 
 Put three cards in a single-row table. Each card is itself a small table with four rows for the label, value, Sparkline trend and explanation. Padding adds breathing room, and the outer table keeps the three cards side by side.
+
+`cards` contains three tuples, each with a heading, formatted value, list of historical values and explanatory note. For example, `:,` inserts thousands separators and `:+.1f` shows a signed change rounded to one decimal place. The outer `dashboard` has three columns and one row. Each time through the loop we create a complete four-row inner table and add it as one outer cell. The `Sparkline` takes the numeric series directly and draws its small trend line; one size works for all three cards. We remove grid lines and use padding on both levels of the table to separate the text from the colored background and the cards from one another.
 
 [`snippet_01_04.py`](snippet_01_04.py)
 
@@ -156,6 +166,12 @@ layout.append_layout_element(dashboard)
 ### Step 5: Build the sales chart and explain the breakdown
 
 Put the six revenue figures in a larger bar chart, with a dashed line for the target. Then append a table of regional sales and percentage shares. Its column widths, padding and alternating cell colors keep the figures easy to follow. A short sentence states the result.
+
+`plt.subplots` makes a chart and its plotting area. We use the last two characters of each month for short labels and divide sales by 1,000 to make the axis easier to read. The separate target line uses the same units.
+
+`Chart(plt, size=...)` turns the current figure into a borb layout element; close the figure afterward because it is no longer needed.
+
+For the regional table, the width proportions 5:3:2 reserve the most space for names. `sorted(..., key=lambda p: -p[1])` places the largest amount first, and `index % 2` alternates background colors. The final sentence uses the absolute difference and chooses above or below from the calculated values.
 
 [`snippet_01_05.py`](snippet_01_05.py)
 
@@ -212,6 +228,8 @@ layout.append_layout_element(Paragraph(
 ### Step 6: Attach the original CSV and save the report
 
 A dashboard is more useful if its readers can inspect the data. Include the same CSV bytes in the document and save it. Reopen the output to verify that the attachment matches the original exactly. The report can now travel by itself without losing its supporting data.
+
+`sales_file.read_bytes()` gives us the original file exactly as stored, not just its extracted rows. `append_file` takes a filename and its bytes, while `PDF.write` saves the completed document. Reading it back with `PDF.read` lets us test the actual saved output; `get_files()` is a dictionary from attachment names to file contents. The assertions check both layout (one page for the sample) and that a recipient can recover the same CSV.
 
 [`snippet_01_06.py`](snippet_01_06.py)
 

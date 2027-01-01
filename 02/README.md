@@ -21,6 +21,8 @@ We'll create a three-page review pack with a clickable front-page index, finding
 
 Install borb using the [repository setup instructions](../README.md#get-started).
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 ## Build the example step by step
 
 The numbered snippets are consecutive parts of one program. You can paste them into one Python file in order, or run the included `main.py`, which contains all of them.
@@ -28,6 +30,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Collect the review records
 
 For this demonstration, three fictional records represent a purchase register, an approval note and a bank reconciliation. In a real project, collect the approved source records before running the script. Keep the original file bytes rather than reformatting the evidence.
+
+Each item in `evidence` has four parts: an identifier, filename, description and responsible team. The first dictionary comprehension opens each file and maps its name to its bytes. The second uses SHA-256 to produce a short, repeatable identifier for those exact bytes; even a tiny edit should change that fingerprint. We independently read the two CSV tables and add amounts in whole cents. Comparing the sets of purchase IDs and the totals is a starting point, not the entire review. We compare amounts record by record in step 3.
 
 [`snippet_02_01.py`](snippet_02_01.py)
 
@@ -61,6 +65,8 @@ assert ledger_total == bank_total
 ### Step 2: Create the pack and its visual design
 
 Use three pages: a special contents page, a record of the checks and an evidence register. A common header and SingleColumnLayout keep the two sections consistent. Heading makes each section appear in the contents list automatically.
+
+Unlike an ordinary `Page`, a `TableOfContents` is designed to collect headings from the document. Put all three pages into the document in their final order first. The `review_section` function creates a layout for the page it receives, adds the same brand line, and creates a `Heading` at outline level 0. A heading looks like text but also supplies a navigation entry. Returning the layout lets the next step keep adding content on that same page.
 
 [`snippet_02_02.py`](snippet_02_02.py)
 
@@ -98,6 +104,8 @@ def review_section(page, title):
 ### Step 3: Report the checks
 
 Put the ledger total and bank total side by side using a small table. A second table lists each purchase alongside its amount and match status. The result is a simple demonstration of a review checklist, not a financial or legal audit certification.
+
+The first table fills its top row with labels and the second with the corresponding amounts. Dividing by 100 changes cents into dollars for display, and `:,.2f` keeps two decimal places. `bank_by_id` is a lookup dictionary, so the purchase loop can find the matching bank amount without searching every row again. Each result is four cells, one per value in the tuple. A mismatch becomes Investigate rather than being hidden by a matching overall total. The sample assumes unique purchase IDs in both lists.
 
 [`snippet_02_03.py`](snippet_02_03.py)
 
@@ -149,6 +157,10 @@ layout.append_layout_element(Paragraph(
 ### Step 4: List every attachment and complete the contents page
 
 Identify every supporting file by its name, owner and fingerprint. Use one small table per record to keep its information together. Once the headings are in place, refresh the clickable contents list and add the scope summary below it using a page layout. For this two-entry demonstration, leave extra top margin for the list.
+
+For each item we create one card with four text rows and a colored left border. `len(files[filename])` gives the original file size; the hash is printed in a fixed-width font so it is easier to compare.
+
+When all the headings have been added, `cover.refresh(document)` updates the contents and page links. The second layout starts further down the cover using its top margin (not manual coordinates); if you add more sections, allow more room for the contents or leave it on a separate page.
 
 [`snippet_02_04.py`](snippet_02_04.py)
 
@@ -226,6 +238,8 @@ layout.append_layout_element(Paragraph(
 ### Step 5: Save the package and verify its evidence
 
 Attach each original file, write the pack, then open it again with borb. Recompute the file fingerprints from the extracted attachments. This checks that the records inside the pack match the records we read at the beginning.
+
+The attachment loop walks the filename-to-bytes dictionary and adds its entries to the document. Writing does not change the original evidence files. Reopening the report is a different check from inspecting the in-memory document: it confirms the attachments actually survived saving. Dictionary equality checks both filenames and contents; recalculating the hashes demonstrates how someone receiving the report can check its evidence against the printed fingerprints. A hash is not a signature and does not prove who originally created the file.
 
 [`snippet_02_05.py`](snippet_02_05.py)
 

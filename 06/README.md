@@ -37,6 +37,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 We keep the information needed for a card in one place. Prices are stored as whole cents, which avoids rounding surprises. Sorting the input makes the order of the generated catalog stable and predictable.
 
+`csv.DictReader` gives us one dictionary per product and the script converts the two numeric columns to integers. `defaultdict(list)` lets us append products under their categories without first creating an empty list for each category. Each category's items are sorted for consistent output. The `price` function uses integer division and the remainder from `divmod` to turn a cents amount into euros and exactly two cents digits.
+
 [`snippet_06_01.py`](snippet_06_01.py)
 
 ```python
@@ -72,6 +74,8 @@ def price(cents):
 
 Each CSV row points to an included photograph. We make an Image of the same size for every product so the cards look consistent. The image files come from Unsplash and the script does not need to draw any artwork or fetch images while it runs.
 
+`product_photo` is a small function that takes the row and uses its photo filename to find the image in the article folder. The photographs are already prepared in the proportions used by the catalog, so they can be given the same 220-by-133-point display area. The image is a regular layout element: it can be placed in a cell with padding and alignment just like text. If you substitute different photographs, crop or fit them to the intended proportions first to avoid stretching.
+
 [`snippet_06_02.py`](snippet_06_02.py)
 
 ```python
@@ -84,6 +88,8 @@ def product_photo(item):
 ### Step 3: Build the layout for a collection page
 
 The catalog uses a dark green heading, generous white space and a compact footer. A page layout arranges the heading and later the product grid one after another. Margins define the amount of white space around the page.
+
+The `text` function wraps the commonly repeated font and color options and still accepts additional options through `**style`. `collection_page` creates a new page when called, gives it a fresh layout, and uses the category argument in the heading. Returning the layout allows the caller to add a grid and a page number after the header. This is how we reuse a page design without copying the code each time.
 
 [`snippet_06_03.py`](snippet_06_03.py)
 
@@ -116,6 +122,8 @@ def collection_page(category):
 
 Each product card is a small table with a photograph, name, description, stock and price. The picture and description span both columns; the price and availability share the bottom row. Their positions and row heights are calculated by borb.
 
+Four of the five rows use cells with `column_span=2`, which means that one picture or line of text takes the room of both columns. The final row contains two separate cells. The availability check chooses the correct stock description and styling, while the price helper formats the amount directly from the input. Since the returned card is itself a table, the larger grid can position it as a single element.
+
 [`snippet_06_04.py`](snippet_06_04.py)
 
 ```python
@@ -143,6 +151,8 @@ def product_card(item):
 ### Step 5: Paginate automatically and write the catalog
 
 We make room for four products per page and add the cards to a table with two equal-width columns. Cell padding leaves a gap between cards. When a product is added to the CSV, the program creates another page instead of squeezing the new entry into an existing page.
+
+For each category, the inner loop takes a slice of four products and starts a fresh page. The row count rounds up for two cards per row, adding a tiny `Space` element if the final row would be incomplete. Each outer cell wraps a whole product card; its padding creates the gutter between cards, while the card's own padding controls its internal spacing. The page number advances for every batch, and the final assertion checks that exactly those pages were generated.
 
 [`snippet_06_05.py`](snippet_06_05.py)
 

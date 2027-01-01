@@ -1,12 +1,19 @@
 rows = []
 for path in sorted(RESPONSES.glob("response-*.pdf")):
-    fields = PdfReader(path).get_fields()
-    assert fields is not None
+    document = PDF.read(path)
+    if document is None:
+        raise ValueError(f"Cannot read {path.name}")
+    # Our own template has a flat list of named fields on its first page.
+    fields = {
+        str(field["T"]): str(field.get("V", ""))
+        for field in document.get_page(0).get("Annots", [])
+        if field.get("Subtype") == "Widget" and "T" in field
+    }
     row = {
-        key: str(fields[key].value)
+        key: fields[key]
         for key in ["name", "team", "workshop"]
     }
-    selected = str(fields["available"].value)
+    selected = fields["available"]
     if selected not in ("Yes", "No"):
         raise ValueError(f"Missing availability answer in {path.name}")
     row["available"] = selected == "Yes"

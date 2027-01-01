@@ -27,6 +27,8 @@ Install the extra libraries used in this example:
 python -m pip install "Pillow" "mermaidx>=0.11.4,<0.12"
 ```
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 The company and policies are invented. Mermaid needs the free local rendering package listed above; no online conversion service is used. A viewer with PDF form support (such as desktop Acrobat Reader) is needed to edit and save the checklist; browser preview support varies. This example does not collect or transmit the answers.
 
 ## Build the example step by step
@@ -36,6 +38,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Prepare a shared design and a five-page document
 
 We make five pages in their intended order, one of which is a special contents page. Each regular page gets a SingleColumnLayout with the same margins. The color palette, text styles and cell padding keep the handbook consistent without having to measure the position of each item.
+
+The page objects are appended in their final order, including the `TableOfContents` on page two. The `text` and `cell` functions create ordinary paragraphs and table cells while centralizing their style; they also accept overrides so the same helper can make a title, body line or colored notice. The chapter helper attaches a layout to a supplied page and adds a `Heading`, not just a large paragraph, which is why the chapter will appear as a link in the contents.
 
 [`snippet_08_01.py`](snippet_08_01.py)
 
@@ -101,6 +105,8 @@ def footer(layout, number):
 
 The first page shows the overall journey before diving into details. Two tables organize the large welcome banner and the numbered milestones. A number cell spans two rows so the title and description can sit next to it.
 
+The roadmap uses two columns and two rows per milestone. With `row_span=2`, one numbered cell extends over the title and supporting description next to it. We add the milestone's three elements consecutively; borb finds the next available cell, including the space already occupied by the spanning number. The same template works for each milestone instead of manually placing three boxes.
+
 [`snippet_08_02.py`](snippet_08_02.py)
 
 ```python
@@ -138,6 +144,8 @@ footer(layout, 1)
 
 The first chapter explains a practical schedule for the week. We use borb’s Heading for the chapter title; the contents page collects these headings and builds links to the right pages. A table with alternating row colors keeps the weekdays and tasks aligned.
 
+Each tuple in `schedule` contains the day, heading and one explanatory sentence. The table must have twice as many rows as the list because each day has a title and detail. The day marker spans both rows. Choosing the background with the index lets both rows of one day share a color and alternate against the next day. The last paragraph is a highlighted tip with padding inside its colored area, not another row of the schedule.
+
 [`snippet_08_03.py`](snippet_08_03.py)
 
 ```python
@@ -168,6 +176,8 @@ footer(layout, 3)
 ### Step 4: Illustrate the access-request process
 
 A flowchart often explains a branching process more quickly than a long written policy. Mermaid lets us express the steps as a few lines of text. Borb renders it locally as part of the page; readers can also follow the plain-language steps below the picture.
+
+Mermaid describes a drawing as text: `A[...]` names a box, braces describe a decision, and arrows connect the steps. `flowchart TD` asks the renderer to lay the flow out from top to bottom. The `Mermaid` layout element uses the diagram text and requested size; there is no need to calculate the positions of the boxes or arrows. The simple request/activate/verify table underneath gives a reader the same process in plain words.
 
 [`snippet_08_04.py`](snippet_08_04.py)
 
@@ -200,6 +210,12 @@ footer(layout, 4)
 ### Step 5: Add the first-week check-in and save the handbook
 
 The form fields and text are ordinary layout elements, so we add them to the checklist table and page layout just like paragraphs. Each status menu and text field receives its own name. Choose Open, Done or Need help for each milestone. After adding the chapters, we refresh the contents to ensure it has all the headings and save the complete handbook.
+
+`TextBox` provides a place to type a name or priority, while `DropDownList` offers three allowed responses for each milestone.
+
+Each `field_name` is distinct, so a reader can store separate answers even though the fields look similar. Giving both the value and default value as Open makes the initial selection explicit. They are elements like the other contents; the checklist table places each control next to its label.
+
+After the last chapter, refreshing the contents brings all headings up to date before we write the five pages.
 
 [`snippet_08_05.py`](snippet_08_05.py)
 

@@ -37,6 +37,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 The roster contains one line per graduate. The certificate ID is provided by the fictional course management system so it stays stable if the CSV is reordered. Reject repeated IDs rather than producing certificates that cannot be distinguished.
 
+We read the CSV with named columns and collect the existing IDs instead of numbering certificates by their position. The condition checks that every ID is present and each one is unique. The verification address is the base URL joined to the individual ID. This is deliberately an illustrative address, not a working verification website; in a real system it would resolve to an authoritative record.
+
 [`snippet_07_01.py`](snippet_07_01.py)
 
 ```python
@@ -67,6 +69,8 @@ for row in roster:
 ### Step 2: Create the landscape certificate template
 
 A landscape page offers room for a formal, centered certificate. A cream-colored table with a gold border frames the contents, and its padding creates breathing room. Each text row is horizontally centered; borb handles the positioning.
+
+`Page(width_in_points=842, height_in_points=595)` swaps the usual portrait proportions for a landscape A4 sheet; points are the units used for page sizes and spacing (72 per inch). The template creates the page, its layout and the certificate frame. The `text` helper creates a `Chunk` for a short line with centered alignment, and `centered_row` wraps an element with padding. Returning both the layout and the unfinished frame lets the next function add personalized rows without knowing where on the page they will sit.
 
 [`snippet_07_02.py`](snippet_07_02.py)
 
@@ -111,6 +115,8 @@ def template():
 
 We add the name, course, hours and completion date to the frame. Larger serif type makes the recipient the focal point. At the bottom, a smaller table keeps the academy record on the left and the QR code on the right. Segno creates the QR code in memory with its recommended white margin. Borb places it like any other picture.
 
+The `certificate` function receives a single roster dictionary and calls `template` for a new sheet. The personalized text reads the name and other course data directly from the row. The `BytesIO` buffer receives the QR PNG, including four empty modules around the edge; `Image` inserts that picture without requiring any external file. The record and QR code are separate inner tables within the two-column details table. Appending the finished frame to the layout puts everything on the same certificate. Repeating the function once per graduate keeps the design and record identifiers consistent.
+
 [`snippet_07_03.py`](snippet_07_03.py)
 
 ```python
@@ -153,6 +159,8 @@ for row in roster:
 ### Step 4: Write the batch and the matching register
 
 The PDF is only one part of the workflow. The matching CSV records exactly which ID, address and data were printed, so the training team can check the batch and a future verification service can connect an address to a trusted record. The example uses no online service.
+
+`PDF.write` saves all the pages together and the count check confirms one page for each graduate. `csv.DictWriter` creates another file with a chosen order of column names; its header describes the contents and `writerows` writes the records, including the generated addresses. This register is useful even if visitors do not have a PDF scanner. It is not a replacement for a secure verification database or the institution's approval process.
 
 [`snippet_07_04.py`](snippet_07_04.py)
 

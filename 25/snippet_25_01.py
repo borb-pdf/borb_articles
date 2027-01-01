@@ -11,9 +11,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-import fitz  # PyMuPDF: used only to compare the rendered pages.
+import subprocess
+from PIL import Image as PILImage, ImageChops
 from borb.pdf import (Chart, Document, FixedColumnWidthTable, HexColor, Page,
-    Paragraph, PDF, ProgressBar, SingleColumnLayout, Table)
+    Paragraph, PDF, ProgressBar, SingleColumnLayout, Table, Pipeline, Source, GetText)
 
 HERE = Path(__file__).resolve().parent
 PAGES = 10

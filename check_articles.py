@@ -2,13 +2,47 @@
 """Check that all article folders contain matching, readable tutorial files."""
 from pathlib import Path
 import argparse
+import ast
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
+
+# The only dependencies allowed in examples are borb and non-PDF helpers.
+# Add new image/data helpers here after review as needed.
+HELPERS = {
+    "matplotlib": "matplotlib",
+    "pillow": "PIL",
+    "mermaidx": "mermaidx",
+    "pygments": "pygments",
+    "python-barcode": "barcode",
+    "segno": "segno",
+}
+
+
+def check_imports(folder: Path, dependencies: list[str]) -> None:
+    packages = {re.split(r"[<>=!~;\[]", value, maxsplit=1)[0].lower()
+                for value in dependencies}
+    assert packages <= HELPERS.keys(), f"Unexpected example dependencies: {packages - HELPERS.keys()}"
+    allowed = sys.stdlib_module_names | {"borb"} | {HELPERS[p] for p in packages}
+    for path in folder.glob("*.py"):
+        # Individual snippets can start or end inside a loop; check the combined program.
+        if path.name.startswith("snippet_"):
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                modules = [node.module or ""]
+            else:
+                continue
+            for module in modules:
+                assert module.split(".")[0] in allowed, f"{path.name}: unexpected import {module}"
 
 
 def check_article(folder: Path, rerun: bool = False) -> str:
@@ -24,10 +58,13 @@ def check_article(folder: Path, rerun: bool = False) -> str:
     main = '\n\n'.join(pieces) + '\n'
     assert (folder / 'main.py').read_text(encoding='utf-8') == main, 'Snippets and main.py differ'
     compile(main, str(folder / 'main.py'), 'exec')
+    check_imports(folder, info['dependencies'])
     readme = (folder / 'README.md').read_text(encoding='utf-8')
     assert readme.startswith(f'# ![borb logo](../logo/borb_square_64_64.png) article {n}: ')
     for field in ('**Difficulty:**', '**Other libraries needed:**', '**Time to complete:**', '**What you will learn:**', '## What we are going to build', '## Preview', '## Before you start', '## Build the example step by step', '## Run the complete example', '## Take it further', '## Want to learn more?'):
         assert field in readme, f'Missing {field}'
+    for step in info['steps']:
+        assert step['explanation'].strip() in readme, 'README explanation differs from article.json'
     for p in pieces:
         assert f'```python\n{p}\n```' in readme, 'README code differs from source'
     output = folder / 'output.pdf'

@@ -6,7 +6,6 @@ from borb.pdf import (
     Document, DropDownList, HexColor, Page, Paragraph,
     PDF, TextBox, FixedColumnWidthTable, SingleColumnLayout, Table, ProgressBar,
 )
-from pypdf import PdfReader, PdfWriter
 
 OUTPUT = Path(__file__).resolve().parent
 RESPONSES = OUTPUT / "responses"
@@ -41,7 +40,8 @@ def title_banner(title, subtitle):
         ))
     return table.no_borders()
 
-def add_application(document):
+def add_application(document, answers=None):
+    answers = answers or {}
     page = Page()
     document.append_page(page)
     layout = SingleColumnLayout(page, margin_top=40, margin_bottom=40)
@@ -57,22 +57,22 @@ def add_application(document):
     # Each field takes the width of the layout, with no positioning calculations.
     fields = [
         ("PARTICIPANT NAME", TextBox(
-            field_name="name", font_size=15, border_color=VIOLET,
+            field_name="name", value=answers.get("name", ""), font_size=15, border_color=VIOLET,
             padding_top=12, padding_bottom=12,
         )),
         ("TEAM", TextBox(
-            field_name="team", font_size=15, border_color=VIOLET,
+            field_name="team", value=answers.get("team", ""), font_size=15, border_color=VIOLET,
             padding_top=12, padding_bottom=12,
         )),
         ("PREFERRED WORKSHOP", DropDownList(
             field_name="workshop", options=choices, font_size=15,
-            default_value=choices[0], value=choices[0],
+            default_value=choices[0], value=answers.get("workshop", choices[0]),
             border_color=VIOLET, padding_top=12, padding_bottom=12,
         )),
         ("AVAILABLE FOR THE FULL WORKSHOP?", DropDownList(
             field_name="available", options=["Select", "Yes", "No"],
-            default_value="Select", font_size=15, border_color=VIOLET,
-            value="Select",
+            default_value=answers.get("available", "Select"), font_size=15, border_color=VIOLET,
+            value=answers.get("available", "Select"),
             padding_top=12, padding_bottom=12,
         )),
     ]
@@ -99,21 +99,27 @@ add_application(blank)
 PDF.write(what=blank, where_to=OUTPUT / "application.pdf")
 
 for i, response in enumerate(samples, 1):
-    writer = PdfWriter(clone_from=OUTPUT / "application.pdf")
     answers = {**response, "available": "Yes" if response["available"] else "No"}
-    writer.update_page_form_field_values(writer.pages[0], answers, auto_regenerate=False)
-    with (RESPONSES / f"response-{i:02}.pdf").open("wb") as file:
-        writer.write(file)
+    completed = Document()
+    add_application(completed, answers)
+    PDF.write(what=completed, where_to=RESPONSES / f"response-{i:02}.pdf")
 
 rows = []
 for path in sorted(RESPONSES.glob("response-*.pdf")):
-    fields = PdfReader(path).get_fields()
-    assert fields is not None
+    document = PDF.read(path)
+    if document is None:
+        raise ValueError(f"Cannot read {path.name}")
+    # Our own template has a flat list of named fields on its first page.
+    fields = {
+        str(field["T"]): str(field.get("V", ""))
+        for field in document.get_page(0).get("Annots", [])
+        if field.get("Subtype") == "Widget" and "T" in field
+    }
     row = {
-        key: str(fields[key].value)
+        key: fields[key]
         for key in ["name", "team", "workshop"]
     }
-    selected = str(fields["available"].value)
+    selected = fields["available"]
     if selected not in ("Yes", "No"):
         raise ValueError(f"Missing availability answer in {path.name}")
     row["available"] = selected == "Yes"

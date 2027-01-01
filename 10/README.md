@@ -27,6 +27,8 @@ Install the extra libraries used in this example:
 python -m pip install "matplotlib" "Pillow"
 ```
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 The experiment is a teaching simulation, not a physical study. No lab equipment or network access is needed. The formula is rendered locally by Matplotlib.
 
 ## Build the example step by step
@@ -36,6 +38,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Generate the experiment's measurements
 
 Model a warm cup cooling toward the temperature of its surroundings. We sample each simulated cup every five minutes and use a fixed random seed to produce small, repeatable measurement differences. Record the original input in a CSV so someone else can inspect it.
+
+`random.seed(42)` gives the simulated measurement variation a repeatable sequence. For each ambient room temperature we calculate a temperature at seven time points using the same exponential cooling model, then add a small random offset and round the result. `StringIO` behaves like a text file in memory; the CSV writer puts minutes in the first column and one room's value in each other column. Both the chart and the attached data will use these same lists, so there is no discrepancy between the numbers shown and supplied.
 
 [`snippet_10_01.py`](snippet_10_01.py)
 
@@ -76,6 +80,8 @@ print(csv_data.getvalue())
 
 Calculate the drop in temperature for each cup instead of hard-coding the conclusions. Create a graph with a labeled axis and a restrained color scheme, and add the measurements to it. The chart will be placed on the poster in a later step.
 
+Subtract the final value from the first to calculate each room's total cooling, and compare the two final values for the headline result. Matplotlib's `subplots` gives us one figure and one plotting area. The `zip` pairs each room with a distinct color, and the plotting loop adds its values with a marker at every sampled time. Axis titles, a legend and larger typography make the chart legible when it is printed on a poster.
+
 [`snippet_10_02.py`](snippet_10_02.py)
 
 ```python
@@ -101,6 +107,8 @@ fig.tight_layout()
 ### Step 3: Create the poster's page and design
 
 A landscape A2 sheet is ideal for three readable columns. Set the page size and its margins. Use a one-column table with a dark background for the title, so its rows have uniform padding and grow with the text.
+
+A2 landscape needs a larger page than the typical A4 example. We pass the dimensions in points (72 points per inch) and create generous page margins. Each tuple for the banner contains the label, font size and whether it is bold. The loop gives each row the same white text and padding but creates a clear size hierarchy. No positions are needed even though the overall sheet is much larger.
 
 [`snippet_10_03.py`](snippet_10_03.py)
 
@@ -136,6 +144,12 @@ layout.append_layout_element(banner.no_borders())
 ### Step 4: Assemble the three scientific panels
 
 Build each scientific panel as a one-column table for its heading, text and figures. Place the panels side by side inside a three-column table; borb decides the sizes and locations of all the rows automatically. The left panel explains the question and method, the center shows the graph, and the right presents the key results. The table shows the initial and final temperatures and the temperature drop, while the conclusion comes directly from the experiment.
+
+The `panel` helper creates a one-column table with a colored heading and one row for every supplied element. That allows a paragraph, equation, chart or nested temperature table to occupy its own row.
+
+`Equation` accepts the formatted mathematical expression as a string, and `Chart` captures the still-open Matplotlib figure. The temperatures table lists initial, final and difference values from the same simulation.
+
+Finally the outer three-column table takes the three entire panels as its cells, so the reader sees the method, observations and results side by side. Padding in those outer cells creates the gaps between columns.
 
 [`snippet_10_04.py`](snippet_10_04.py)
 
@@ -229,6 +243,8 @@ layout.append_layout_element(Paragraph(
 ### Step 5: Write the poster and preserve the source data
 
 Attach the CSV alongside the poster so the recipient receives both the visual result and the exact numbers. Save the finished document and check that the warmer room has retained more heat in this simulation.
+
+The positive-difference assertion confirms the expected outcome under these particular simulation parameters. `getvalue()` retrieves the CSV text we assembled earlier, and `encode("utf-8")` converts that text to bytes so `append_file` can attach it. The PDF contains both the chart and the exact generated dataset. Changing the room temperatures or simulation constant will change the data and the poster together; it may also require changing this example-specific assertion.
 
 [`snippet_10_05.py`](snippet_10_05.py)
 

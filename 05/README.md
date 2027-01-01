@@ -37,6 +37,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 Keep one row per item. The shelf location tells us where to look, the available number tells us how much stock exists, and the requested number tells us what the order needs. Reading a CSV makes it easy to repeat the process without changing Python code.
 
+CSV values are converted to integers before the script calculates anything. `min(available, requested)` is the number we can actually pick, and subtracting that number from requested gives the shortage. For example, a shelf with 3 units when 5 are ordered contributes 3 picks and a shortage of 2. Sorting by location produces the walking order; the totals are sums across all the records. The checks reject negative counts, duplicate product codes and batches bigger than this one-page-per-section template can fit.
+
 [`snippet_05_01.py`](snippet_05_01.py)
 
 ```python
@@ -75,6 +77,8 @@ assert requested == pickable + shortage
 ### Step 2: Create a page style for the entire pack
 
 The three sheets use the same colors and title block. SingleColumnLayout places each element below the last, and the header is a one-column table with a colored background. Padding keeps the labels away from the table edges. No page positions need to be calculated.
+
+`text` and `cell` are small styling shortcuts: they return ordinary borb Paragraph and TableCell objects with a common font and spacing. The optional bold switch selects the typeface, and `**style` passes through extra paragraph options. `new_page` appends a page and returns the layout after putting three lines inside its colored header. The footer helper adds a printed page label. All three report sections call the same helpers, so a style change in one place applies throughout.
 
 [`snippet_05_02.py`](snippet_05_02.py)
 
@@ -123,6 +127,8 @@ def footer(layout, number):
 
 The supervisor first wants the overall position. A three-column table shows the totals, and another table lists the stock and picking quantities for each shelf. Alternating row colors and a highlighted shortage note make the data easy to scan.
 
+The metrics table has two rows and three columns, with its labels followed by the calculated amounts. Below it, the stock table reserves a row for each shelf plus the header. Each row uses six named keys from the same item dictionary, keeping the counts aligned with the right product. `index % 2` chooses alternating backgrounds, and the alert is true only for the picking cell when that item has a shortage. The summary paragraph explains the shortage total instead of asking the supervisor to calculate it manually.
+
 [`snippet_05_03.py`](snippet_05_03.py)
 
 ```python
@@ -158,6 +164,8 @@ footer(layout, 1)
 
 Rather than following the original order of the CSV, the picking table sorts by shelf, with an empty box for marking each stop and separate columns for quantities and shortages. The table gives the product description more room than the count columns.
 
+The sheet uses the previously sorted `route`, not another separate copy of the input. The first cell is a printable check mark space (not an interactive form field). The next cells show location, product and SKU together, quantity to pick and the shortage. The expression `item["shortage"] or "-"` displays a dash when there is no shortage. A signature and time line at the bottom let a worker record the completed check.
+
 [`snippet_05_04.py`](snippet_05_04.py)
 
 ```python
@@ -186,6 +194,8 @@ footer(layout, 2)
 ### Step 5: Print shelf labels and save the complete pack
 
 Each label contains a shelf location, product name and Code 128 barcode in a small table. A two-column table groups the labels and draws cut lines. The barcode keeps a white margin for the scanner. Finally, one call saves the report, checklist and labels together.
+
+The built-in `Barcode` element turns each SKU into a Code 128 barcode; it uses the same string that appears on the inventory and picking sheets. The inner label table groups the identifier and barcode, and the outer table puts two labels next to each other. An odd-sized batch gets a final blank cell. Printing is deliberately separate from scanning: a scanner or warehouse system still needs to interpret the code and update stock. Saving the document once produces the three sheets together.
 
 [`snippet_05_05.py`](snippet_05_05.py)
 

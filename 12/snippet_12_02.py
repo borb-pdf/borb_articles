@@ -1,4 +1,5 @@
-def add_application(document):
+def add_application(document, answers=None):
+    answers = answers or {}
     page = Page()
     document.append_page(page)
     layout = SingleColumnLayout(page, margin_top=40, margin_bottom=40)
@@ -14,22 +15,22 @@ def add_application(document):
     # Each field takes the width of the layout, with no positioning calculations.
     fields = [
         ("PARTICIPANT NAME", TextBox(
-            field_name="name", font_size=15, border_color=VIOLET,
+            field_name="name", value=answers.get("name", ""), font_size=15, border_color=VIOLET,
             padding_top=12, padding_bottom=12,
         )),
         ("TEAM", TextBox(
-            field_name="team", font_size=15, border_color=VIOLET,
+            field_name="team", value=answers.get("team", ""), font_size=15, border_color=VIOLET,
             padding_top=12, padding_bottom=12,
         )),
         ("PREFERRED WORKSHOP", DropDownList(
             field_name="workshop", options=choices, font_size=15,
-            default_value=choices[0], value=choices[0],
+            default_value=choices[0], value=answers.get("workshop", choices[0]),
             border_color=VIOLET, padding_top=12, padding_bottom=12,
         )),
         ("AVAILABLE FOR THE FULL WORKSHOP?", DropDownList(
             field_name="available", options=["Select", "Yes", "No"],
-            default_value="Select", font_size=15, border_color=VIOLET,
-            value="Select",
+            default_value=answers.get("available", "Select"), font_size=15, border_color=VIOLET,
+            value=answers.get("available", "Select"),
             padding_top=12, padding_bottom=12,
         )),
     ]

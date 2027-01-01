@@ -1,8 +1,8 @@
 # ![borb logo](../logo/borb_square_64_64.png) article 18: The branding compliance report
 
-**Difficulty:** Intermediate  
+**Difficulty:** Advanced  
 **Other libraries needed:** None (Python standard library only)  
-**Time to complete:** 35–45 minutes  
+**Time to complete:** 45–60 minutes  
 **What you will learn:** text extraction, font checks, colour checks, style guides, automated quality review, CSV export
 
 ## What we are going to build
@@ -21,6 +21,8 @@ We will create four sample customer documents for the fictional Northline compan
 
 Install borb using the [repository setup instructions](../README.md#get-started).
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 This deliberately simple checker assumes the first line is the heading and all subsequent lines are body text. It checks the font name, effective size and colour of visible text. The same rules do not automatically apply to arbitrary PDFs, logos, diagrams, photographs or complex layouts.
 
 ## Build the example step by step
@@ -30,6 +32,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Turn the style guide into rules
 
 We record which font, size and colour should be used for headings and body text. The four fictional documents include a correct example and one mistake in each of the other files, so we have known results to compare against.
+
+The style guide's dictionary maps each role to a tuple of three approved values: font name, point size and a six-digit RGB color. The sample records attach filenames and a chosen heading and body style to each document. We intentionally change one value in three cases and retain one known-good record. This gives us expected pass/fail results without needing real customer documents.
 
 [`snippet_18_01.py`](snippet_18_01.py)
 
@@ -64,6 +68,8 @@ samples = [
 
 Each document uses the same three-line template, but can have different heading or body styles. A single-column layout automatically places the lines in order. We save the files separately to reproduce what happens when documents come from different teams.
 
+The helper receives a filename and two style tuples. For each of its three lines, it unpacks the font, size and color from the appropriate tuple and applies those values to a Paragraph. A SingleColumnLayout adds the heading first and the body immediately after it. The loop creates each file as a separate document. Once saved, the files, rather than these original style tuples, become the input to the checker.
+
 [`snippet_18_02.py`](snippet_18_02.py)
 
 ```python
@@ -91,6 +97,12 @@ for sample in samples:
 ### Step 3: Read the actual text appearance and find differences
 
 Rather than checking the input dictionaries, we open the saved documents and ask borb to collect their printed text. For each line, we keep its font, size, colour and position. The highest line identifies the heading in this particular template; the remaining lines use the body rules. Repeated problems are grouped so they appear only once in the report. For colour, we allow a difference of up to two levels in each red, green and blue value because saving a PDF can introduce tiny rounding differences.
+
+`Source` reads the document's contents and sends information about what is printed through the pipeline. Our small `TextStyles` collector is a borb `Sink`: its `process` method receives each event, ignores anything other than visible, nonempty text with a color, and records the relevant properties in a dictionary. `get_output` returns the collected dictionaries.
+
+A fresh collector is created for each document so the styles cannot leak between files. We identify the topmost text using its vertical position and treat text within four points of it as the heading; this works for the deliberately simple template only.
+
+The key-by-key comparison checks the expected font and rounded size, and compares each two-digit color component separately. A set of issue strings prevents repeated identical findings on multiple body lines. This is a useful starting point for a brand checker, not a general document-understanding system.
 
 [`snippet_18_03.py`](snippet_18_03.py)
 
@@ -154,6 +166,8 @@ for filename, *_ in samples:
 
 The summary begins with three large numbers: how many documents were checked, how many passed, and how many need human review. Two tables organize the header and the summary. Their background colours, padding and column widths create the design without having to pick positions for individual items.
 
+The report is a separate Document with its own layout. A three-row header table establishes the title and context. `sum(not issues for _, issues in findings)` counts the files whose issue list is empty; subtracting that count from the total gives the number to review. A two-row, three-column summary table displays those numbers above their labels. All three are computed from the extracted findings instead of assumed from the input.
+
 [`snippet_18_04.py`](snippet_18_04.py)
 
 ```python
@@ -199,6 +213,8 @@ layout.append_layout_element(summary.no_borders().set_padding_on_all_cells(6, 16
 ### Step 5: Explain what a designer needs to fix
 
 For each document, show its status and the differences between the observed and expected values. A three-column table aligns the file names, statuses and findings; wrapping text expands the rows when necessary. A second table lists approved styles using their actual font and colour. We explicitly state that other types of visual content have not been checked.
+
+Each row of the findings table uses its filename and issue list. The status color depends on whether the list is empty, while alternating cell backgrounds make it easier to follow a long row. The style reference table below draws actual examples using the approved font and color, providing a useful visual reference alongside the numeric or textual differences. Since the row height adapts to the text, a longer finding can wrap instead of overlapping its neighboring column. This checker does not inspect photos, logos, spacing or the meaning of the text.
 
 [`snippet_18_05.py`](snippet_18_05.py)
 
@@ -253,6 +269,8 @@ layout.append_layout_element(Paragraph(
 ### Step 6: Export the findings and verify the checks
 
 Write the issue list to a CSV and attach it to the report. The final assertion checks that the program found exactly the three mistakes we introduced, including the correct document that should pass.
+
+The CSV writer emits one row per document, joining its issue strings with semicolons and recording the filename and status. The same findings are used in both the PDF and spreadsheet; attaching the CSV makes it available without manually copying rows from the report. The final assertion checks the number of issues per sample in order: zero for the approved file and one for each of the three changed ones. That is a test of the checker itself, not proof that all possible style violations will be found.
 
 [`snippet_18_06.py`](snippet_18_06.py)
 

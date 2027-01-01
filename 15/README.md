@@ -1,8 +1,8 @@
 # ![borb logo](../logo/borb_square_64_64.png) article 15: Assemble an executive board meeting pack with Python
 
-**Difficulty:** Intermediate  
+**Difficulty:** Advanced  
 **Other libraries needed:** None (Python standard library only)  
-**Time to complete:** 30–40 minutes  
+**Time to complete:** 45–60 minutes  
 **What you will learn:** document assembly, meeting agendas, performance reports, page navigation, file attachments, CSV
 
 ## What we are going to build
@@ -19,6 +19,8 @@ Every month a board secretary needs to collect meeting agendas, reports and supp
 
 Install borb using the [repository setup instructions](../README.md#get-started).
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 ## Build the example step by step
 
 The numbered snippets are consecutive parts of one program. You can paste them into one Python file in order, or run the included `main.py`, which contains all of them.
@@ -26,6 +28,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Gather the meeting material
 
 Start with the meeting date, agenda, performance figures and estimated costs. Calculate the investment amount from the individual lines, rather than entering the total separately.
+
+The meeting information is a group of ordinary lists and tuples: one for agenda items, one for targets and observed measures, and one for the individual investment costs. `sum` uses each cost tuple's numeric value to compute the requested budget. The assertion checks this particular sample's total of EUR 17,600. Keeping these values together means the cover, proposal and supporting cost estimate can all use the same calculation.
 
 [`snippet_15_01.py`](snippet_15_01.py)
 
@@ -70,6 +74,8 @@ assert requested_budget == 17600
 ### Step 2: Create a consistent visual style
 
 Give each page the same colors, headings, footer and table design. SingleColumnLayout arranges paragraphs in the order they are added. Borderless tables with padding give headings and data panels a consistent appearance. Heading elements also appear in the contents list automatically.
+
+The helpers make reusable borb elements rather than placing them at page coordinates. `new_layout` creates a page for whichever document is supplied, so both the separate appendix and the meeting pack can share a design. The header, section and footer helpers append their elements to the layout they receive. The table helper uses the supplied headers, rows and column widths and makes the first row visually different from the others. The panel helper creates a one-column table and adds the given paragraphs in order; it can contain a large amount, a short label or a descriptive sentence.
 
 [`snippet_15_02.py`](snippet_15_02.py)
 
@@ -148,6 +154,8 @@ def panel(lines, background=PALE, padding=8):
 
 Simulate a cost estimate prepared by the operations team and a spreadsheet supplied by finance. Save them as separate files so they can be incorporated later, just as real meeting papers would be. Leave a generous top margin on the cost estimate for the later appendix heading.
 
+We first create a separate Document for the estimate, using the same functions as the main document and a larger top margin. That leaves space for a later appendix heading without covering the original text. The finance CSV comes from the same measures list used in the report. At this stage the files are independent, as they would be if two colleagues supplied them. Saving these files before building the pack also means we can later attach their exact contents.
+
 [`snippet_15_03.py`](snippet_15_03.py)
 
 ```python
@@ -183,6 +191,8 @@ with csv_file.open("w", newline="", encoding="utf-8") as file:
 ### Step 4: Create the cover and contents
 
 Lead with the decision that requires attention. Add a dedicated contents page to the pack; the section headings will populate it automatically as the other pages are created.
+
+The cover uses a simple hierarchy: brand and meeting title, the decision in a colored panel, and a short reading list. `UnorderedList` accepts normal layout elements and supplies the bullets and indentation itself. Each item is a styled paragraph so the list can wrap naturally. The special `TableOfContents` is then appended as a new page in the document. As the following pages add Heading objects, borb can populate that index with the section names and page destinations.
 
 [`snippet_15_04.py`](snippet_15_04.py)
 
@@ -233,6 +243,8 @@ pack.append_page(contents)
 ### Step 5: Build the agenda and operating report
 
 Show each discussion item in a table and include outstanding actions. The operating report puts each result beside its target and uses borb’s ProgressBar to help readers identify whether the target was reached.
+
+The agenda table lines up topic names and the person responsible, with separate panels for outstanding actions. The measures use a series of small cards. A `ProgressBar` takes the observed value and a maximum representing its target; `min(actual, target)` caps the displayed bar at full length when the target is exceeded. The printed actual and target still show the precise figures, and the choice of color distinguishes whether the target was reached. The two tables make it possible to spot both an action owner and an underperforming measure quickly.
 
 [`snippet_15_05.py`](snippet_15_05.py)
 
@@ -292,6 +304,8 @@ footer(layout, "04")
 ### Step 6: Add the decision and supporting paper
 
 Write the proposal and its requested decision. Read the stored cost-estimate PDF and append its pages, then use a new single-column layout to label the reserved top margin so the appendix can also be found through the contents list. Attach the original evidence files and save the complete pack.
+
+After adding the proposal page we use `PDF.read` to open the saved estimate and append its pages through the Document API. `get_page` retrieves the appended last page, where the reserved blank space is filled with a Heading (this template intentionally reserves that area). It becomes a navigation entry just like the other section headings. Both original files are included using `append_file` with their filenames and bytes. Saving the six-page pack keeps a readable meeting sequence and the recoverable source files in one place.
 
 [`snippet_15_06.py`](snippet_15_06.py)
 

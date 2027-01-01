@@ -4,17 +4,19 @@ Learn to solve real problems with Python and borb. Each article starts with a go
 
 ## Get started
 
-Use Python 3.10 or later. These articles were prepared against [borb master at `71a4672`](https://github.com/borb-pdf/borb/tree/71a46722a1ea1f092175c1283e678a219370822e), which includes recent features such as attachments, sparklines and Mermaid diagrams. To reproduce the tested version before those changes are available in a released package, install directly from that revision:
+Use Python 3.10 or later. The complete collection was tested against [borb master at `29bd3cb`](https://github.com/borb-pdf/borb/tree/29bd3cb1ea2f9fa1de14c5fbfc29a4e86dcffbb2). Until the next release includes attachments, sparklines, Mermaid diagrams and the other recent changes, install that tested revision directly from GitHub:
 
 ```bash
+git clone https://github.com/borb-pdf/borb_articles.git
+cd borb_articles
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install "borb"
+python -m pip install "borb @ git+https://github.com/borb-pdf/borb.git@29bd3cb1ea2f9fa1de14c5fbfc29a4e86dcffbb2"
 ```
 
-On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. Once a release includes the features an article uses, you can install the released package with `python -m pip install --upgrade borb` instead. See [borb's license information](https://github.com/borb-pdf/borb#-license) for details on the library's AGPL and commercial licensing.
+On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`. (The examples that run Ghostscript expect its executable to be available as `gs`.) If you are starting with articles 26–30, the released borb 3.1.0 package is also sufficient: use `python -m pip install "borb==3.1.0"` instead. Once the new features are included in a release, you can install the released package with `python -m pip install --upgrade borb`. See [borb's license information](https://github.com/borb-pdf/borb#-license) for details on the library's AGPL and commercial licensing.
 
-Each article lists only the extra Python libraries required for its example. Install those before running its code. To install the extra libraries for the complete collection, use `python -m pip install -r requirements-examples.txt`. No API keys or online data services are required.
+Each article lists only the extra Python libraries required for its example. Install those before running its code. To install the extra libraries for the complete collection, use `python -m pip install -r requirements-examples.txt`. No API keys or online data services are required. All PDF creation and reading uses borb; the visual comparisons in articles 20 and 25 also need Ghostscript and use Pillow to inspect the rendered PNGs.
 
 ## Start here: beginner articles
 
@@ -27,6 +29,14 @@ These five short projects assume only basic Python. You do not need any extra li
 | [28: Assemble a meeting handout from existing PDFs](28/README.md) | Beginner | 10–15 minutes |
 | [29: Welcome every new volunteer with a personalized letter](29/README.md) | Beginner | 10–15 minutes |
 | [30: Find the right support note in a folder of PDFs](30/README.md) | Beginner | 15–20 minutes |
+
+## Where to go next
+
+- Start with a business document: [26: Consulting invoice](26/README.md), then [03: Quotation generator](03/README.md) and [01: Monthly business review](01/README.md).
+- Start with existing PDFs: [28: Meeting handout](28/README.md), then [30: Search support notes](30/README.md), [02: Evidence pack](02/README.md) and [20: Test document-generation software](20/README.md).
+- Build a reusable workflow: [29: Personalized letters](29/README.md), then [04: Event tickets and badges](04/README.md), [06: Product catalog](06/README.md) and [12: Interactive application form](12/README.md).
+
+Beginner articles assume basic Python. Intermediate articles combine data processing and several layout elements. Advanced articles involve larger multi-stage workflows, writing a custom collector or carefully measuring and verifying output.
 
 ## Articles
 
@@ -44,12 +54,12 @@ These five short projects assume only basic Python. You do not need any extra li
 | [09: A conference program that updates itself](09/README.md) | Intermediate | 30–40 minutes |
 | [10: A scientific poster from reproducible data](10/README.md) | Intermediate | 35–50 minutes |
 | [12: Replace paperwork with a digital application workflow](12/README.md) | Advanced | 35–45 minutes |
-| [13: Choose the best supplier from incoming quotations](13/README.md) | Intermediate | 25–35 minutes |
+| [13: Choose the best supplier from incoming quotations](13/README.md) | Advanced | 40–55 minutes |
 | [14: Turn property listings into ready-to-share brochures](14/README.md) | Intermediate | 25–35 minutes |
-| [15: Assemble an executive board meeting pack with Python](15/README.md) | Intermediate | 30–40 minutes |
+| [15: Assemble an executive board meeting pack with Python](15/README.md) | Advanced | 45–60 minutes |
 | [16: Turn an API specification into a developer handbook](16/README.md) | Intermediate | 25–40 minutes |
 | [17: A museum exhibit on a single page](17/README.md) | Intermediate | 20–30 minutes |
-| [18: The branding compliance report](18/README.md) | Intermediate | 35–45 minutes |
+| [18: The branding compliance report](18/README.md) | Advanced | 45–60 minutes |
 | [20: How to test document-generation software](20/README.md) | Intermediate | 35–45 minutes |
 | [21: Mapping business performance across the United States](21/README.md) | Intermediate | 25–35 minutes |
 | [22: Building printable Python workbooks](22/README.md) | Intermediate | 25–35 minutes |
@@ -87,7 +97,7 @@ Edit its numbered snippets and `article.json`, then regenerate the readable READ
 python make_article.py 01
 ```
 
-The code blocks in the README use the exact same source as the numbered snippets. This avoids having to maintain two different code examples. After editing, run the example again and regenerate its preview with the command above.
+The code blocks in the README use the exact same source as the numbered snippets. This avoids having to maintain two different code examples. After editing, run the example again and regenerate its preview with the command above. Read [the authoring guide](ARTICLE_SPEC.md) for the tutorial conventions. To validate the entire collection, install the example dependencies and Ghostscript and run `python check_articles.py --run`. GitHub Actions runs the same check for changes to the collection.
 
 ## Learn more
 

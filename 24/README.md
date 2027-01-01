@@ -43,6 +43,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 Each entry in the supplied, editable JSON file includes a base number of servings, a preparation time, an ingredient list, numbered instructions and a photo filename with its credit. Read the file rather than hard-coding the meals.
 
+The recipe dictionaries hold the ingredient quantities, their units and names, the instructions and photo information. `json.loads` reads them from the recipe file; the `SERVINGS` variable is the desired number of portions for every recipe. Keeping that value separate from the recipe data lets us scale the quantities without modifying the original recipes.
+
 [`snippet_24_01.py`](snippet_24_01.py)
 
 ```python
@@ -63,6 +65,8 @@ SERVINGS = 4
 
 Use the included real food photographs from Unsplash. Pillow crops them to the same proportions without stretching the image. borb then places the picture in the flowing layout.
 
+Pillow's `ImageOps.fit` crops a photograph to the exact target proportions, choosing an area that fills the banner without distortion. Converting to RGB gives borb a consistent type of color image. The resulting image is passed straight to `Image` with a proportional display size. The included photos are serving inspiration and their credits appear in the book; they are not claimed to depict the exact recipes.
+
 [`snippet_24_02.py`](snippet_24_02.py)
 
 ```python
@@ -77,6 +81,8 @@ def recipe_photo(recipe):
 ### Step 3: Set the style and scale quantities
 
 Define the cookbook's visual palette and heading style. To scale an ingredient quantity, multiply it by the requested number of servings and divide by the original number of servings. The recipe time remains the original estimate, since cooking time does not necessarily scale with quantity.
+
+For example, if a recipe serves two and we want four portions, the quantity is multiplied by four and divided by two. The `:g` format keeps the printed amount concise instead of showing unnecessary trailing zeros. The `section_title` helper returns a consistent serif Paragraph for subsection headings. These helpers separate numerical scaling and appearance from the longer page-building loop.
 
 [`snippet_24_03.py`](snippet_24_03.py)
 
@@ -99,6 +105,12 @@ def section_title(value):
 ### Step 4: Lay out each recipe and save
 
 Use a single-column page layout for the title, photo and serving information. A two-column table places the ingredient list on the left and the instructions on the right, with a separate table inside each cell to let the lists have different lengths. Repeat this layout for each recipe and save.
+
+For each recipe we create and append one Page, followed by its category, title, description and photo. The servings/time table puts two values beside each other.
+
+The ingredients table uses one row per ingredient plus a heading; the quantity helper returns the scaled amount, and joining the nonempty parts produces a readable line even when a unit is blank. The method table numbers each instruction with `enumerate(..., 1)`.
+
+The outside two-column table contains both entire lists, allowing them to have different lengths while maintaining a shared top edge. Adding the photo credit and saving after the loop preserves attribution and one recipe per page.
 
 [`snippet_24_04.py`](snippet_24_04.py)
 

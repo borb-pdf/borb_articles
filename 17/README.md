@@ -27,6 +27,8 @@ Install the extra libraries used in this example:
 python -m pip install "Pillow"
 ```
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 The included U3D model and matching poster are published fixtures from the [borb source repository](https://github.com/borb-pdf/borb/tree/71a46722a1ea1f092175c1283e678a219370822e/tests/pdf_tests/layout_element_tests/annotation_tests/fixtures/u3d). See [model provenance](MODEL-PROVENANCE.md) and [borb licensing](BORB-LICENSE.md). The model is ready to embed; this example does not convert other 3D formats. A compatible desktop viewer (such as Acrobat Reader) is needed to play 3D. If the reader cannot do that, the static image remains visible.
 
 ## Build the example step by step
@@ -36,6 +38,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Gather the artwork and exhibit details
 
 A short exhibit record keeps the story separate from the page design. We use a model and a matching picture from the borb project, rather than asking visitors to install any modelling software.
+
+The `model` and `poster` variables point to two existing assets in the article folder: the three-dimensional mascot file and a normal picture of the same model. The `exhibit` dictionary holds the title and descriptive information separately. That keeps the document design reusable and means the example can run without creating a shape or downloading artwork.
 
 [`snippet_17_01.py`](snippet_17_01.py)
 
@@ -67,6 +71,8 @@ exhibit = {
 ### Step 2: Create a gallery-style label
 
 We choose a cream, navy and gold palette inspired by museum labels, add a page, and use a single-column layout to arrange the title and collection information with generous margins. The text is placed automatically in order.
+
+Create the Document, append one Page and attach a SingleColumnLayout with margins. The six-digit color codes give the text and panels a consistent gallery-label look. Each title and subtitle is a separate text element appended in its intended reading order; font size, weight and bottom spacing determine which line looks most prominent. The same layout will later hold both the exhibit and the wall label.
 
 [`snippet_17_02.py`](snippet_17_02.py)
 
@@ -100,6 +106,8 @@ layout.append_layout_element(
 ### Step 3: Place the artwork and make it interactive
 
 A two-row table holds the centered picture and the gallery caption, with padding and background colours. First a normal picture makes sure the artwork can be seen in a browser or on paper. Then the interactive model is placed exactly over the same image, using the position borb has already calculated. This is the only explicit placement operation: two elements need to occupy the same space rather than appear one after another.
+
+The `Image` and caption are stacked in a two-row table, which borb places within the current page layout. After adding that table, `picture.get_previous_paint_box()` tells us where the picture was actually placed. A `ThreeDAnnotation` is an interactive region rather than ordinary flowing text. It uses the model and poster, then paints into that exact existing rectangle so it replaces the poster when activated instead of sitting below it. This is a rare case where overlap is intentional; the rectangle comes from borb's own layout calculation, not manually selected coordinates.
 
 [`snippet_17_03.py`](snippet_17_03.py)
 
@@ -136,6 +144,8 @@ ThreeDAnnotation(
 
 A visitor needs to understand why the object is interesting and how to explore it. We write a short wall-label description, add instructions for compatible readers and provide a clickable link to the project.
 
+The remaining paragraphs use the same palette and layout. The line about interacting with the model explains what visitors can try in a supporting viewer; the static poster remains useful even where interaction is unavailable. The project link uses `ChunkWithURL`, which accepts visible text and the web address separately. This avoids making a long URL the main body of the gallery label.
+
 [`snippet_17_04.py`](snippet_17_04.py)
 
 ```python
@@ -170,6 +180,8 @@ layout.append_layout_element(ChunkWithURL(
 ### Step 5: Save the exhibition sheet and check the original file
 
 We also attach the original model for people who want to work with it themselves. Reopen the finished document and check that the attachment's bytes are identical to the input file, so we know the exact original is recoverable.
+
+`append_file` adds the original model bytes under its own name, separately from the interactive model that appears over the picture. The recipient can save that file using the attachment panel even if they cannot interact with the embedded exhibit. `PDF.read` then opens what was written and the assertions check both the page count and the exact attached bytes. They do not prove that every PDF viewer can display the interactive scene.
 
 [`snippet_17_05.py`](snippet_17_05.py)
 

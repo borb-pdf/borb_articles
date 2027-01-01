@@ -17,19 +17,19 @@
   "steps": [
     {
       "title": "Write and test the learning example",
-      "explanation": "Keep the lesson's example in one variable. Save it as a real Python file and run the code to check the answers. Using one source for the code and the workbook prevents small differences between what learners read and what they run. The code passed to exec here is our own fixed example, not untrusted input."
+      "explanation": "Keep the lesson's example in one variable. Save it as a real Python file and run the code to check the answers. Using one source for the code and the workbook prevents small differences between what learners read and what they run. The code passed to exec here is our own fixed example, not untrusted input.\n\n`dedent` removes the shared leading indentation from the multiline string, which contains a small runnable Python script. Saving that string gives the learner an actual file to run. The empty `namespace` dictionary is where the example's variables and functions are stored after `exec` runs our fixed code. Calling the function through that dictionary checks its results against the expected expense totals, before creating any lesson pages. Never pass user-supplied code to `exec`."
     },
     {
       "title": "Define the workbook's visual style",
-      "explanation": "Choose a small palette and reuse the heading and code styles on every page. SingleColumnLayout places content in order, and borb's CodeSnippet prints readable, highlighted source code so we don't need to colour each word or position it ourselves."
+      "explanation": "Choose a small palette and reuse the heading and code styles on every page. SingleColumnLayout places content in order, and borb's CodeSnippet prints readable, highlighted source code so we don't need to colour each word or position it ourselves.\n\nThe heading and code helpers return different kinds of borb elements: a Paragraph with a shared style and a CodeSnippet that formats Python source using its syntax. The `rule` helper uses a tiny Space inside a colored one-cell table for a separator or writing line. The page helper creates a fresh Page, applies margins, and adds a consistent worksheet title and separator. These helpers return elements or a layout, not rendered page coordinates."
     },
     {
       "title": "Lay out the lesson",
-      "explanation": "Use one reusable header on every page. The first page explains the problem, uses a table for the three-step process, presents the actual Python program and displays the expected result in a shaded table."
+      "explanation": "Use one reusable header on every page. The first page explains the problem, uses a table for the three-step process, presents the actual Python program and displays the expected result in a shaded table.\n\nThe process diagram is just a two-row, three-column table: first the input/process/output labels, then their descriptions in the corresponding cells. The `code(example)` call displays exactly the same string that we saved and checked in step 1. Its padded area separates it from the surrounding explanations. The expected-result panel is a one-column table with a headline and the answers taken from our earlier calculation."
     },
     {
       "title": "Add exercises and the solutions",
-      "explanation": "Build the second page from three exercise descriptions. A tiny one-cell table with a background colour serves as a writing line, without drawing anything by hand. Keep the answers on the third page. Finally, save the completed document."
+      "explanation": "Build the second page from three exercise descriptions. A tiny one-cell table with a background colour serves as a writing line, without drawing anything by hand. Keep the answers on the third page. Finally, save the completed document.\n\nFor each exercise, append its title and instructions, then use a loop to add four empty writing lines. Each rule is laid out under the previous one with a top margin leaving room for handwriting. A separate page keeps the answer key away from the student's exercises; its tuples contain the exercise name, code solution and explanatory wording. The final check confirms that the lesson, exercises and answer key form three distinct pages."
     }
   ],
   "result": "Open `output.pdf` to see the lesson, exercise page, and separate solution page. Run `python expense_lab.py` to see the exact example used in the document. Both files are regenerated whenever you run `main.py`.",

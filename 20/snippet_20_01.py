@@ -1,7 +1,9 @@
 from pathlib import Path
 from dataclasses import dataclass
 import csv
-import fitz
+import subprocess
+from tempfile import TemporaryDirectory
+from PIL import Image as PILImage
 from borb.pdf import (
     Chunk, Document, FixedColumnWidthTable, GetText, HexColor, Image,
     Page, Paragraph, PDF, Pipeline, SingleColumnLayout, Source, Table,

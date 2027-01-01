@@ -6,7 +6,6 @@ from borb.pdf import (
     Document, DropDownList, HexColor, Page, Paragraph,
     PDF, TextBox, FixedColumnWidthTable, SingleColumnLayout, Table, ProgressBar,
 )
-from pypdf import PdfReader, PdfWriter
 
 OUTPUT = Path(__file__).resolve().parent
 RESPONSES = OUTPUT / "responses"

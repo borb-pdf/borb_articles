@@ -33,6 +33,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 `__file__` is the path of the Python script; `resolve()` produces its complete path and `.parent` selects the folder containing it. We store that folder in `HERE` so we can find the sample files even when we launch Python from a different directory. Each pair of values in `sections` holds a filename and a more readable title. This list also decides the final document order: agenda first, progress report second and decisions last.
 
+The three sample filenames refer to the included input files. Try switching two items in the list to see that both the cover list and the appended page order change together.
+
 [`snippet_28_01.py`](snippet_28_01.py)
 
 ```python
@@ -54,6 +56,8 @@ A `Document` is borb's in-memory representation of a PDF, which can contain seve
 `SingleColumnLayout` places items from top to bottom on that page, leaving the requested top and bottom margins (empty space between the page edge and its content). With `append_layout_element()`, we add one `Paragraph` at a time: a project name, the main title, the date and a heading. `font_size` controls text size, `Helvetica-Bold` emphasizes important words, and `HexColor` converts a six-digit RGB color code into a color borb can use. The bottom margins create space between paragraphs.
 
 Then `enumerate(sections, start=1)` gives us a running number for each pair in the list. Inside the loop, Python's `f"{number:02d}   {title}"` creates a label such as `01   Meeting agenda`; `02d` means at least two digits, with a leading zero if needed. The pale background and inner spacing (`padding`) turn each label into a readable list entry. Borb handles the positioning, so there are no page coordinates to calculate.
+
+We only build one cover; the original documents do not need to be reconstructed or restyled. Their existing pages will be added next.
 
 [`snippet_28_02.py`](snippet_28_02.py)
 
@@ -92,6 +96,8 @@ for number, (filename, title) in enumerate(sections, start=1):
 
 We use `get_number_of_pages()` to find out how many pages that PDF contains. `range(count)` gives us their indexes, beginning at zero; `get_page(index)` retrieves each page. `append_page()` places those pages at the end of our new document. This inner loop is important because the progress report has two pages. Appending just its first page would lose part of the report. The outer loop follows the original list, so all source pages appear in the intended order. We also increase `expected_pages` by the number of pages just added, so we know the final page count.
 
+The page count is accumulated rather than guessed. The cover counts as one page, and the input PDFs contribute all their pages, so the included example ends up with five.
+
 [`snippet_28_03.py`](snippet_28_03.py)
 
 ```python
@@ -111,6 +117,8 @@ for filename, title in sections:
 So far, the new document lives in memory. `PDF.write()` turns it into a file called `output.pdf` next to the script. It does not overwrite the original input PDFs, since those have different file paths.
 
 Open the saved file again with `PDF.read()` and use two assertions (checks that stop the program if their conditions are false): the first makes sure the file is readable, and the second compares its number of pages with the count we calculated. Finally, `print()` reports where the handout was saved and how many pages it contains.
+
+The check deliberately reopens the written file, rather than only testing the document in memory. That verifies the saved file can be read and that the number of pages survived writing.
 
 [`snippet_28_04.py`](snippet_28_04.py)
 

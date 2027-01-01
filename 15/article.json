@@ -1,7 +1,7 @@
 {
   "title": "Assemble an executive board meeting pack with Python",
-  "difficulty": "Intermediate",
-  "time": "30–40 minutes",
+  "difficulty": "Advanced",
+  "time": "45–60 minutes",
   "dependencies": [],
   "keywords": [
     "document assembly",
@@ -15,29 +15,30 @@
   "steps": [
     {
       "title": "Gather the meeting material",
-      "explanation": "Start with the meeting date, agenda, performance figures and estimated costs. Calculate the investment amount from the individual lines, rather than entering the total separately."
+      "explanation": "Start with the meeting date, agenda, performance figures and estimated costs. Calculate the investment amount from the individual lines, rather than entering the total separately.\n\nThe meeting information is a group of ordinary lists and tuples: one for agenda items, one for targets and observed measures, and one for the individual investment costs. `sum` uses each cost tuple's numeric value to compute the requested budget. The assertion checks this particular sample's total of EUR 17,600. Keeping these values together means the cover, proposal and supporting cost estimate can all use the same calculation."
     },
     {
       "title": "Create a consistent visual style",
-      "explanation": "Give each page the same colors, headings, footer and table design. SingleColumnLayout arranges paragraphs in the order they are added. Borderless tables with padding give headings and data panels a consistent appearance. Heading elements also appear in the contents list automatically."
+      "explanation": "Give each page the same colors, headings, footer and table design. SingleColumnLayout arranges paragraphs in the order they are added. Borderless tables with padding give headings and data panels a consistent appearance. Heading elements also appear in the contents list automatically.\n\nThe helpers make reusable borb elements rather than placing them at page coordinates. `new_layout` creates a page for whichever document is supplied, so both the separate appendix and the meeting pack can share a design. The header, section and footer helpers append their elements to the layout they receive. The table helper uses the supplied headers, rows and column widths and makes the first row visually different from the others. The panel helper creates a one-column table and adds the given paragraphs in order; it can contain a large amount, a short label or a descriptive sentence."
     },
     {
       "title": "Prepare the supporting documents",
-      "explanation": "Simulate a cost estimate prepared by the operations team and a spreadsheet supplied by finance. Save them as separate files so they can be incorporated later, just as real meeting papers would be. Leave a generous top margin on the cost estimate for the later appendix heading."
+      "explanation": "Simulate a cost estimate prepared by the operations team and a spreadsheet supplied by finance. Save them as separate files so they can be incorporated later, just as real meeting papers would be. Leave a generous top margin on the cost estimate for the later appendix heading.\n\nWe first create a separate Document for the estimate, using the same functions as the main document and a larger top margin. That leaves space for a later appendix heading without covering the original text. The finance CSV comes from the same measures list used in the report. At this stage the files are independent, as they would be if two colleagues supplied them. Saving these files before building the pack also means we can later attach their exact contents."
     },
     {
       "title": "Create the cover and contents",
-      "explanation": "Lead with the decision that requires attention. Add a dedicated contents page to the pack; the section headings will populate it automatically as the other pages are created."
+      "explanation": "Lead with the decision that requires attention. Add a dedicated contents page to the pack; the section headings will populate it automatically as the other pages are created.\n\nThe cover uses a simple hierarchy: brand and meeting title, the decision in a colored panel, and a short reading list. `UnorderedList` accepts normal layout elements and supplies the bullets and indentation itself. Each item is a styled paragraph so the list can wrap naturally. The special `TableOfContents` is then appended as a new page in the document. As the following pages add Heading objects, borb can populate that index with the section names and page destinations."
     },
     {
       "title": "Build the agenda and operating report",
-      "explanation": "Show each discussion item in a table and include outstanding actions. The operating report puts each result beside its target and uses borb’s ProgressBar to help readers identify whether the target was reached."
+      "explanation": "Show each discussion item in a table and include outstanding actions. The operating report puts each result beside its target and uses borb’s ProgressBar to help readers identify whether the target was reached.\n\nThe agenda table lines up topic names and the person responsible, with separate panels for outstanding actions. The measures use a series of small cards. A `ProgressBar` takes the observed value and a maximum representing its target; `min(actual, target)` caps the displayed bar at full length when the target is exceeded. The printed actual and target still show the precise figures, and the choice of color distinguishes whether the target was reached. The two tables make it possible to spot both an action owner and an underperforming measure quickly."
     },
     {
       "title": "Add the decision and supporting paper",
-      "explanation": "Write the proposal and its requested decision. Read the stored cost-estimate PDF and append its pages, then use a new single-column layout to label the reserved top margin so the appendix can also be found through the contents list. Attach the original evidence files and save the complete pack."
+      "explanation": "Write the proposal and its requested decision. Read the stored cost-estimate PDF and append its pages, then use a new single-column layout to label the reserved top margin so the appendix can also be found through the contents list. Attach the original evidence files and save the complete pack.\n\nAfter adding the proposal page we use `PDF.read` to open the saved estimate and append its pages through the Document API. `get_page` retrieves the appended last page, where the reserved blank space is filled with a Heading (this template intentionally reserves that area). It becomes a navigation entry just like the other section headings. Both original files are included using `append_file` with their filenames and bytes. Saving the six-page pack keeps a readable meeting sequence and the recoverable source files in one place."
     }
   ],
   "result": "Open output.pdf and click an entry on its second page to jump to the relevant section. The pack includes the six planned pages and two attached source files, which are also available separately in the example folder. Run the program again to rebuild the pack after editing the source data.",
-  "next": "Load an agenda from a meeting calendar, read existing departmental reports instead of generating them, or add a cover that highlights overdue actions automatically. In real organizations, apply your usual confidential document handling rules."
+  "next": "Load an agenda from a meeting calendar, read existing departmental reports instead of generating them, or add a cover that highlights overdue actions automatically. In real organizations, apply your usual confidential document handling rules.",
+  "setup_note": "Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.\n\n"
 }

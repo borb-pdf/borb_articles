@@ -35,6 +35,8 @@ The first two imports come from Python itself, so no additional installation is 
 
 `DictReader` uses each column name from the first line as a dictionary key. The first contact becomes a dictionary with the keys `Name`, `Team` and `Email`; wrapping the reader in `list(...)` collects all the dictionaries so we can count them and loop over them later.
 
+Open contacts.csv before reading this step: the header names are exactly the dictionary keys used later by the table. Adding a contact is just adding one more CSV row.
+
 [`snippet_27_01.py`](snippet_27_01.py)
 
 ```python
@@ -57,6 +59,8 @@ A `Document` is the whole PDF, a `Page` is one sheet in it, and `append_page` ad
 `HexColor` creates a colour from a six-character hexadecimal code, just as on a website. We reuse the same dark navy and teal for a consistent look. A `Paragraph` is a block of text whose font, colour, size and spacing we can customise. Each call to `append_layout_element` adds the next block below the preceding one.
 
 Our title uses a bold, larger font, while the smaller subtitle states the number of people in the directory. The f-string inserts `len(contacts)`, the number of CSV records, directly into the subtitle. We do not have to change the title or count manually when someone is added.
+
+Change one of the color codes to see how easily you can give the directory a new style. The layout itself is responsible for keeping the heading and following table separate.
 
 [`snippet_27_02.py`](snippet_27_02.py)
 
@@ -93,6 +97,8 @@ The outer loop visits every contact in the CSV; the inner loop visits the three 
 
 `no_borders()` removes the cell outlines. Padding is the blank space inside a cell between the text and its edges. We set all four sides at once, with extra vertical padding so the rows have air around them. Finally we append the completed table below the page title. There are no coordinates to calculate.
 
+The two loops have distinct jobs: the first builds a table header once; the second fills one full row for each person. This is why adding another CSV row changes the table's row count automatically, without adding another hard-coded paragraph.
+
 [`snippet_27_03.py`](snippet_27_03.py)
 
 ```python
@@ -125,6 +131,8 @@ layout.append_layout_element(table)
 ### Step 4: Save the directory
 
 A last short paragraph reminds readers where the data came from and how to update it. `PDF.write` takes the document we have assembled and the destination file path. It writes the PDF to output.pdf in the same folder as the program. Unlike a printed copy, the CSV remains editable and is never changed by our script. Running the script again regenerates the directory from the current input.
+
+Open the saved directory and check that all twelve people are shown. For a longer directory, add explicit batches and repeat the header on each new page rather than assuming a single-page table can fit an unlimited contact list.
 
 [`snippet_27_04.py`](snippet_27_04.py)
 

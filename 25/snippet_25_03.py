@@ -6,17 +6,36 @@ def timed_report(destination, reuse):
     return perf_counter() - start
 
 
+def rendered_pages(path, directory):
+    subprocess.run([
+        "gs", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-dQUIET",
+        "-sDEVICE=png16m", "-r144",
+        "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4",
+        f"-sOutputFile={directory / 'page-%04d.png'}", str(path.resolve()),
+    ], check=True)
+    return sorted(directory.glob("page-*.png"))
+
+
 def compare_pages(first, second):
-    with fitz.open(first) as a, fitz.open(second) as b:
-        if a.page_count != b.page_count:
+    a, b = PDF.read(first), PDF.read(second)
+    if a is None or b is None or a.get_number_of_pages() != b.get_number_of_pages():
+        return False
+    if Pipeline([Source(), GetText()]).process(a) != Pipeline([Source(), GetText()]).process(b):
+        return False
+    with TemporaryDirectory() as temp:
+        left, right = Path(temp) / "left", Path(temp) / "right"
+        left.mkdir()
+        right.mkdir()
+        pictures_a = rendered_pages(first, left)
+        pictures_b = rendered_pages(second, right)
+        if len(pictures_a) != len(pictures_b) or len(pictures_a) != a.get_number_of_pages():
             return False
-        for page_a, page_b in zip(a, b):
-            image_a = page_a.get_pixmap(dpi=144, alpha=False)
-            image_b = page_b.get_pixmap(dpi=144, alpha=False)
-            if (image_a.width, image_a.height, image_a.samples) != (image_b.width, image_b.height, image_b.samples):
-                return False
-            if page_a.get_text() != page_b.get_text():
-                return False
+        for path_a, path_b in zip(pictures_a, pictures_b):
+            with PILImage.open(path_a) as image_a, PILImage.open(path_b) as image_b:
+                if image_a.size != image_b.size:
+                    return False
+                if ImageChops.difference(image_a, image_b).getbbox() is not None:
+                    return False
     return True
 
 

@@ -31,6 +31,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 Import `csv` to read the spreadsheet data, `Path` to work with file locations, and the borb classes we will use to build and save a document. `Path(__file__).resolve().parent` finds the folder containing this program, so it can locate `volunteers.csv` even if you start Python from another folder. `with ... open(...)` opens the file and closes it automatically when reading is complete. `csv.DictReader` uses the first row as the field names, so we can retrieve a volunteer's name with `volunteer['name']` later instead of remembering a column number. `list(...)` collects all three records for use in the next step.
 
+The comma-separated file is the only input you need to change when another volunteer joins. Keep the header row because the later dictionary lookups depend on those column names.
+
 [`snippet_29_01.py`](snippet_29_01.py)
 
 ```python
@@ -47,6 +49,8 @@ with (folder / "volunteers.csv").open(encoding="utf-8", newline="") as source:
 
 Create a `Document` to hold all the letters. The `for` loop works through the CSV records one at a time; each time around, `volunteer` is one person's details. Make a fresh `Page` and append it to the document. `SingleColumnLayout` organizes the content vertically, from top to bottom. Its four margins leave space between the writing and the outer edges of the page, without you having to decide where each item goes. The next two snippets are indented because we still want their instructions to run once for each volunteer inside this loop.
 
+The layout is created inside the loop, so every volunteer starts with a new blank sheet. Creating the layout just once outside the loop would put the letters onto the same page.
+
 [`snippet_29_02.py`](snippet_29_02.py)
 
 ```python
@@ -61,6 +65,8 @@ for volunteer in volunteers:
 ### Step 3: Write the letterhead and personal greeting
 
 Each `layout.append_layout_element(...)` adds something to the page in order. A `Paragraph` displays text that can wrap to fit the available space. We use `font`, `font_size` and `HexColor` (six-digit color codes, like those used on websites) to make the name of the workshop and main heading stand out. `margin_bottom` adds space after a paragraph. The `f` before the greeting string tells Python to insert the current volunteer's name in place of the expression inside braces. This means the greeting changes for each record, without rewriting the rest of the letter.
+
+The text containing the person's name changes each time around the loop, but the welcome heading and all style settings stay the same. That's the advantage of using the record rather than copying and editing a letter for each person.
 
 [`snippet_29_03.py`](snippet_29_03.py)
 
@@ -86,6 +92,8 @@ Each `layout.append_layout_element(...)` adds something to the page in order. A 
 ### Step 4: Add first-day details and close the letter
 
 The first-day information comes from the current volunteer's record too. The adjacent f-strings join together to form one sentence, and borb wraps the paragraph onto additional lines if needed. `background_color` makes this important information easy to find, and `padding` keeps the wording away from the colored area's edges. Add a short instruction for arrival and a closing message. When the loop finishes this letter, Python moves on to the next CSV record and creates another page using the same design.
+
+Try changing the first-day location in the CSV; the letter's colored information block will update when you rerun the script. Its padding is independent of the margins around the block.
 
 [`snippet_29_04.py`](snippet_29_04.py)
 
@@ -115,6 +123,8 @@ The first-day information comes from the current volunteer's record too. The adj
 ### Step 5: Save all the letters together
 
 This step is no longer indented because it runs once, after all volunteers have their letters. `PDF.write` takes the document we have assembled and the destination file path. Saving inside the loop instead would keep writing an incomplete document after every volunteer, so save only once at the end. `len(volunteers)` gives the number of CSV records, and `output.name` is the filename; we print both as a simple confirmation.
+
+Check the printed count and open the PDF to see one letter per volunteer. If you adapt the example to very long letters, inspect pagination; the sample is intentionally short enough to fit one page per record.
 
 [`snippet_29_05.py`](snippet_29_05.py)
 

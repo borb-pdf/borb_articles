@@ -1,8 +1,8 @@
 # ![borb logo](../logo/borb_square_64_64.png) article 13: Choose the best supplier from incoming quotations
 
-**Difficulty:** Intermediate  
+**Difficulty:** Advanced  
 **Other libraries needed:** None (Python standard library only)  
-**Time to complete:** 25–35 minutes  
+**Time to complete:** 40–55 minutes  
 **What you will learn:** text extraction, regular expressions, decision rules, comparison reports, CSV, file attachments
 
 ## What we are going to build
@@ -19,6 +19,8 @@ A purchasing team has received three offers for 24 docking stations. The price i
 
 Install borb using the [repository setup instructions](../README.md#get-started).
 
+Use the GitHub version of borb described in the [setup instructions](../README.md#get-started) until the recently added features in this example are available in a released package.
+
 The example creates its own quotations, so no external documents are required. The quotations use consistent field labels. Real supplier documents often differ in layout, and scanned documents require additional text recognition, which this example does not attempt.
 
 ## Build the example step by step
@@ -28,6 +30,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 ### Step 1: Set the buying requirements
 
 Start with the exact criteria that every offer must meet. We also create three sample offers so everyone can run the example without private company data.
+
+Set the quantity, maximum total price, maximum delivery time and minimum warranty once; these four values express the team's purchasing criteria. Each offer dictionary has a reference, supplier name and comparable numeric fields. The three sample offers deliberately have different trade-offs. This separates deciding what matters from designing the report, and will let the later comparison reject an otherwise low-priced offer.
 
 [`snippet_13_01.py`](snippet_13_01.py)
 
@@ -73,6 +77,8 @@ INK = "263847"
 ### Step 2: Produce sample supplier documents
 
 A supplier normally provides a separate file. To recreate that situation, build three simple quotations and save each one. SingleColumnLayout arranges paragraphs in order; a borderless table creates the banner. Reuse those two ideas in the final report.
+
+The layout helper creates and appends a blank page for whichever document it receives, and the paragraph helper centralizes the color, font and size choices. In the quotation loop each supplier gets a separate Document. Its labeled lines make the sample quotations structured enough to read back with text extraction. Creating three actual input PDFs means our comparison is testing how to recover information from saved documents, not merely comparing the original list of dictionaries.
 
 [`snippet_13_02.py`](snippet_13_02.py)
 
@@ -132,6 +138,12 @@ for offer in offers:
 
 Read the saved quotations and use their field labels to locate the values. Calculate the complete cost including shipping, and reject any offer that misses a requirement. Sort the remaining offers by price. The checks at the end confirm the example chooses the expected supplier.
 
+`Pipeline([Source(), GetText()])` reads each page and returns the collected text by page number. Joining the values gives one searchable string. The small `field` helper looks for a label at the start of a line followed by a colon, then extracts the rest of that line; `re.escape` protects the label's punctuation, and the multiline flag lets the match start on any line.
+
+Missing labels and incompatible quantities stop the program. The cost is quantity times unit price plus shipping, and each failed limit adds a reason. Sorting by total first means the first qualified offer is the least expensive among those that meet all requirements.
+
+The assertions are for this fictional sample, not a rule that Northstar must always win. Arbitrary supplier layouts or scanned quotations need a more suitable extraction strategy.
+
 [`snippet_13_03.py`](snippet_13_03.py)
 
 ```python
@@ -187,6 +199,8 @@ assert winner["total"] == 3141
 ### Step 4: Design a decision-ready report
 
 Put the recommended supplier at the top, repeat the buying limits, and add a table showing all offers. borb works out the row heights and spacing. Highlight the selected offer so a busy reader can immediately see the result and the trade-offs.
+
+A one-column table makes the recommendation look like a card, with the selected supplier name and amount larger than the surrounding text. The requirements are repeated in a smaller table, ensuring readers can see why price is not the only factor. The comparison fills five columns from each quote's dictionary. Since `winner` is one of the dictionaries in the sorted list, `quote is winner` selects that exact row for a distinct background; other rows alternate subtly. Line breaks in the supplier cell place the reference underneath its name.
 
 [`snippet_13_04.py`](snippet_13_04.py)
 
@@ -269,6 +283,8 @@ layout.append_layout_element(comparison.no_borders())
 ### Step 5: Explain the decision and preserve the evidence
 
 Explain why the cheapest offer was not selected. Save a CSV copy of the comparison and attach it, together with the original supplier quotations, to the report. That lets the next person inspect the same evidence without looking for files in other folders.
+
+The sorted list's first offer is the cheapest overall; the explanation compares it with the chosen qualifying offer and uses its recorded delivery time to explain the missed deadline in this sample. `DictWriter` creates a spreadsheet-ready version of the comparison. The filenames stored while reading each quote let us find and attach the exact original documents, rather than recreating them from the extracted values. Finally, one `PDF.write` produces a one-page recommendation with all four supporting files recoverable inside it.
 
 [`snippet_13_05.py`](snippet_13_05.py)
 

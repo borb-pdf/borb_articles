@@ -33,6 +33,8 @@ The first two imports provide the tools we will need. `Path` helps us choose whe
 
 The invoice data is ordinary Python. A string holds the client name and another holds an invoice reference. `services` is a list of three items. Each item is a tuple containing the description, number of hours and hourly rate in euros, in that order. Keeping these records together means we only have to change one list when our work changes.
 
+For instance, you can change the invoice reference or add a fourth service tuple without changing the layout code. The table size will be calculated from the new list.
+
 [`snippet_26_01.py`](snippet_26_01.py)
 
 ```python
@@ -56,6 +58,8 @@ services = [
 Think of `Document()` as an empty collection of pages. We make a `Page()` and add it to the document with `append_page`. Then we connect a `SingleColumnLayout` to that page. It places each new element below the last, within the page margins, so there is no need to calculate positions.
 
 `Paragraph` takes the text to show. The optional `font`, `font_size` and `font_color` settings control how it looks. `margin_bottom` adds space after a paragraph. The colors are written as six hexadecimal digits, the same format as web colors (without the `#`). We save them in variables so the rest of the invoice can use the same palette. The strings starting with `f` insert our client name and invoice reference into the surrounding text. This way, the headings update automatically when we change the data.
+
+The title and subtitle use different font sizes and colors, but they are all the same kind of layout element. Experiment with changing the title size: the next paragraph will move to accommodate its new height.
 
 [`snippet_26_02.py`](snippet_26_02.py)
 
@@ -90,6 +94,8 @@ We start by adding the four header cells. Then the outer loop goes through each 
 
 Finally, `no_borders()` removes the grid lines, `striped()` gives alternating rows a light background, and `set_padding_on_all_cells()` gives each cell some breathing room. Padding creates space inside each cell, between the text and the edge; the margin creates space outside an element, separating it from its neighbors. The named arguments tell us exactly which side receives each value. The table is then added to the same page layout as the headings.
 
+Try changing one service from two hours to three. Multiplication changes that single line amount, `total += amount` updates the overall invoice, and the same formatted values appear in both places. The table width proportions remain unchanged.
+
 [`snippet_26_03.py`](snippet_26_03.py)
 
 ```python
@@ -119,6 +125,8 @@ layout.append_layout_element(table)
 The final amount is now stored in `total`, ready to display in one large paragraph. `horizontal_alignment=LayoutElement.HorizontalAlignment.RIGHT` places the amount on the right, where invoice totals are easy to find. We add two more paragraphs for a friendly closing and a note making it clear that this is just a fictional example.
 
 `Path(__file__).resolve().parent` finds the directory containing the Python script, so the file is saved next to it even if we start the program in a different directory. `PDF.write` takes the document we have built (`what`) and the destination file (`where_to`). The last line prints a short confirmation in the terminal, using the same total that appears in the document.
+
+Run the script again after changing a rate. The saved PDF is replaced, while the Python data remains your editable source. The invoice omits tax and payment-processing rules because this is an example of layout and arithmetic.
 
 [`snippet_26_04.py`](snippet_26_04.py)
 

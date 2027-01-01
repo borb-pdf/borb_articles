@@ -43,6 +43,8 @@ The numbered snippets are consecutive parts of one program. You can paste them i
 
 The provided JSON file lists each photo's filename, descriptive title, caption, photographer and source link. Read this editable file so the program will adapt when you change the collection.
 
+The JSON file is a list of dictionaries containing the path and accompanying context for each photograph. `Path` keeps those filenames relative to the included gallery folder, and `json.loads` makes the manifest editable without touching the Python page template. The empty-list check prevents a misleading blank portfolio. The credits will be displayed with the images so the demonstration never suggests the photos were taken by the fictional portfolio owner.
+
 [`snippet_23_01.py`](snippet_23_01.py)
 
 ```python
@@ -66,6 +68,8 @@ if not items:
 
 Read the original width and height with Pillow and calculate the largest size that fits the allotted space without stretching or cropping. borb centers each photograph automatically.
 
+Pillow reads the picture's original pixel dimensions. We calculate two possible scale factors, one based on the available width and one based on the available height, then choose the smaller one. Multiplying both dimensions by this same ratio preserves the aspect ratio and fits the picture inside both limits. Converting the computed dimensions to integers produces the size passed to borb, whose horizontal alignment centers the photograph in the available space.
+
 [`snippet_23_02.py`](snippet_23_02.py)
 
 ```python
@@ -83,6 +87,8 @@ def photo(item, max_width, max_height):
 ### Step 3: Build each portfolio page
 
 Use a SingleColumnLayout to place the collection header, one photograph, its title and caption in reading order. Give the photographer credit beneath the main image.
+
+`enumerate(items, 1)` supplies a photo and a one-based study number each time around the loop. Create and append a Page for that photo, then put the common heading and caption information in a SingleColumnLayout. The main image's maximum dimensions come from the template, so the same function accommodates portraits and landscape photos. Formatting the number with `:02d` gives labels such as STUDY 01. The name and photo credit are taken directly from the current manifest record.
 
 [`snippet_23_03.py`](snippet_23_03.py)
 
@@ -120,6 +126,8 @@ for number, item in enumerate(items, 1):
 ### Step 4: Add a contact strip and save
 
 A borderless table puts smaller versions of three photos next to each other. Save the finished document and check that every entry generated one page.
+
+This step's first lines are indented because we are still inside the photo loop. The contact strip uses the first three images from the manifest and creates a small, padded table cell for each. The same photo helper is called with smaller maximum dimensions, avoiding a separate scaling implementation. The last lines, outside the loop, save all pages into one PDF and verify one page per manifest entry.
 
 [`snippet_23_04.py`](snippet_23_04.py)
 
